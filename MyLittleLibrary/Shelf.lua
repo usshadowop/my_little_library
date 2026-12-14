@@ -935,9 +935,9 @@ local function FillMaps()
 	win.count:SetText(string.format("%d maps on the wall", #list))
 end
 
--- A ribbon on every piece that has pages to read, so it shows at a glance without hovering:
--- a bookmark poking out of the top of a book, a tail hanging from a scroll's tie, and a tag
--- hanging over the top corner of a letter, trinket, tablet or map. Tooltip-only pieces get none.
+-- A mark on every piece that has pages to read, so it shows at a glance without hovering:
+-- a bookmark ribbon poking out of the top of a book, and a quill before the name everywhere
+-- else (Jon, 14 Dec). Tooltip-only pieces get none.
 local RIBBON = { 0.72, 0.08, 0.10 }
 local function Ribbon(s)
 	if not s.ribbon then
@@ -948,6 +948,13 @@ local function Ribbon(s)
 	r:Hide(); tip:Hide()
 	local e = s.entry
 	if not (s:IsShown() and e) or s.noRead or s.flat or TextLength(e) == 0 then return end
+	if mode ~= "books" then
+		-- every tab but the bookshelf: a little quill before the name (our own drawing, media\Quill)
+		local txt = s.label:GetText()
+		local size = mode == "scrolls" and 9 or 10
+		if txt then s.label:SetText("|TInterface\\AddOns\\MyLittleLibrary\\media\\Quill:" .. size .. ":" .. size .. ":0:0|t " .. txt) end
+		return
+	end
 	r:SetColorTexture(RIBBON[1], RIBBON[2], RIBBON[3], 1)
 	tip:SetColorTexture(RIBBON[1] * 0.6, RIBBON[2] * 0.6, RIBBON[3] * 0.6, 1)
 	r:ClearAllPoints(); tip:ClearAllPoints()
@@ -956,14 +963,6 @@ local function Ribbon(s)
 		local w = s:GetWidth()
 		r:SetSize(3, 11); r:SetPoint("BOTTOM", s, "TOP", math.floor(w * 0.2), -5)
 		tip:SetSize(3, 2); tip:SetPoint("TOP", r, "TOP", 0, 0)
-	elseif mode == "scrolls" then
-		-- a tail hanging from the tie, near the left end (slips get one at the right end)
-		if s.band1:IsShown() then
-			r:SetSize(2, 9); r:SetPoint("TOP", s, "BOTTOMLEFT", 10, 2)
-		else
-			r:SetSize(3, 9); r:SetPoint("TOP", s, "BOTTOMRIGHT", -8, 2)
-		end
-		tip:SetSize(r:GetWidth(), 2); tip:SetPoint("BOTTOM", r, "BOTTOM", 0, 0)
 	else
 		-- a tag over the top right corner
 		r:SetSize(4, 14); r:SetPoint("TOPRIGHT", s, "TOPRIGHT", -6, 4)

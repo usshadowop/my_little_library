@@ -99,9 +99,29 @@ def map_tex(x, y):
     return tuple(max(0, min(255, int(c))) for c in col)
 
 
+def quill(x, y):
+    # a feather quill on the diagonal: nib at bottom left, plume to top right (y grows downward here)
+    u = (x + (31 - y)) / 2.0          # along the shaft, 0 at the nib corner
+    v = (x - (31 - y)) / 1.414        # across the shaft
+    if u < 2 or u > 30:
+        return None
+    if u < 7:                          # the dark nib, tapering to a point
+        if abs(v) < (u - 2) * 0.35 + 0.4:
+            return (40, 30, 25, 255)
+        return None
+    width = 5.5 * math.sin(min(1, (u - 7) / 21) * math.pi) + 0.8
+    if abs(v) < 0.8:
+        return (120, 80, 40, 255)      # the shaft
+    if abs(v) < width:
+        shade = 235 - int(abs(v) * 10) - (12 if int(u * 1.5) % 3 == 0 else 0)
+        return (shade, shade - 10, shade - 30, 255)
+    return None
+
+
 out = sys.argv[1]
 tga(os.path.join(out, "Page.tga"), 128, 64, page)
 tga(os.path.join(out, "PageTorn.tga"), 128, 64, page_torn)
 tga(os.path.join(out, "PageBurnt.tga"), 128, 64, page_burnt)
 tga(os.path.join(out, "Map.tga"), 128, 128, map_tex)
+tga(os.path.join(out, "Quill.tga"), 32, 32, quill)
 print("ok")
