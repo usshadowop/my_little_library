@@ -1,0 +1,396 @@
+--[[
+	Capture.lua: keeps everything the game shows in its book/plaque window (ItemTextFrame).
+
+	ITEM_TEXT_BEGIN fires when a readable object or item opens; ITEM_TEXT_READY fires for each
+	page (ItemTextGetPage / ItemTextGetText). With "automatic page turning" on, the addon turns
+	through the remaining pages itself (ItemTextNextPage) and then back to the first, so the
+	whole text is kept even if the player only reads page one.
+]]
+
+local _, MLL = ...
+
+local session -- the text open right now
+
+local STONE_MATERIALS = { Stone = true, Marble = true, Bronze = true, Silver = true }
+
+local function NameFromLink(link)
+	return link and link:match("%[(.-)%]")
+end
+
+-- Is a readable item with this title in the bags? Returns its itemID.
+local function ItemInBags(title)
+	local want = MLL.Norm(title)
+	local last = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4)
+	for bag = 0, last do
+		local n = C_Container.GetContainerNumSlots(bag) or 0
+		for slot = 1, n do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			if info and info.hyperlink and MLL.Norm(NameFromLink(info.hyperlink)) == want then
+				return info.itemID or true
+			end
+		end
+	end
+	return nil
+end
+
+local function PlayerPlace()
+	local map = C_Map.GetBestMapForUnit("player")
+	if not map then return nil end
+	local pos = C_Map.GetPlayerMapPosition(map, "player")
+	local x, y
+	if pos then
+		x, y = pos:GetXY()
+		if x and x == 0 and y == 0 then x, y = nil, nil end
+	end
+	return { map = map, x = x and math.floor(x * 1000 + 0.5) / 10, y = y and math.floor(y * 1000 + 0.5) / 10 }
+end
+
+local function Dist2(place, map, x, y)
+	if not place or not place.x or not x then return math.huge end
+	local px, py = place.x / 100, place.y / 100
+	if place.map ~= map then
+		px, py = MLL.Translate(place.map, px, py, map)
+		if not px then return math.huge end
+	end
+	return (px - x) ^ 2 + (py - y) ^ 2
+end
+
+-- Which entry is this text? Several entries can share a title ("Torn Page"): take the one
+-- whose known spot is nearest the player, then one in the player's zone, then any not yet found.
+local function Match(title, place, fromItem)
+	local list = MLL.byName[MLL.Norm(title)]
+	if not list or #list == 0 then return nil end
+	if #list == 1 then return list[1] end
+	local best, bestD
+	for _, e in ipairs(list) do
+		for _, p in ipairs(MLL.Places(e)) do
+			local d
+			if p[2] then d = Dist2(place, p[1], p[2], p[3])
+			elseif place and MLL.ChildToward(p[1], place.map) then d = 1 end
+			if d and (not bestD or d < bestD) then best, bestD = e, d end
+		end
+	end
+	if best then return best end
+	for _, e in ipairs(list) do if not MLL.IsFound(e.k) then return e end end
+	return list[1]
+end
+
+local function GuessCategory(title, material, fromItem)
+	local t = title:lower()
+	if t:find("fortune") then return "fortune" end
+	if STONE_MATERIALS[material or ""] then return "stone" end
+	if fromItem then return "note" end
+	return "lore"
+end
+
+local function Commit()
+	local s = session
+	if not s or not s.title then return end
+	if s.creator and MLL.db.settings.skipLetters then return end
+
+	local e = s.entry
+	if not e and type(s.itemID) == "number" then e = MLL.byItem[s.itemID] end
+	if not e then
+		e = Match(s.title, s.place, s.fromItem)
+		if not e then
+			-- Something Data.lua does not know: add it, at the place it was read.
+			local key = "found:" .. MLL.Norm(s.title) .. ((s.place and not s.fromItem) and ("@" .. s.place.map) or "")
+			e = MLL.db.extra[key]
+			if not e then
+				e = { k = key, n = s.title, c = GuessCategory(s.title, s.material, s.fromItem), mine = true }
+				-- A carried item (a note in the bags) is read anywhere, so it gets no spot.
+				if s.place and s.place.x and not s.fromItem then e.s = { { s.place.map, s.place.x, s.place.y } }
+				elseif s.place and not s.fromItem then e.z = { s.place.map } end
+				MLL.db.extra[key] = e
+			end
+			MLL.AddEntry(e)
+		end
+		s.entry = e
+	end
+
+	local t = MLL.db.texts[e.k]
+	if not t then
+		t = { title = s.title, pages = {}, firstSeen = time() }
+		MLL.db.texts[e.k] = t
+	end
+	t.material = s.material or t.material
+	t.creator = s.creator
+	if s.itemID and s.itemID ~= true then t.itemID = s.itemID end
+	-- Keep the spot where the player read it, unless it was read from the bags somewhere else.
+	if s.place and not s.fromItem and (not t.where or not t.where.x) then t.where = s.place end
+	if s.place and s.fromItem and not t.where and e.c ~= "library" then t.where = { map = s.place.map } end
+	for n, text in pairs(s.pages) do
+		if not t.pages[n] or #text >= #t.pages[n] then t.pages[n] = text end
+	end
+	t.numPages = math.max(t.numPages or 0, s.maxPage or 0)
+
+	local isNew = MLL.MarkFound(e.k, s.fromItem and "read (from the bags)" or "read", s.place)
+	if isNew and not s.announced then
+		s.announced = true
+		local c = MLL.CAT[e.c] or MLL.CAT.other
+		local f, total = MLL.Count(MLL.entries)
+		if MLL.db.settings.announce then
+			MLL.Print(string.format("Added |cffffffff%s|r to your library (%s). %d / %d found.", e.n, c.name, f, total))
+		end
+		pcall(PlaySound, SOUNDKIT.IG_QUEST_LOG_OPEN or 875, "Master")
+	end
+	MLL.Changed(e.k)
+end
+
+MLL.On("ITEM_TEXT_BEGIN", function()
+	local title = ItemTextGetItem()
+	local itemID = title and ItemInBags(title)
+	session = {
+		title = title,
+		material = ItemTextGetMaterial and ItemTextGetMaterial() or nil,
+		place = PlayerPlace(),
+		fromItem = itemID and true or false,
+		itemID = itemID,
+		pages = {},
+		maxPage = 0,
+	}
+end)
+
+MLL.On("ITEM_TEXT_READY", function()
+	local s = session
+	if not s then return end
+	local page = ItemTextGetPage and ItemTextGetPage() or 1
+	local text = ItemTextGetText()
+	s.creator = ItemTextGetCreator and ItemTextGetCreator() or nil
+	if text and text ~= "" then
+		s.pages[page] = text
+		if page > s.maxPage then s.maxPage = page end
+	end
+	Commit()
+
+	if not MLL.db.settings.autoPages or s.creator then return end
+	-- Turn forward to the end once, then back to page one.
+	if s.turning == nil and page == 1 and ItemTextHasNextPage() then s.turning = "forward" end
+	if s.turning == "forward" then
+		if ItemTextHasNextPage() then
+			ItemTextNextPage()
+		else
+			s.turning = (page > 1) and "back" or "done"
+		end
+	end
+	if s.turning == "back" then
+		if page > 1 then ItemTextPrevPage() else s.turning = "done" end
+	end
+end)
+
+MLL.On("ITEM_TEXT_CLOSED", function()
+	session = nil
+end)
+
+-------------------------------------------------------------------------------
+-- Books that open in the gossip window (a "Goodbye" button) instead of the book window,
+-- such as Draconic for Dummies in Undercity. The text is the gossip greeting.
+-- [unverified] UnitName("npc") and UnitGUID("npc") name the object for object gossip.
+-------------------------------------------------------------------------------
+
+-- Some values (an NPC's name, its GUID) can be "secret" on this client: an addon may hold them but
+-- not compare or read them. [game] Comparing one raised an error in 0.5.15, so check first.
+local function Secret(v)
+	return v ~= nil and ((issecretvalue and issecretvalue(v)) or (canaccessvalue and not canaccessvalue(v)))
+end
+
+local function GossipCaptureInner(getText)
+	local name = UnitName("npc")
+	if Secret(name) then return end
+	if (not name or name == "") and GossipFrame and GossipFrame.TitleContainer and GossipFrame.TitleContainer.TitleText then
+		name = GossipFrame.TitleContainer.TitleText:GetText()
+	end
+	if Secret(name) or not name or name == "" then return end
+	local guid = UnitGUID("npc")
+	if Secret(guid) then guid = nil end
+	guid = guid or ""
+	local isObject = guid:find("^GameObject") ~= nil
+	-- Known pieces always; other objects only (never people) so shopkeepers do not fill the shelves.
+	local known = MLL.byName[MLL.Norm(name)]
+	if not known and not isObject then return end
+	if known and not isObject and guid:find("^Creature") then return end
+	local text = getText()
+	if Secret(text) or type(text) ~= "string" or text == "" then return end
+	local prev = session
+	session = { title = name, place = PlayerPlace(), fromItem = false, pages = { [1] = text }, maxPage = 1 }
+	Commit()
+	session = prev
+end
+
+-- Never let a conversation window raise an error: anything unexpected just skips the capture.
+local function GossipCapture(getText)
+	local prev = session
+	if not pcall(GossipCaptureInner, getText) then session = prev end
+end
+
+MLL.On("GOSSIP_SHOW", function()
+	GossipCapture(function() return C_GossipInfo and C_GossipInfo.GetText and C_GossipInfo.GetText() end)
+end)
+MLL.On("QUEST_GREETING", function()
+	GossipCapture(function() return GetGreetingText and GetGreetingText() end)
+end)
+
+-------------------------------------------------------------------------------
+-- Items in the bags
+--
+-- A library book or a fortune picked up counts as found even before it is read (its text
+-- is kept once it is opened). Quest items and readable items with lore are kept too: their
+-- tooltip's flavour text (the yellow line in quotes) goes into the library, and a readable
+-- one's pages are added when it is opened. Checked after bag changes and at login.
+-------------------------------------------------------------------------------
+
+local QUEST_CLASS = (Enum.ItemClass and Enum.ItemClass.Questitem) or 12
+local FLAVOR_TYPE = Enum.TooltipDataLineType and Enum.TooltipDataLineType.FlavorText
+
+-- Reads an item's tooltip: flavour text, whether it can be read, whether it is a quest item.
+-- Returns nil when the tooltip is not ready yet (the item's data has not reached the client).
+local function TooltipFacts(bag, slot, itemID)
+	if not (C_TooltipInfo and C_TooltipInfo.GetBagItem) then return nil end
+	local ok, data = pcall(C_TooltipInfo.GetBagItem, bag, slot)
+	if not ok or not data or not data.lines or #data.lines == 0 then return nil end
+	local facts = { flavor = {}, readable = false, quest = false }
+	for i, line in ipairs(data.lines) do
+		local text = line.leftText
+		if text and text ~= "" then
+			if (FLAVOR_TYPE and line.type == FLAVOR_TYPE) or (i > 1 and text:match('^".+"$')) then
+				facts.flavor[#facts.flavor + 1] = text
+			end
+			if (ITEM_READABLE and text == ITEM_READABLE) or text:find("Right Click to Read", 1, true) then facts.readable = true end
+			if (ITEM_BIND_QUEST and text == ITEM_BIND_QUEST) or (ITEM_STARTS_QUEST and text == ITEM_STARTS_QUEST) then facts.quest = true end
+		end
+	end
+	local classID = itemID and C_Item and C_Item.GetItemInfoInstant and select(6, C_Item.GetItemInfoInstant(itemID))
+	if classID == QUEST_CLASS then facts.quest = true end
+	return facts
+end
+
+local function KeepItem(bag, slot, info, name, how)
+	local s = MLL.db.settings
+	local id = info.itemID
+	if not id then return true end
+	if not s.questItems and not s.allFlavor and not MLL.byItem[id] then return true end
+	MLL.db.items = MLL.db.items or {}
+	local seen = MLL.db.items[id]                 -- false: looked at, not lore; a key: kept as that entry
+	if seen == false then return true end
+	if type(seen) == "string" then
+		if MLL.byKey[seen] then MLL.MarkFound(seen, how, PlayerPlace()) end
+		return true
+	end
+	local facts = TooltipFacts(bag, slot, id)
+	if not facts then return false end       -- try again on the next scan
+	MLL.db.items[id] = false
+	local hasFlavor = #facts.flavor > 0
+	local known = MLL.byItem[id]               -- in the list of lore items
+	local keep = known or (s.questItems and (facts.readable or (facts.quest and hasFlavor))) or (s.allFlavor and hasFlavor)
+	if not keep then return true end
+
+	-- Same title as something already known (a library book, a note read earlier)? Use it.
+	local list = MLL.byName[MLL.Norm(name)]
+	local e = known or (list and list[1])
+	if not e then
+		e = { k = "item:" .. id, n = name, c = facts.quest and "quest" or (facts.readable and "note" or "other"), mine = true }
+		MLL.db.extra[e.k] = e
+		MLL.AddEntry(e)
+	end
+	MLL.db.items[id] = e.k
+	if e.mine and facts.quest and e.c ~= "quest" then e.c = "quest" end
+	local t = MLL.db.texts[e.k]
+	if not t then
+		t = { title = name, pages = {}, firstSeen = time() }
+		MLL.db.texts[e.k] = t
+	end
+	t.itemID = id
+	if hasFlavor then t.flavor = table.concat(facts.flavor, "\n") end
+	t.readable = facts.readable or nil
+	t.quest = facts.quest or nil
+	local place = PlayerPlace()
+	if place and not t.gotAt then t.gotAt = { map = place.map } end
+
+	if MLL.MarkFound(e.k, how, place) and MLL.db.settings.announce then
+		local f, total = MLL.Count(MLL.entries)
+		MLL.Print(string.format("Added |cffffffff%s|r to your library (%s)%s. %d / %d found.", name,
+			(MLL.CAT[e.c] or MLL.CAT.other).name, facts.readable and ", open it to keep its pages" or "", f, total))
+	end
+	MLL.Changed(e.k)
+	return true
+end
+
+local bagTimer
+local retries = 0
+local ScanBags
+
+local function BagList()
+	local list = {}
+	for bag = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do list[#list + 1] = bag end
+	return list
+end
+
+-- The bank tabs (Forever has the tabbed bank: each bought tab is a container), readable only
+-- while the bank is open.
+local function BankList()
+	local list = {}
+	if C_Bank and C_Bank.FetchPurchasedBankTabIDs and Enum.BankType then
+		for _, bt in ipairs({ Enum.BankType.Character, Enum.BankType.Account }) do
+			if bt then
+				local ok, ids = pcall(C_Bank.FetchPurchasedBankTabIDs, bt)
+				if ok and ids then for _, id in ipairs(ids) do list[#list + 1] = id end end
+			end
+		end
+	end
+	return list
+end
+
+local function ScanContainers(containers, how)
+	local retry = false
+	for _, bag in ipairs(containers) do
+		for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			local name = info and NameFromLink(info.hyperlink)
+			local list = name and MLL.byName[MLL.Norm(name)]
+			local handled = false
+			if list then
+				for _, e in ipairs(list) do
+					if (e.c == "library" or e.c == "fortune") then
+						handled = true
+						if not MLL.IsFound(e.k) then
+							MLL.MarkFound(e.k, how, PlayerPlace())
+							local f, total = MLL.Count(MLL.entries)
+							if MLL.db.settings.announce then MLL.Print(string.format("Found |cffffffff%s|r (%s). Open it to keep its text. %d / %d found.",
+								e.n, (MLL.CAT[e.c] or MLL.CAT.other).name, f, total)) end
+							MLL.Changed(e.k)
+						end
+					end
+				end
+			end
+			if name and not handled and not KeepItem(bag, slot, info, name, how) then retry = true end
+		end
+	end
+	return retry
+end
+
+ScanBags = function()
+	bagTimer = nil
+	if not MLL.db then return end
+	local retry = ScanContainers(BagList(), "picked up")
+	if retry and not bagTimer and retries < 5 then
+		retries = retries + 1
+		bagTimer = C_Timer.NewTimer(2, ScanBags)
+	end
+end
+
+MLL.On("BAG_UPDATE_DELAYED", function()
+	retries = 0
+	if not bagTimer then bagTimer = C_Timer.NewTimer(0.5, ScanBags) end
+end)
+MLL.On("BANKFRAME_OPENED", function()
+	C_Timer.After(0.5, function() if MLL.db then ScanContainers(BankList(), "in the bank") end end)
+end)
+MLL.On("PLAYER_ENTERING_WORLD", function()
+	C_Timer.After(3, ScanBags)
+end)
+
+function MLL.Rescan()
+	if MLL.db then MLL.db.items = {} end
+	retries = 0
+	ScanBags()
+end

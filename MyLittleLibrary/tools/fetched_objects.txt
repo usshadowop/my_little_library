@@ -1,0 +1,169 @@
+# Wowhead WoW Forever object pages (map coordinates), fetched 2026-12-13 through the player's Chrome.
+# id|name|uiMapID:x,y x,y;uiMapID:x,y   (empty = Wowhead shows no map, e.g. inside an instance)
+1726|Missing: Corporal Keeshan|1433:21.4,46.4 26.4,46.6
+21004|Monument to Grom Hellscream|1440:82.9,79.1
+25329|Kurdran Wildhammer|1453:66.6,81.4
+25330|General Turalyon|1453:63.8,75.1
+25332|Danath Trollbane|1453:67.3,80.4
+25333|Archmage Khadgar of the Kirin Tor|1453:64.9,78.2
+123463|Baelog's Journal|
+124374|Horatio Montgomery, M.D.|1453:77.6,58.9 79.4,69.4
+174746|Etched Note|1426:52.3,37
+175659|Here Lies King Terenas Menethil II|1458:65.9,43.4
+175680|Fossilized Egg|1455:76,24.1
+175682|Geru Strider|1455:76.7,21.8
+175685|Pteradon Skeleton|1455:71.4,17.7
+175686|Highborne Astrolabe|1455:69.3,11.1
+175688|Horde Catapult|1455:66.2,6.3
+175729|Mount Hyjal and Illidan's Gift|1431:73.7,44.4;1413:61.9,39.4;1439:36.4,43.8;1453:41.5,64.8 51.2,74.3
+175731|Exile of the High Elves|1413:62,38.6;1458:60.8,59.4;1457:34.3,25.9
+175736|Ironforge - the Awakening of the Dwarves|1413:49.4,84.4;1432:35.4,48.3;1412:31.6,49.4 33.4,54.4;1446:36.9,77;1455:74.4,10
+175741|Kil'jaeden and the Shadow Pact|1431:74.2,45
+175749|Icecrown and the Frozen Throne|1429:43.6,66;1458:54.7,50.2
+175751|Lethargy of the Orcs|1429:85.2,69.4;1413:61.8,55.1
+175754|Kel'Thuzad and the Forming of the Scourge|1424:51.4,58.4;1458:54.7,50.4
+175763|Old Hatreds - The Colonization of Kalimdor|1446:51,29.3
+175933|Decorated Headstone|1424:51.8,52.9
+176366|Pet Fish|1445:75.7,13.6;1428:29.6,39.8;1423:26.9,11.1;1443:26.2,70.1;1453:61.7,70.7;1455:26,72;1454:51.5,65.5 54.4,64.7
+177199|Archbishop Alonsus Faol|1453:46.1,40.4
+177200|King Llane I of the House of Wrynn|1453:64.2,6.8
+177201|Grand Admiral Daelin Proudmoore|1453:64.7,6.8
+177202|Lady Mara Fordragon|1453:64,7.4
+177205|Forestlord and the first Druids|1456:78.4,28.4
+177207|Mists of Dawn|1456:75.3,25.2 76.4,28.4
+177209|Hatred of the Centaur|1456:78.1,29.5
+177222|Pteradon Skeleton|1455:72.8,12.8
+179707|Military Ranks of the Horde & Alliance|1454:37.1,66.8
+179735|Alliance Military Ranks|1453:72.7,53.8
+181062|In Loving Memory|1424:67.9,84
+407505|Etched Carving|1413:44.8,81.4
+407510|Etched Carving|1413:45.4,80
+573811|Gravestone|2482:62.2,61
+613713|Evenshade's Journal|2652:34.6,47.5
+644442|Here Lies King Terenas Menethil II|1458:65.3,42.4 66,45.8
+650519|Fossilized Egg|1455:74.3,25.2
+650521|Geru Strider|1455:75.2,21.5 77.1,24.4
+650525|Highborne Astrolabe|1455:68.6,10.2
+650527|Horde Catapult|1455:66.2,6.4
+659167|Horde Military Ranks|1454:40.4,68.4
+660331|Note|1453:67.1,82.4
+667572|Gnawed on Forearm|2548:42,48.5
+667573|Knights of the Brotherhood|2548:63.4,83.2
+667574|Fern Crimsonleaf|2548:61.3,84.8
+688047|Lady Isolde Brightlance|2548:61.4,84.3
+696295|Kurdran Wildhammer|1453:71,86.3
+696296|General Turalyon|1453:68.4,83.2
+696503|King Llane I of the House of Wrynn|1453:69.1,29.1
+696504|Grand Admiral Daelin Proudmoore|1453:69.3,30.1
+696505|Lady Mara Fordragon|1453:69.3,30.2
+2082|Uther the Lightbringer|1422:52.1,83.2
+21583|The Kaldorei and the Well of Eternity|1437:10.4,60.8;1453:71.9,7.1 75.3,30
+175658|The Armor of Mannoroth|1454:45.3,34.9
+175724|Sargeras and the Betrayal|1413:62,39.4;1417:74.2,32.1;1440:34.6,49.7
+175725|The Old Gods and the Ordering of Azeroth|1437:9.9,57.4;1458:54.6,50.4;1455:75,12.8 76.7,10.2;1457:55.2,23.2
+175727|The War of the Ancients|1453:21.8,61.9 36.3,71;1457:48.9,16.1
+175730|The World Tree and the Emerald Dream|1453:20.4,50.4 35.4,62.2;1457:56.2,3.8
+175732|The Sentinels and the Long Vigil|1434:27.7,77.1;1444:30.9,42.9
+175733|The Founding of Quel'Thalas|1431:73.7,45.1;1439:36.4,43.8
+175735|The Guardians of Tirisfal|1453:38.4,62.2 72.7,9.4 75.4,31.7
+175737|The Seven Kingdoms|1453:38.4,62.4
+175740|The Last Guardian|1432:37.2,47.1;1436:52.4,53.1
+175742|Rise of the Horde|1435:47.9,55;1411:59.4,58.3;1455:76.4,11.8
+175745|The Dark Portal and the Fall of Stormwind|1419:66.8,18.4;1435:47.3,54.4;1433:21.4,45.3 26.8,45.8;1453:81.8,15 83,36.1
+175746|The Alliance of Lordaeron|1426:47.6,52;1431:72.1,47.9;1424:63.4,20.8;1453:38.4,62.7 73,9.6 76.2,31.9;1455:75.3,12.2
+175747|The Invasion of Draenor|
+175748|The Birth of the Lich King|1431:71.9,46.4;1424:52,58.4
+175750|The Battle of Grim Batol|1437:10.6,60.4;1412:31.4,49.4 33.3,54.3;1453:83.3,13.7 84,35;1455:74.4,12.1
+175752|The New Horde|1435:48,55.2;1413:61.9,54.9;1453:72.5,9.6 75.4,31.4
+175753|War of the Spider|1453:38.4,62 82.2,11.6 83.2,33.4
+175755|The Alliance Splinters|
+175756|The Scourge of Lordaeron|1434:27.8,77.2;1436:57.1,47.4;1440:34.9,49.8
+175757|Sunwell - The Fall of Quel'Thalas|1434:27.1,77.4;1440:34.4,49.9
+175759|The Betrayer Ascendant|1457:66.5,76.6
+175760|Rise of the Blood Elves|1429:64.6,69.4;1417:74.1,32.3;1457:49,17.7
+175762|The Lich King Triumphant|
+175854|The Twin Empires|1434:27.7,77.2;1446:52.4,27.9
+177204|Sorrow of the Earthmother|1456:76.3,27.3
+177208|The White Stag and the Moon|1456:77.4,27.7
+179909|Rock of Durotan|
+441946|Shrine of the Moon|1425:66.2,53.1
+441947|Shrine of the Beast|1447:34.6,49
+447821|Torn Scroll|
+573815|Sparkle|2482:62.2,60.9
+650518|The Skull of Tyrannistrasz|1455:77,26.4
+650520|Roc Talon|1455:75.4,23
+650522|Toothgnasher's Skeleton|1455:73.7,20.3 75.1,23.5
+650523|Saurial Egg|1455:76.7,21.9
+650524|Pteradon Skeleton|1455:70.1,18.6
+650526|Uldaman Relics|1455:67.9,7.1
+650528|Uldaman Reliefs|1455:64.4,3.4
+658980|The Armor of Mannoroth|1454:44.4,35.6
+659309|Sir Howard Armstrong|2548:59.9,85.6
+659310|Roderick the Unbroken|2548:59.8,84.7
+659311|Rosalind Ashwood|2548:60.1,85.2
+673928|Torn Page|
+678414|Torn Page|1458:23,36.3
+696297|Ranger Captain Alleria Windrunner|1453:70,83.2
+17188|The Lay of Ameth'Aran|1439:43.3,58.8
+17189|The Fall of Ameth'Aran|1439:42.7,63.1
+19284|Mythology of the Titans|
+20923|Stone of Remembrance|1429:74.1,52
+24777|Yuriv's Tombstone|1421:44.2,42.6
+25331|Ranger Captain Alleria Windrunner|1453:65.4,77.4
+142715|Tablet of Theka|
+164820|Dark Keeper Nameplate|
+164821|Dark Keeper Nameplate|
+164822|Dark Keeper Nameplate|
+164823|Dark Keeper Nameplate|
+164824|Dark Keeper Nameplate|
+164825|Dark Keeper Nameplate|
+175679|The Skull of Tyrannistrasz|1455:77.3,27.3
+175681|Roc Talon|1455:76.2,23.7
+175683|Toothgnasher's Skeleton|1455:74.1,21.1
+175684|Saurial Egg|1455:77.9,22.1
+175687|Uldaman Relics|1455:68.4,5.2
+175689|Uldaman Reliefs|1455:64.4,3.4
+175739|War of the Three Hammers|1413:49.1,84.2;1433:24.7,44.5 30,44.3;1425:14.1,44.1;1412:31.6,49.4 33.4,54.4;1453:64.6,21.2 69.1,42.1;1455:74.4,10.2
+175771|Arellas Fireleaf|
+175772|Admiral Barean Westwind|
+175773|Dorgar Stoenbrow|
+175774|Fellari Swiftarrow|
+175775|Ferren Marcus|
+175776|Harthal Truesight|
+175777|Holia Sunshield|
+175778|Invar One-Arm|
+175779|Orman of Stromgarde|
+175780|Valea Twinblades|
+175781|Yana Bloodspear|
+175856|Wrath of Soulflayer|1434:27.7,77.3;1446:52.6,27.8
+175926|Mrs. Dalson's Diary|1422:47.8,50.7
+177787|Rackmore's Log|1443:36.1,30.4
+179741|Horde Military Ranks|
+180666|Draconic for Dummies|1458:76.1,37.4
+180794|Journal of Jandice Barov|
+407347|Altar of Thorns|1413:58.2,26.7
+410034|Carved Stone|1431:49.4,34
+410082|Carved Stone|1440:86.9,43.2
+425896|Archivists of the Monastery|
+425897|Archivists of the Monastery|
+425898|Archivists of the Monastery|
+425899|Archivists of the Monastery|
+454487|Monument to Grom Hellscream|
+456674|Altar of Reverence|1428:39.4,27.9
+570207|Archmage Khadgar|
+650529|Pteradon Skeleton|1455:72.2,13.3
+657726|Arellas Fireleaf|
+657727|Admiral Barean Westwind|
+657728|Dorgar Stoenbrow|
+657729|Fellari Swiftarrow|
+657730|Ferren Marcus|
+657731|Harthal Truesight|
+657732|Holia Sunshield|
+657733|Invar One-Arm|
+657734|Orman of Stromgarde|
+657735|Valea Twinblades|
+659308|Brienne Stormhart|2548:60,85
+659313|Alden Amberhall|2548:59.4,85.4
+668544|A Wartorn Land and The Brotherhood|2548:62.2,85.4
+674068|Burnt Page|1417:22.4,24.2
+678602|Book|1458:23,36.4

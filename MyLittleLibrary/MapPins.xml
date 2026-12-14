@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- One pin template for both kinds of marker: an exact spot, or a count bubble for a
+	     continent, zone or city. Map.lua (loaded before this file) defines the mixin.
+	     No OnLoad script here: MapCanvas's AcquirePin calls pin:OnLoad() itself for a new pin. -->
+	<Frame name="MyLittleLibraryPinTemplate" mixin="MyLittleLibraryPinMixin" enableMouse="true" virtual="true">
+		<Size x="20" y="20"/>
+	</Frame>
+</Ui>

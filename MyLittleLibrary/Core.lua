@@ -1,0 +1,489 @@
+--[[
+	My Little Library  -  World of Warcraft: Forever (interface 16001)
+
+	Core.lua: the namespace, saved data, the index of every known lore piece (Data.lua plus
+	the ones the player has found that Data.lua does not know), map helpers shared by the map
+	and the library window, events and the slash command.
+
+	Saved data (MyLittleLibraryDB, account-wide):
+	  texts[key]  = { title, pages = { [n] = text }, material, creator, firstSeen, where = { map, x, y } }
+	  found[key]  = { [character] = time }   who has read it, and when
+	  extra[key]  = { k, n, c, s = { { map, x, y } } }   pieces found that Data.lua did not know
+	  settings
+]]
+
+local ADDON_NAME, ns = ...
+local MLL = ns
+_G.MyLittleLibrary = MLL
+
+MLL.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")) or "?"
+
+MLL.CATEGORIES = {
+	{ key = "library", name = "Library books",       short = "library", icon = "Interface\\Icons\\INV_Misc_Book_11",        color = { 0.55, 0.75, 1.00 } },
+	{ key = "lore",    name = "Lore books",          short = "books",   icon = "Interface\\Icons\\INV_Misc_Book_09",        color = { 0.95, 0.80, 0.45 } },
+	{ key = "stone",   name = "Stones & plaques",    short = "stones",  icon = "Interface\\Icons\\INV_Misc_StoneTablet_05", color = { 0.75, 0.75, 0.75 } },
+	{ key = "note",    name = "Notes & letters",     short = "notes",   icon = "Interface\\Icons\\INV_Misc_Note_01",        color = { 0.90, 0.90, 0.70 } },
+	{ key = "quest",   name = "Quest items & relics", short = "quest",  icon = "Interface\\Icons\\INV_Misc_Note_02",        color = { 1.00, 0.65, 0.30 } },
+	{ key = "fortune",name = "Darkmoon fortunes",   short = "fortunes",icon = "Interface\\Icons\\INV_Misc_Ticket_Tarot_Madness", color = { 0.80, 0.55, 1.00 } },
+	{ key = "other",   name = "Other writings",      short = "other",   icon = "Interface\\Icons\\INV_Scroll_03",           color = { 0.70, 0.90, 0.70 } },
+}
+-- What each category holds (the "?" tooltip on its heading).
+MLL.CAT_HELP = {
+	lore    = "Books and tomes in the world that you can open and read: on tables, shelves and lecterns.",
+	library = "Books from a library collection, usually handed in for a quest. Ones from quests you finished earlier are added for you.",
+	stone   = "Engraved stones, plaques, monuments and grave markers.",
+	note    = "Notes, letters, journals and orders found in the world.",
+	quest   = "Quest items and relics with lore on their tooltip, and readable items that start or belong to a quest.",
+	fortune = "Darkmoon Faire fortunes from Sayge and the fortune cards.",
+	other   = "Anything else you read that does not fit the groups above: readable items you pick up, " ..
+		"letters you get in the mail, and items kept for their flavour text when \"Keep every item with flavour text\" is on.",
+}
+MLL.CAT = {}
+for i, c in ipairs(MLL.CATEGORIES) do c.order = i; MLL.CAT[c.key] = c end
+
+local DEFAULTS = {
+	perCharacter = false,   -- false: a piece any of your characters read counts as found
+	autoPages = true,       -- turn through every page when a text opens, so all of it is kept
+	skipLetters = true,     -- don't keep player-written letters (mail)
+	announce = true,        -- chat line (your own chat window only) when something new goes into the library
+	hideMissingNames = true, -- library list shows "? ? ?" for pieces not found yet
+	questItems = true,      -- keep quest items and readable items that carry lore (their tooltip's flavour text)
+	useMaterials = true,    -- show each piece on the game's page background (parchment, stone, bronze...)
+	paginate = false,       -- false: a multi-page book reads as one scrolling text; true: page by page
+	hideMissingPlaces = true, -- library entries of unfound pieces do not say where they are
+	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
+	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
+	allFlavor = false,      -- also keep any other item with flavour text (many vendor and junk items have some)
+	map = {
+		enabled = true,
+		detail = 3,          -- 1 = continent counts only, 2 = zone counts, 3 = exact pins on zone and city maps
+		showFound = true,
+		showMissing = true,
+		cats = {},           -- category key -> false to hide it on the map
+		scale = 1,
+	},
+	minimap = { hide = false, angle = 200 },
+	window = {},
+}
+
+local function Fill(t, d)
+	for k, v in pairs(d) do
+		if t[k] == nil then
+			if type(v) == "table" then t[k] = {}; Fill(t[k], v) else t[k] = v end
+		elseif type(v) == "table" and type(t[k]) == "table" then
+			Fill(t[k], v)
+		end
+	end
+end
+
+function MLL.Print(msg)
+	DEFAULT_CHAT_FRAME:AddMessage("|cffd8b26aMy Little Library:|r " .. msg)
+end
+
+-------------------------------------------------------------------------------
+-- Names
+-------------------------------------------------------------------------------
+
+-- Lower case, no colour codes, straight quotes, single spaces: titles from the game and
+-- from the web differ in apostrophes ("Theocritus's" / "Theocritus'") and spacing.
+function MLL.Norm(s)
+	if not s then return "" end
+	s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	s = s:gsub("\226\128\153", "'"):gsub("\226\128\152", "'")
+	s = s:lower():gsub("'s%f[%A]", "'"):gsub("[%s%p]+", " ")
+	return (s:gsub("^ +", ""):gsub(" +$", ""))
+end
+
+-------------------------------------------------------------------------------
+-- The index
+-------------------------------------------------------------------------------
+
+MLL.entries = {}   -- list of every entry (Data.lua + db.extra)
+MLL.byKey = {}
+MLL.byName = {}    -- Norm(name) -> { entry, ... }
+
+local function AddEntry(e)
+	if MLL.byKey[e.k] then return MLL.byKey[e.k] end
+	MLL.entries[#MLL.entries + 1] = e
+	MLL.byKey[e.k] = e
+	local n = MLL.Norm(e.n)
+	MLL.byName[n] = MLL.byName[n] or {}
+	table.insert(MLL.byName[n], e)
+	return e
+end
+MLL.AddEntry = AddEntry
+
+MLL.byItem = {}
+
+local function BuildIndex()
+	for _, e in ipairs(MLL.DATA) do AddEntry(e) end
+	-- Lore items from the client's item table. A library book or fortune that is also an item keeps
+	-- its own entry (and gains the itemID) instead of being counted twice.
+	for _, e in ipairs(MLL.DATA_ITEMS or {}) do
+		local same = MLL.byName[MLL.Norm(e.n)]
+		local into = same and same[1]
+		if into and not into.k:find("^item:") then
+			into.i = into.i or e.i
+			into.q = into.q or e.q
+			into.qs = into.qs or e.qs
+			MLL.byItem[e.i] = into
+		else
+			MLL.byItem[e.i] = AddEntry(e)
+		end
+	end
+	for _, e in pairs(MLL.db.extra) do
+		local got = AddEntry(e)
+		if got.i == nil and e.k:find("^item:") then got.i = tonumber(e.k:match("^item:(%d+)")) end
+		if got.i and not MLL.byItem[got.i] then MLL.byItem[got.i] = got end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Found / not found
+-------------------------------------------------------------------------------
+
+function MLL.CharKey()
+	return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
+end
+
+function MLL.IsFound(key)
+	local f = MLL.db.found[key]
+	if not f then return false end
+	if MLL.db.settings.perCharacter then return f[MLL.CharKey()] ~= nil end
+	return next(f) ~= nil
+end
+
+-- how: "read", "picked up", "in the bank", "quest done" (found before the addon, from the
+-- character's completed quests). place: { map, x, y } or nil.
+function MLL.MarkFound(key, how, place, retro)
+	local f = MLL.db.found[key]
+	if not f then f = {}; MLL.db.found[key] = f end
+	local me = MLL.CharKey()
+	local new = not MLL.IsFound(key)
+	if not f[me] then f[me] = time() end
+	-- The story of each find, per character: when, where, how.
+	local log = MLL.db.finds[key]
+	if not log then log = {}; MLL.db.finds[key] = log end
+	if not log[me] then
+		log[me] = { t = time(), how = how, retro = retro or nil,
+			map = place and place.map, x = place and place.x, y = place and place.y }
+	end
+	-- Optional pop-up in the middle of the screen (off by default).
+	if new and not retro and MLL.db.settings.popup and UIErrorsFrame then
+		UIErrorsFrame:AddMessage("Logged to My Little Library", 1, 0.82, 0, 1, 4)
+	end
+	return new
+end
+
+-- Lines describing who found a piece, when, where and how.
+function MLL.FindLines(key)
+	local out = {}
+	local log = MLL.db.finds[key]
+	if log then
+		local chars = {}
+		for c in pairs(log) do chars[#chars + 1] = c end
+		table.sort(chars, function(a, b) return (log[a].t or 0) < (log[b].t or 0) end)
+		for _, c in ipairs(chars) do
+			local r = log[c]
+			local s
+			if r.retro then
+				-- "Found prior to add-on", then where it came from on its own line ("From Quest: Patience").
+				s = (#chars > 1 and ((c:match("^[^-]+") or c) .. ": ") or "") .. "Found prior to add-on"
+				local quest = r.how and r.how:match("^quest \"(.+)\"")
+				if quest then
+					s = s .. "\nFrom Quest: " .. quest
+				elseif r.how then
+					s = s .. "\n" .. r.how:gsub("^%l", string.upper)
+				end
+			else
+				s = string.format("%s: %s %s", c:match("^[^-]+") or c, r.how or "found", date("%d %b %Y, %H:%M", r.t))
+				if r.map then
+					s = s .. " in " .. MLL.MapName(r.map)
+					if r.x then s = s .. string.format(" (%.1f, %.1f)", r.x, r.y) end
+				end
+			end
+			out[#out + 1] = s
+		end
+	end
+	if #out == 0 and MLL.db.found[key] then
+		for c, t in pairs(MLL.db.found[key]) do
+			out[#out + 1] = string.format("%s: found %s", c:match("^[^-]+") or c, date("%d %b %Y", t))
+		end
+	end
+	return out
+end
+
+-- found, total for a list of entries
+function MLL.Count(list)
+	local found, total = 0, 0
+	for _, e in ipairs(list) do
+		total = total + 1
+		if MLL.IsFound(e.k) then found = found + 1 end
+	end
+	return found, total
+end
+
+-------------------------------------------------------------------------------
+-- Maps
+-------------------------------------------------------------------------------
+
+local mapInfoCache = {}
+function MLL.MapInfo(mapID)
+	if not mapID then return nil end
+	local i = mapInfoCache[mapID]
+	if i == nil then
+		i = C_Map.GetMapInfo(mapID) or false
+		mapInfoCache[mapID] = i
+	end
+	return i or nil
+end
+
+function MLL.MapName(mapID)
+	local i = MLL.MapInfo(mapID)
+	return i and i.name or ("map " .. tostring(mapID))
+end
+
+-- The chain from a map up to the top: { mapID, parent, grandparent, ... }
+local chainCache = {}
+function MLL.Chain(mapID)
+	local c = chainCache[mapID]
+	if c then return c end
+	c = {}
+	local id, guard = mapID, 0
+	while id and id ~= 0 and guard < 12 do
+		c[#c + 1] = id
+		local i = MLL.MapInfo(id)
+		id = i and i.parentMapID
+		guard = guard + 1
+	end
+	chainCache[mapID] = c
+	return c
+end
+
+-- The map just below `ancestor` on the way down to `mapID`; nil when ancestor is not above it.
+-- Returns mapID itself when they are equal.
+function MLL.ChildToward(ancestor, mapID)
+	local c = MLL.Chain(mapID)
+	for i, id in ipairs(c) do
+		if id == ancestor then
+			return c[i - 1] or mapID, i == 1
+		end
+	end
+	return nil
+end
+
+function MLL.ContinentOf(mapID)
+	local c = MLL.Chain(mapID)
+	for _, id in ipairs(c) do
+		local i = MLL.MapInfo(id)
+		if i and i.mapType == Enum.UIMapType.Continent then return id end
+	end
+	return c[#c - 1] or c[#c]
+end
+
+-- Where a point of one map lies on another map (0..1), or nil.
+local rectCache = {}
+local function Rect(child, parent)
+	local key = child * 100000 + parent
+	local r = rectCache[key]
+	if r == nil then
+		local ok, minX, maxX, minY, maxY = pcall(C_Map.GetMapRectOnMap, child, parent)
+		if ok and minX and maxX and (maxX - minX) > 0 then
+			r = { minX, maxX, minY, maxY }
+		else
+			r = false
+		end
+		rectCache[key] = r
+	end
+	return r or nil
+end
+
+function MLL.Translate(fromMap, x, y, toMap)
+	if fromMap == toMap then return x, y end
+	local r = Rect(fromMap, toMap)
+	if r then return r[1] + x * (r[2] - r[1]), r[3] + y * (r[4] - r[3]) end
+	-- No rect for this map (some dungeon maps): place it where its child-of-toMap sits.
+	local child = MLL.ChildToward(toMap, fromMap)
+	if child and child ~= fromMap then
+		r = Rect(child, toMap)
+		if r then return (r[1] + r[2]) / 2, (r[3] + r[4]) / 2 end
+	end
+	return nil
+end
+
+-- Every place an entry is known to be: { map, x (0..1) or nil, y } — exact spots first,
+-- then zone-only hints. The player's own finds come first of all.
+function MLL.Places(e)
+	local out = {}
+	local t = MLL.db.texts[e.k]
+	if t and t.where and t.where.map and t.where.x then
+		out[#out + 1] = { t.where.map, t.where.x / 100, t.where.y / 100, mine = true }
+	end
+	if e.s then
+		for _, s in ipairs(e.s) do out[#out + 1] = { s[1], s[2] / 100, s[3] / 100 } end
+	end
+	if e.z then
+		for _, m in ipairs(e.z) do out[#out + 1] = { m } end
+	end
+	return out
+end
+
+function MLL.PlaceText(e)
+	local p = MLL.Places(e)[1]
+	if not p then
+		if e.c == "fortune" then return "Darkmoon Faire" end
+		if e.c == "quest" or e.k:find("^item:") then return "Item" end
+		return "Location unknown"
+	end
+	if p[2] then return string.format("%s  %.1f, %.1f", MLL.MapName(p[1]), p[2] * 100, p[3] * 100) end
+	return MLL.MapName(p[1]) .. " (exact spot unknown)"
+end
+
+-- Puts the game's own waypoint (and super-tracking) on an entry's first exact spot.
+function MLL.SetWaypoint(e)
+	for _, p in ipairs(MLL.Places(e)) do
+		if p[2] and C_Map.CanSetUserWaypointOnMap and C_Map.CanSetUserWaypointOnMap(p[1]) then
+			C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(p[1], p[2], p[3]))
+			if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+			MLL.Print(string.format("Waypoint set: %s, %s %.1f %.1f", e.n, MLL.MapName(p[1]), p[2] * 100, p[3] * 100))
+			return true
+		end
+	end
+	MLL.Print("No exact spot known for " .. e.n .. " yet.")
+	return false
+end
+
+-------------------------------------------------------------------------------
+-- Change notifications (the map and the window listen)
+-------------------------------------------------------------------------------
+
+local listeners = {}
+function MLL.OnChange(fn) listeners[#listeners + 1] = fn end
+function MLL.Changed(key)
+	for _, fn in ipairs(listeners) do pcall(fn, key) end
+end
+
+-------------------------------------------------------------------------------
+-- Events
+-------------------------------------------------------------------------------
+
+local ev = CreateFrame("Frame")
+MLL.eventFrame = ev
+local handlers = {}
+MLL.handlers = handlers
+ev:SetScript("OnEvent", function(_, event, ...)
+	local h = handlers[event]
+	if h then h(...) end
+end)
+function MLL.On(event, fn)
+	handlers[event] = fn
+	ev:RegisterEvent(event)
+end
+
+MLL.On("ADDON_LOADED", function(name)
+	if name == "Blizzard_WorldMap" and MLL.db and MLL.SetupMap then MLL.SetupMap() end
+	if name ~= ADDON_NAME then return end
+	MyLittleLibraryDB = MyLittleLibraryDB or {}
+	local db = MyLittleLibraryDB
+	db.texts = db.texts or {}
+	db.found = db.found or {}
+	db.extra = db.extra or {}
+	db.finds = db.finds or {}     -- key -> { [character] = { t, how, map, x, y, retro } }
+	db.notes = db.notes or {}     -- key -> the player's own note
+	db.questTitles = db.questTitles or {} -- questID -> title (cache for the look back at completed quests)
+	db.settings = db.settings or {}
+	Fill(db.settings, DEFAULTS)
+	-- 0.5.2: chat announcements became off by default; switch them off once for existing installs too.
+	if not db.settings.announceDefaultOff then db.settings.announce = false; db.settings.announceDefaultOff = true end
+	-- 0.5.2: names of missing pieces became hidden by default; apply once to existing installs too.
+	-- 0.6.2: chat announcements back on by default (they are local only); apply once.
+	if not db.settings.announceDefaultOn then db.settings.announce = true; db.settings.announceDefaultOn = true end
+	if not db.settings.hideNamesDefaultOn then db.settings.hideMissingNames = true; db.settings.hideNamesDefaultOn = true end
+	MLL.db = db
+	BuildIndex()
+	if MLL.OnLoaded then MLL.OnLoaded() end
+	if MLL.SetupOptions then MLL.SetupOptions() end
+end)
+
+MLL.On("PLAYER_LOGIN", function()
+	if MLL.SetupMap then MLL.SetupMap() end
+	if MLL.SetupMinimap then MLL.SetupMinimap() end
+	if MLL.StartLookBack then MLL.StartLookBack() end
+end)
+
+-------------------------------------------------------------------------------
+-- Slash command
+-------------------------------------------------------------------------------
+
+local function Help()
+	MLL.Print("v" .. MLL.VERSION .. "  commands:")
+	print("  /mll  - open or close the library")
+	print("  /mll map  - turn the world map markers on or off")
+	print("  /mll detail 1|2|3  - map detail: 1 continent counts, 2 zone counts, 3 exact spots")
+	print("  /mll found | missing  - show or hide found / missing pieces on the map")
+	print("  /mll percharacter  - count finds per character instead of for the whole account")
+	print("  /mll pages  - turn automatic page turning on or off")
+	print("  /mll names  - hide or show the pieces you have not found")
+	print("  /mll quest  - keep quest items and readable items with lore (on by default)")
+	print("  /mll flavor  - also keep every other item that has flavour text")
+	print("  /mll minimap  - show or hide the minimap button")
+	print("  /mll lookback  - look through this character's completed quests for library books handed in before")
+	print("  /mll settings  - open the settings (also the cog on the library window, and Options > AddOns)")
+	print("  /mll shelf  - open the bookshelf (also the book button on the library window)")
+	print("  /mll stats  - totals by category")
+end
+
+local function Toggle(tbl, key, label)
+	tbl[key] = not tbl[key]
+	MLL.Print(label .. ": " .. (tbl[key] and "on" or "off"))
+	MLL.Changed()
+end
+
+SLASH_MYLITTLELIBRARY1 = "/mll"
+SLASH_MYLITTLELIBRARY2 = "/library"
+SlashCmdList.MYLITTLELIBRARY = function(msg)
+	msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+	local cmd, arg = msg:match("^(%S*)%s*(.*)$")
+	local s = MLL.db.settings
+	if cmd == "" then
+		if MLL.ToggleWindow then MLL.ToggleWindow() end
+	elseif cmd == "help" or cmd == "?" then Help()
+	elseif cmd == "map" then Toggle(s.map, "enabled", "Map markers")
+	elseif cmd == "detail" then
+		local n = tonumber(arg)
+		if n and n >= 1 and n <= 3 then
+			s.map.detail = n
+			MLL.Print("Map detail: " .. ({ "continent counts", "zone counts", "exact spots" })[n])
+			MLL.Changed()
+		else
+			MLL.Print("Map detail is " .. s.map.detail .. ". Use /mll detail 1, 2 or 3.")
+		end
+	elseif cmd == "found" then Toggle(s.map, "showFound", "Found pieces on the map")
+	elseif cmd == "missing" then Toggle(s.map, "showMissing", "Missing lore items on the map")
+	elseif cmd == "percharacter" then Toggle(s, "perCharacter", "Count finds per character")
+	elseif cmd == "pages" then Toggle(s, "autoPages", "Automatic page turning")
+	elseif cmd == "quest" then Toggle(s, "questItems", "Keep quest items and readable items"); if MLL.Rescan then MLL.Rescan() end
+	elseif cmd == "flavor" or cmd == "flavour" then Toggle(s, "allFlavor", "Keep every item with flavour text"); if MLL.Rescan then MLL.Rescan() end
+	elseif cmd == "settings" or cmd == "options" or cmd == "config" then if MLL.ToggleSettings then MLL.ToggleSettings() end
+	elseif cmd == "shelf" or cmd == "bookshelf" then if MLL.ToggleShelf then MLL.ToggleShelf() end
+	elseif cmd == "shelfdebug" then if MLL.ShelfDebug then MLL.ShelfDebug() end
+	elseif cmd == "lookback" then if MLL.LookBack then MLL.LookBack(true) end
+	elseif cmd == "names" then Toggle(s, "hideMissingNames", "Hide pieces not found yet")
+	elseif cmd == "minimap" then
+		s.minimap.hide = not s.minimap.hide
+		if MLL.UpdateMinimap then MLL.UpdateMinimap() end
+	elseif cmd == "stats" then
+		local all = { MLL.Count(MLL.entries) }
+		MLL.Print(string.format("%d of %d pieces found.", all[1], all[2]))
+		for _, c in ipairs(MLL.CATEGORIES) do
+			local list = {}
+			for _, e in ipairs(MLL.entries) do if e.c == c.key then list[#list + 1] = e end end
+			if #list > 0 then
+				local f, t = MLL.Count(list)
+				print(string.format("  %s: %d / %d", c.name, f, t))
+			end
+		end
+	else
+		Help()
+	end
+end
