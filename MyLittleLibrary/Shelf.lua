@@ -571,6 +571,23 @@ local function GetCubby(i)
 	return cb
 end
 
+-- A case of shelves for a section of slips (the Intelligence Reports, the Craftsman's Writs):
+-- a cubby box round the section and a plank under each row, so the slips sit on shelves.
+local slipPlanks = {}
+local function SlipCase(cubIndex, plankFrom, x, y, w, rows, step)
+	local cb = GetCubby(cubIndex)
+	cb.frame:ClearAllPoints(); cb.frame:SetPoint("TOPLEFT", child, "TOPLEFT", x - 6, y + 6); cb.frame:SetSize(w + 12, rows * step + 10)
+	cb.back:ClearAllPoints(); cb.back:SetPoint("TOPLEFT", child, "TOPLEFT", x - 3, y + 3); cb.back:SetSize(w + 6, rows * step + 4)
+	cb.frame:Show(); cb.back:Show()
+	for r = 1, rows do
+		local p = slipPlanks[plankFrom + r]
+		if not p then p = child:CreateTexture(nil, "BACKGROUND", nil, 4); Wood(p, false); slipPlanks[plankFrom + r] = p end
+		p:ClearAllPoints(); p:SetPoint("TOPLEFT", child, "TOPLEFT", x - 3, y - r * step + 3); p:SetSize(w + 6, 3)
+		p:Show()
+	end
+	return plankFrom + rows
+end
+
 -- Scroll variety: parchment (cream, yellowed, browned, grey-white), wooden ends, tie colours.
 local SCROLL_PAPER = { { 0.90, 0.82, 0.62 }, { 0.92, 0.84, 0.52 }, { 0.80, 0.66, 0.46 }, { 0.84, 0.82, 0.76 }, { 0.88, 0.76, 0.56 } }
 local SCROLL_WOOD = { { 0.32, 0.18, 0.06 }, { 0.20, 0.11, 0.04 }, { 0.45, 0.30, 0.14 }, { 0.12, 0.10, 0.09 } }
@@ -706,13 +723,17 @@ local function FillScrolls()
 		s.label:Show()
 		s:Show()
 	end
-	local intelH = #intel > 0 and (24 + math.ceil(#intel / per) * (SLIP_H + 6)) or 0
+	for _, p in pairs(slipPlanks) do p:Hide() end
+	local caseW, planks = per * (SLIP_W + 6) - 6, 0
+	if #intel > 0 then planks = SlipCase(need + 1, planks, PAD, itop - 16, caseW, math.ceil(#intel / per), SLIP_H + 6) end
+	local intelH = #intel > 0 and (30 + math.ceil(#intel / per) * (SLIP_H + 6)) or 0
 	local top = itop - intelH
 	for j = 1, #intel do list[#list + 1] = intel[j] end -- so the writs take the spines after them
 	writHead:SetShown(#writs > 0)
 	writHead:ClearAllPoints(); writHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, top)
 	writHead:SetText(string.format("Craftsman's Writs (%d)", #writs))
 	table.sort(writs, function(a, b) return a.n < b.n end)
+	if #writs > 0 then SlipCase(need + 2, planks, PAD, top - 16, caseW, math.ceil(#writs / per), SLIP_H + 4) end
 	for j, e in ipairs(writs) do
 		local s = GetSpine(#list + j)
 		HideLines(s)
@@ -737,7 +758,7 @@ local function FillScrolls()
 	end
 	for i = #list + #writs + 1, #spines do spines[i]:Hide() end
 	local writRows = math.ceil(#writs / per)
-	child:SetHeight(cubsH + 12 + intelH + (#writs > 0 and (24 + writRows * (SLIP_H + 4)) or 0))
+	child:SetHeight(cubsH + 12 + intelH + (#writs > 0 and (32 + writRows * (SLIP_H + 4)) or 0))
 	win.count:SetText(string.format("%d scrolls on the wall (%d fortunes, %d reports, %d writs)", #list + #writs, #fort, #intel, #writs))
 end
 
@@ -955,6 +976,7 @@ local function Refresh()
 	if writHead then writHead:Hide() end
 	if fortHead then fortHead:Hide() end
 	if intelHead then intelHead:Hide() end
+	for _, p in pairs(slipPlanks) do p:Hide() end
 	if letterHeads then for _, fs in pairs(letterHeads) do fs:Hide() end end
 	wipe(shapeCache); wipe(variantCache) -- a piece read since may have a new tooltip line
 	for _, sp in ipairs(spines) do sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1) end
