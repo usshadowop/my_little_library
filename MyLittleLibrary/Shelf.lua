@@ -396,7 +396,6 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local flatOf = {}
 	for _, e in ipairs(found) do flatOf[e] = (not onlyTrinkets) and Shape(e) == "book" and TooltipOnly(e) end
 	table.sort(found, function(a, b)
-		if flatOf[a] ~= flatOf[b] then return not flatOf[a] end -- books lying on their side go at the end
 		-- Deputization papers: a group of their own at the bottom of the trinket shelf
 		local da, db = a.n:find("^Deputization") ~= nil, b.n:find("^Deputization") ~= nil
 		if da ~= db then return db end
@@ -449,7 +448,11 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				pileX, pileN = x, 1
 				x = x + 84
 			end
-		elseif x + w > usable then x, row = 0, row + 1 end
+		else
+			-- an upright book ends the stack beside it; books lying flat sit in name order among the rest
+			pileX = nil
+			if x + w > usable then x, row = 0, row + 1 end
+		end
 		local s = GetSpine(i)
 		s.entry = e
 		s.flat = flat
@@ -947,6 +950,7 @@ local function Ribbon(s)
 	local r, tip = s.ribbon, s.ribbonTip
 	r:Hide(); tip:Hide()
 	local e = s.entry
+	if mode == "books" then return end -- upright or lying flat already says whether a book reads
 	if not (s:IsShown() and e) or s.noRead or s.flat or TextLength(e) == 0 then return end
 	if mode ~= "books" then
 		-- every tab but the bookshelf: a little quill before the name (our own drawing, media\Quill)
