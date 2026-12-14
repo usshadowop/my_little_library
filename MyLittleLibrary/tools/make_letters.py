@@ -73,7 +73,8 @@ def seal(x, y):
     return tuple(min(255, int(v + light)) for v in col)
 
 
-out = sys.argv[1]
-tga(os.path.join(out, "Envelope.tga"), 128, 64, envelope)
-tga(os.path.join(out, "Seal.tga"), 32, 32, seal)
-print("ok")
+if __name__ == "__main__":
+    out = sys.argv[1]
+    tga(os.path.join(out, "Envelope.tga"), 128, 64, envelope)
+    tga(os.path.join(out, "Seal.tga"), 32, 32, seal)
+    print("ok")

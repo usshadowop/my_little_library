@@ -193,9 +193,20 @@ if len(sys.argv) > 5:
     for line in open(sys.argv[5], encoding="utf-8"):
         fid, _, p = line.strip().partition(";")
         if fid.isdigit(): path_of[int(fid)] = p.rsplit("/", 1)[-1].replace(".blp", "")
+    # Jon's picks (14 Dec, from docs/trinket-icon-picker.html): icons that read as books, scrolls or letters.
+    ICON_SHAPE = {
+        "inv_misc_bandage_07": "book", "inv_misc_bandage_10": "book",
+        "inv_misc_leatherscrap_08": "scroll", "inv_misc_leatherscrap_03": "scroll",
+        "inv_inscription_modified_craftingreagent03": "scroll", "inv_inscription_modified_craftingreagent04": "scroll",
+        "inv_inscription_modified_craftingreagent06": "scroll", "inv_inscription_modified_craftingreagent07": "scroll",
+        "inv_misc_bandage_18": "letter", "ability_spy": "letter", "inv_holiday_tow_spicebandage": "letter",
+        "inv_leatherworking_90_leatherhide": "letter", "inv_misc_leatherscrap_02": "letter",
+        "inv_misc_savageleatherscraps": "letter", "inv_valentinescard02": "letter",
+    }
     def shape_for(iid):
         n = path_of.get(icon_of.get(iid, 0), "")
         if not n: return None
+        if n in ICON_SHAPE: return ICON_SHAPE[n]
         if "stonetablet" in n: return "tablet"
         if any(w in n for w in ("book", "tome", "codex")): return "book"
         if "letter" in n or "envelope" in n: return "letter"

@@ -55,10 +55,19 @@ local function TextLength(e)
 	return n
 end
 
+-- A piece with only a tooltip line (a flavour quote) and no pages to read.
+local function Flavor(e)
+	local t = MLL.db.texts[e.k]
+	return (t and t.flavor) or (MLL.FLAVOR and MLL.FLAVOR[e.k])
+end
+local function TooltipOnly(e)
+	return TextLength(e) == 0 and Flavor(e) ~= nil
+end
+
 -- Book, scroll (notes, letters, fortunes), stone tablet (plaques, stones, carved markers) or trinket
 -- (an odd object such as an apple, a pendant or a relic). Items take their shape from their icon
 -- (MLL.SHAPE, made by tools/gen_text.py); world objects go by category and name.
-local function Shape(e)
+local function BaseShape(e)
 	local t = MLL.db.texts[e.k]
 	local m = (t and t.material) or (MLL.MATERIAL and MLL.MATERIAL[e.k])
 	if e.c == "stone" or m == "Stone" or m == "Marble" then return "tablet" end
@@ -83,6 +92,117 @@ local function Shape(e)
 	return "book"
 end
 
+-- Jon's rules (14 Dec), on top of the icon:
+--   a name with the word "map" (or a map in its tooltip line) goes on the map wall;
+--   a name with "page" or "note" (one, not "notes"), a tooltip line that calls a paper a page or
+--   note, and the clues to Sander's treasure go in the letter box as a loose page, not an envelope;
+--   a scroll that speaks of leather or hide is drawn as a leather scroll;
+--   the Crystallized Note stays a trinket.
+local function Has(s, w) return s and s:lower():find("%f[%a]" .. w .. "%f[%A]") ~= nil end
+
+-- The game picture a piece's pages show, if any (Interface\Pictures\...).
+local function PictureOf(e)
+	local t = MLL.db.texts[e.k]
+	local src = (t and t.pages and next(t.pages)) and t.pages or (MLL.TEXT and MLL.TEXT[e.k])
+	if not src then return nil end
+	for _, p in pairs(src) do
+		local path = p:match('<[Ii][Mm][Gg][^>]-[Ss][Rr][Cc]%s*=%s*["\']([^"\']+)')
+		if path then return path end
+	end
+end
+
+-- A piece whose pages are nothing but a picture (the Faded Photograph, a portrait).
+local function PictureOnly(e)
+	local t = MLL.db.texts[e.k]
+	local src = (t and t.pages and next(t.pages)) and t.pages or (MLL.TEXT and MLL.TEXT[e.k])
+	if not src then return false end
+	local pic = false
+	for _, p in pairs(src) do
+		if p:find("<[Ii][Mm][Gg]") then pic = true end
+		if p:gsub("<[^>]*>", ""):find("%S") then return false end -- any words: not just a picture
+	end
+	return pic
+end
+
+-- Pieces the stone rule put in the stone hall that are not carved stone (Jon, 14 Dec): objects,
+-- bones and keepsakes go to the trinket shelf; a bound compendium goes to the bookshelf.
+local NOT_STONE = {
+	["Model 4711-FTZ Power Source"] = "trinket", ["The Eye of Divinity"] = "trinket", ["Fel-Tainted Rock"] = "trinket",
+	["Fossilized Egg"] = "trinket", ["Saurial Egg"] = "trinket", ["Highborne Astrolabe"] = "trinket",
+	["Pet Fish"] = "trinket", ["Roc Talon"] = "trinket", ["Pteradon Skeleton"] = "trinket", ["Sparkle"] = "trinket",
+	["Toothgnasher's Skeleton"] = "trinket", ["The Skull of Tyrannistrasz"] = "trinket", ["Uldaman Relics"] = "trinket",
+	["Horde Catapult"] = "trinket", ["Of Love and Family"] = "trinket",
+	["Nostro's Compendium of Dragon Slaying"] = "book",
+}
+
+-- World objects moved to the trinket shelf have no item icon of their own; without this they would
+-- wear their category's stone tablet icon. Game icons that fit the object.
+local OBJECT_ICON = {
+	["The Skull of Tyrannistrasz"] = "INV_Misc_Bone_HumanSkull_01", ["Pteradon Skeleton"] = "INV_Misc_Bone_01",
+	["Toothgnasher's Skeleton"] = "INV_Misc_Bone_01", ["Roc Talon"] = "INV_Misc_MonsterClaw_04",
+	["Fossilized Egg"] = "INV_Egg_01", ["Saurial Egg"] = "INV_Egg_01", ["Pet Fish"] = "INV_Misc_Fish_02",
+	["Highborne Astrolabe"] = "INV_Misc_Spyglass_02", ["Uldaman Relics"] = "INV_Misc_Idol_02",
+	["Horde Catapult"] = "INV_Misc_Wrench_01", ["Sparkle"] = "INV_Misc_Gem_Pearl_04",
+}
+
+-- A pass over every tab (14 Dec): pieces whose icon put them on the wrong shelf. "page" is a loose
+-- page in the letter box.
+local PLACE = {
+	["Fel Tainted Journal"] = "book", ["Baelog's Journal"] = "book", ["Evenshade's Journal"] = "book",
+	["Journal of Jandice Barov"] = "book", ["Sam's Tome"] = "book", ["Book"] = "book",
+	["A Web of Lies: Debunking Myths and Legends"] = "book", ["Basilisks: Should Petrification be Feared?"] = "book",
+	["Legends of the Tidesages"] = "book", ["Mummies: A Guide to the Unsavory Undead"] = "book",
+	["Nar'thalas Almanac, Vol. 74"] = "book", ["Secrets of the Dreamers"] = "book", ["Venomous Journeys"] = "book",
+	["Runes of the Sorcerer-Kings"] = "book", ["The Lessons of Ta'zo"] = "book",
+	["Gnawed on Forearm"] = "trinket", ["Beasts Deck"] = "trinket", ["Elementals Deck"] = "trinket",
+	["Portals Deck"] = "trinket", ["Warlords Deck"] = "trinket", ["Explorers' League Cartographer's Kit"] = "trinket",
+	["Parcel of Mail"] = "trinket", ["Waylaid Herbs"] = "trinket", ["Battered Zeppelin Parcel"] = "trinket",
+	["Stormwind Armor Marker"] = "trinket", ["Gnome Engineer Membership Card"] = "trinket",
+	["Goblin Engineer Membership Card"] = "trinket", ["Valory Family Crest"] = "trinket",
+	["Keepsake of Remembrance"] = "trinket", ['Sack of "Picture" Books'] = "trinket",
+	["Jaina's Autograph"] = "page", ["Engineering Exchange Ticket"] = "page", ["Seed Voucher"] = "page",
+	["iCoke Gift Box Voucher"] = "page", ["Deciphered Warlock Notes"] = "page",
+	["Savage Coast Report Bundle"] = "scroll", ["Gordo's Report"] = "trinket", ["Delivery to Mathias"] = "letter",
+	["Tablet of Kurniya"] = "tablet", ["Tablet of Theka"] = "tablet", ["Stone of Remembrance"] = "tablet",
+}
+
+local shapeCache, variantCache = {}, {}
+local function Classify(e)
+	local base = BaseShape(e)
+	local n, fl = e.n, Flavor(e)
+	local shape, variant = base, nil
+	if base == "tablet" and NOT_STONE[n] then base = NOT_STONE[n]; shape = base end
+	if n == "Crystallized Note" or base == "tablet" then
+		-- as it is
+	elseif Has(n, "map") or ((base == "scroll" or base == "trinket") and Has(fl, "map")) then
+		shape = "map"
+	elseif n:find("Sander's Treasure") or n:find("Clue to Sander") then
+		shape, variant = "letter", "torn"
+	elseif Has(n, "page") or Has(n, "note") or ((base == "scroll" or base == "letter") and (Has(fl, "page") or Has(fl, "note"))) then
+		shape, variant = "letter", "page"
+		local l = (n .. " " .. (fl or "")):lower()
+		if l:find("burn") or l:find("charred") or l:find("scorch") or l:find("soot") then variant = "burnt"
+		elseif l:find("torn") or l:find("ripped") or l:find("ragged") then variant = "torn" end
+	end
+	-- A picture on its own is a keepsake: the trinket shelf (a picture in a book, or a map, stays put).
+	if shape ~= "book" and shape ~= "map" and shape ~= "tablet" and PictureOnly(e) then shape, variant = "trinket", nil end
+	if shape == "scroll" or n:find("^Inscribed Kodo Leather") then
+		if Has(n, "leather") or Has(n, "hide") or Has(fl, "leather") or Has(fl, "hide") then shape, variant = "scroll", "leather" end
+	end
+	local placed = PLACE[n]
+	if placed == "page" then shape, variant = "letter", "page"
+	elseif placed then shape, variant = placed, (placed == "scroll" and variant == "leather") and "leather" or nil end
+	shapeCache[e.k], variantCache[e.k] = shape, variant or false
+end
+local function Shape(e)
+	if shapeCache[e.k] == nil then Classify(e) end
+	return shapeCache[e.k]
+end
+local function Variant(e)
+	if variantCache[e.k] == nil then Classify(e) end
+	return variantCache[e.k] or nil
+end
+
 -- Flat (unturned) text for labels on scrolls and trinket bases.
 local function PlainLabel(fs, size, r, g, b, lines)
 	if fs.SetRotation then pcall(fs.SetRotation, fs, 0) end
@@ -94,6 +214,8 @@ local function PlainLabel(fs, size, r, g, b, lines)
 	fs:SetJustifyH("CENTER"); fs:SetJustifyV("MIDDLE")
 	fs:ClearAllPoints()
 end
+
+MLL.Shape = Shape
 
 -- Spine titles: we break the title into lines ourselves (measured on a hidden flat string), then
 -- give each line its own single-line string, turned to run up the spine and placed at an exact
@@ -224,14 +346,23 @@ local function GetSpine(i)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(self.entry.n, 1, 0.82, 0)
 		GameTooltip:AddLine((MLL.CAT[self.entry.c] or MLL.CAT.other).name, 0.8, 0.8, 0.8)
-		GameTooltip:AddLine("Click to read, shift-click to open in the library", 0.5, 0.8, 1)
+		-- The item's tooltip line (its flavour quote), for every piece that has one.
+		local fl = Flavor(self.entry)
+		if fl then GameTooltip:AddLine("\"" .. fl:gsub("^\"", ""):gsub("\"$", "") .. "\"", 1, 0.82, 0, true) end
+		if self.noRead then
+			GameTooltip:AddLine("Shift-click to open in the library", 0.5, 0.8, 1)
+		else
+			GameTooltip:AddLine("Click to read", 0.5, 0.8, 1); GameTooltip:AddLine("Shift-click to open in the library", 0.5, 0.8, 1)
+		end
 		GameTooltip:Show()
 	end)
 	s:SetScript("OnLeave", GameTooltip_Hide)
 	-- A click opens the piece in the shelf reader (a book opens, a scroll unrolls); shift-click opens the library.
 	s:SetScript("OnClick", function(self)
+		if self.noRead and not IsShiftKeyDown() then return end -- nothing to read: the tooltip is the whole piece
 		local shape = Shape(self.entry)
 		if shape == "trinket" then shape = "box" end -- a trinket opens a plain box, no animation
+		if shape == "map" then shape = "letter" end -- a map opens as a plain sheet
 		-- a letter opens as a plain sheet of paper
 		if IsShiftKeyDown() or not MLL.OpenReader then MLL.ShowEntry(self.entry) else MLL.OpenReader(self.entry, shape) end
 	end)
@@ -251,32 +382,48 @@ local function GetBoard(i)
 	return b
 end
 
-local function Fill(onlyTrinkets)
+local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "tablet" (stone hall)
+	local onlyTrinkets = only == "trinket"
 	local found = {}
 	for _, e in ipairs(MLL.entries) do
 		local sh = MLL.IsFound(e.k) and Shape(e)
-		if sh and sh ~= "scroll" and sh ~= "letter" and (sh == "trinket") == (onlyTrinkets and true or false) then found[#found + 1] = e end
+		if sh and sh ~= "scroll" and sh ~= "letter" and sh ~= "map" and ((only and sh == only) or (not only and sh ~= "trinket" and sh ~= "tablet")) then
+			found[#found + 1] = e
+		end
 	end
 	for _, cb in ipairs(cubbies) do cb.back:Hide(); cb.frame:Hide() end
 	-- Grouped by category, then by name, like books sorted on a real shelf.
+	local flatOf = {}
+	for _, e in ipairs(found) do flatOf[e] = (not onlyTrinkets) and Shape(e) == "book" and TooltipOnly(e) end
 	table.sort(found, function(a, b)
+		if flatOf[a] ~= flatOf[b] then return not flatOf[a] end -- books lying on their side go at the end
+		-- Deputization papers: a group of their own at the bottom of the trinket shelf
+		local da, db = a.n:find("^Deputization") ~= nil, b.n:find("^Deputization") ~= nil
+		if da ~= db then return db end
+		-- Librams (spell items, not lore): together at the end of the bookshelf
+		local la, lb = a.n:find("^Libram") ~= nil, b.n:find("^Libram") ~= nil
+		if la ~= lb then return lb end
 		local ca, cb = (MLL.CAT[a.c] or MLL.CAT.other).order, (MLL.CAT[b.c] or MLL.CAT.other).order
-		if ca ~= cb then return ca < cb end
+		if ca ~= cb and only ~= "trinket" then return ca < cb end -- the trinket shelf is plain A to Z
 		return a.n < b.n
 	end)
 	local usable = W - 2 * PAD
 	local x, row = 0, 1
 	local rotate = nil
+	local pileX, pileN = nil, 0   -- the current stack of books lying on their side
+	local startedDeput = false
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
 		local shape, len = Shape(e), TextLength(e)
 		local w, ht
+		local flat = flatOf[e]
 		if shape == "trinket" then
 			w, ht = 58, 74
 		elseif shape == "scroll" then
 			w, ht = 13 + h % 3, 38 + h % 8
 		elseif shape == "tablet" then
-			w, ht = 30 + math.min(14, math.floor(len / 250)), 50 + math.floor(h / 7) % 14
+			-- Wide enough to carve the whole name across it.
+			w, ht = 66 + math.min(18, math.floor(len / 300)), 64 + math.floor(h / 7) % 14
 		else
 			-- Longer texts make wider books: 16 px for a short note, up to 40 for a long tome.
 			w, ht = 19 + math.min(22, math.floor(len / 180)) + h % 3, 80 + math.floor(h / 7) % 18
@@ -285,23 +432,55 @@ local function Fill(onlyTrinkets)
 			local need = math.min(3, math.ceil(#(e.n:gsub("^The ", "")) / perLine))
 			w = math.min(44, math.max(w, 6 + need * 10))
 		end
-		if x + w > usable then x, row = 0, row + 1 end
+		local lift = 0
+		-- The first Deputization paper starts a new shelf, so they sit together below the rest.
+		if (onlyTrinkets and e.n:find("^Deputization") or not only and e.n:find("^Libram")) and not startedDeput then
+			startedDeput = true
+			if x > 0 then x, row = 0, row + 1 end
+		end
+		if flat then
+			-- Lying on its side in a stack of up to five; a new stack starts beside a full one.
+			w, ht = 72 + h % 10, 13
+			if pileX and pileN < 5 then
+				lift = pileN * 13
+				pileN = pileN + 1
+			else
+				if x + 84 > usable then x, row = 0, row + 1 end
+				pileX, pileN = x, 1
+				x = x + 84
+			end
+		elseif x + w > usable then x, row = 0, row + 1 end
 		local s = GetSpine(i)
 		s.entry = e
+		s.flat = flat
+		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
 		s:SetSize(w, ht)
 		s:ClearAllPoints()
-		s:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD + x, -(row * SHELF_H) + BOARD_H)
+		s:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD + (flat and (pileX + (h % 5)) or x), -(row * SHELF_H) + BOARD_H + lift)
 		s.icon:Hide(); s.icon:SetTexCoord(0, 1, 0, 1); HideLines(s)
 		s.band1:Show(); s.band2:Show(); s.bg:SetVertexColor(1, 1, 1)
 		s.bg:ClearAllPoints(); s.bg:SetAllPoints()
 		s.band1:ClearAllPoints(); s.band2:ClearAllPoints()
 		if rotate == nil then rotate = s.label.SetRotation ~= nil end
-		if shape == "trinket" then
+		if flat then
+			local col = SpineColor(e)
+			s.bg:SetColorTexture(col[1], col[2], col[3], 1)
+			local hi = { math.min(1, col[1] + 0.35), math.min(1, col[2] + 0.3), math.min(1, col[3] + 0.2) }
+			s.band1:SetPoint("TOPLEFT", 6, 0); s.band1:SetPoint("BOTTOMLEFT", 6, 0); s.band1:SetWidth(2)
+			s.band2:SetPoint("TOPRIGHT", -6, 0); s.band2:SetPoint("BOTTOMRIGHT", -6, 0); s.band2:SetWidth(2)
+			s.band1:SetColorTexture(hi[1], hi[2], hi[3], 0.8); s.band2:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
+			PlainLabel(s.label, 7, 1, 0.96, 0.85, 1)
+			s.label:SetFont(STANDARD_TEXT_FONT, 7, "OUTLINE")
+			s.label:SetPoint("LEFT", 10, 0); s.label:SetPoint("RIGHT", -10, 0); s.label:SetHeight(ht)
+			s.label:SetText(e.n:gsub("^The ", ""))
+			s.label:Show()
+		elseif shape == "trinket" then
 			-- A curio: the item's own picture in a small dark frame, on a little wooden plinth.
 			s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT", 3, 0); s.bg:SetPoint("BOTTOMRIGHT", -3, 22)
 			s.bg:SetColorTexture(0.06, 0.03, 0.01, 0.9)
 			s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT", 5, -2); s.icon:SetPoint("BOTTOMRIGHT", -5, 24)
-			s.icon:SetTexture(MLL.EntryIcon and MLL.EntryIcon(e) or (MLL.CAT[e.c] or MLL.CAT.other).icon)
+			s.icon:SetTexture(MLL.EntryIcon and MLL.EntryIcon(e) or OBJECT_ICON[e.n] and ("Interface\\Icons\\" .. OBJECT_ICON[e.n])
+			or (MLL.CAT[e.c] or MLL.CAT.other).icon)
 			s.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); s.icon:Show()
 			-- The base, with the trinket's name on it like a museum label.
 			s.band2:SetPoint("BOTTOMLEFT", 0, 0); s.band2:SetPoint("BOTTOMRIGHT", 0, 0); s.band2:SetHeight(20)
@@ -331,16 +510,17 @@ local function Fill(onlyTrinkets)
 			s.band1:SetColorTexture(col[1], col[2], col[3], 1)
 			s.band2:SetPoint("BOTTOMLEFT"); s.band2:SetPoint("BOTTOMRIGHT"); s.band2:SetHeight(2)
 			s.band2:SetColorTexture(0, 0, 0, 0.3)
-			s.label:SetFont(STANDARD_TEXT_FONT, 7, "")
-			s.label:SetTextColor(0.15, 0.15, 0.16)
-			if s.label.SetShadowColor then s.label:SetShadowColor(1, 1, 1, 0.25); s.label:SetShadowOffset(0, -1) end
-			if rotate then pcall(s.label.SetRotation, s.label, 0) end
-			s.label:SetSize(w - 6, ht - 14)
-			s.label:SetWordWrap(true)
-			if s.label.SetMaxLines then s.label:SetMaxLines(5) end
-			s.label:SetJustifyH("CENTER"); s.label:SetJustifyV("MIDDLE")
-			s.label:ClearAllPoints(); s.label:SetPoint("CENTER", 0, -2)
+			-- Carved lettering: pale on dark stone, dark on pale marble, with a cut-in shadow.
+			local pale = (col[1] + col[2] + col[3]) / 3 > 0.55
+			PlainLabel(s.label, 8, pale and 0.14 or 0.93, pale and 0.13 or 0.91, pale and 0.12 or 0.86, 4)
+			if s.label.SetShadowColor then
+				if pale then s.label:SetShadowColor(1, 1, 1, 0.5); s.label:SetShadowOffset(1, -1)
+				else s.label:SetShadowColor(0, 0, 0, 0.9); s.label:SetShadowOffset(1, -1) end
+			end
+			s.label:SetWidth(w - 12); s.label:SetHeight(ht - 18)
+			s.label:SetPoint("CENTER", 0, -2)
 			s.label:SetText(e.n:gsub("^The ", ""))
+			if s.label:IsTruncated() then s.label:SetFont(STANDARD_TEXT_FONT, 7, ""); s.label:SetText(e.n:gsub("^The ", "")) end
 			s.label:Show()
 		else
 			local col = SpineColor(e)
@@ -355,7 +535,7 @@ local function Fill(onlyTrinkets)
 			s.label:Hide()
 		end
 		s:Show()
-		x = x + w + (shape == "trinket" and 8 or 2)
+		if not flat then x = x + w + (shape == "trinket" and 8 or 2) end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
 	-- One more empty shelf than needed, so there is always room to grow.
@@ -370,7 +550,7 @@ local function Fill(onlyTrinkets)
 	end
 	for r = rows + 1, #boards do boards[r].back:Hide(); boards[r].plank:Hide(); boards[r].lip:Hide() end
 	child:SetHeight(rows * SHELF_H + 4)
-	win.count:SetText(string.format(onlyTrinkets and "%d trinkets on the shelves" or "%d books and tablets on the shelves", #found))
+	win.count:SetText(string.format(only == "trinket" and "%d trinkets on the shelves" or only == "tablet" and "%d stones and plaques in the hall" or "%d books on the shelves", #found))
 end
 
 -------------------------------------------------------------------------------
@@ -391,33 +571,72 @@ local function GetCubby(i)
 	return cb
 end
 
+-- Scroll variety: parchment (cream, yellowed, browned, grey-white), wooden ends, tie colours.
+local SCROLL_PAPER = { { 0.90, 0.82, 0.62 }, { 0.92, 0.84, 0.52 }, { 0.80, 0.66, 0.46 }, { 0.84, 0.82, 0.76 }, { 0.88, 0.76, 0.56 } }
+local SCROLL_WOOD = { { 0.32, 0.18, 0.06 }, { 0.20, 0.11, 0.04 }, { 0.45, 0.30, 0.14 }, { 0.12, 0.10, 0.09 } }
+local LEATHER = { 0.50, 0.32, 0.18 } -- a rolled hide
+local SCROLL_TIE = { { 0.65, 0.12, 0.10 }, { 0.15, 0.42, 0.18 }, { 0.16, 0.24, 0.55 }, { 0.78, 0.60, 0.15 }, { 0.08, 0.08, 0.08 }, { 0.45, 0.18, 0.45 } }
+
+local writHead, fortHead, intelHead
+-- Darkmoon fortunes: violet parchment, gold ties, dark knobs.
+local FORTUNE_PAPER = { { 0.66, 0.52, 0.78 }, { 0.58, 0.44, 0.72 }, { 0.72, 0.60, 0.82 }, { 0.52, 0.40, 0.66 } }
 local function FillScrolls()
+	local writs = {}   -- Craftsman's Writs: a plain section of their own under the cubbies
+	local fort = {}    -- Darkmoon fortunes: their own purple cubbies between the scrolls and the writs
+	local intel = {}   -- Intelligence Reports: a section of slips above the writs
 	for _, b in ipairs(boards) do b.back:Hide(); b.plank:Hide(); b.lip:Hide() end
 	local list = {}
 	for _, e in ipairs(MLL.entries) do
-		if MLL.IsFound(e.k) and Shape(e) == "scroll" then list[#list + 1] = e end
+		if MLL.IsFound(e.k) and Shape(e) == "scroll" then
+			if e.n:find("^Craftsman's Writ") then writs[#writs + 1] = e
+			elseif e.c == "fortune" then fort[#fort + 1] = e
+			elseif e.n:find("^Intelligence Report") then intel[#intel + 1] = e
+			else list[#list + 1] = e end
+		end
 	end
 	table.sort(list, function(a, b) return a.n < b.n end)
 	local cols = math.floor((W - 2 * PAD) / (CUB_W + 6))
 	local need = math.max(math.ceil(#list / PER_CUB) + 1, cols * 2) -- always some empty cubbies
 	need = math.ceil(need / cols) * cols
+	local mainRows = need / cols
+	table.sort(fort, function(a, b) return a.n < b.n end)
+	local fortCubs = #fort > 0 and math.ceil(math.ceil(#fort / PER_CUB) / cols) * cols or 0
+	local HEAD_H = 20
+	local fortTop = -6 - mainRows * (CUB_H + 6) -- where the fortune heading sits
+	local mainCubs = need
+	need = need + fortCubs
 	for i = 1, need do
 		local cb = GetCubby(i)
-		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
-		local x, y = PAD + col * (CUB_W + 6), -6 - row * (CUB_H + 6)
+		local x, y
+		if i <= mainCubs then
+			local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+			x, y = PAD + col * (CUB_W + 6), -6 - row * (CUB_H + 6)
+		else
+			local j = i - mainCubs
+			local col, row = (j - 1) % cols, math.floor((j - 1) / cols)
+			x, y = PAD + col * (CUB_W + 6), fortTop - HEAD_H - row * (CUB_H + 6)
+		end
 		cb.frame:ClearAllPoints(); cb.frame:SetPoint("TOPLEFT", child, "TOPLEFT", x - 3, y + 3); cb.frame:SetSize(CUB_W + 6, CUB_H + 6)
 		cb.back:ClearAllPoints(); cb.back:SetPoint("TOPLEFT", child, "TOPLEFT", x, y); cb.back:SetSize(CUB_W, CUB_H)
 		cb.x, cb.y = x, y
 		cb.frame:Show(); cb.back:Show()
 	end
 	for i = need + 1, #cubbies do cubbies[i].frame:Hide(); cubbies[i].back:Hide() end
+	local nMain = #list
+	for k, e in ipairs(fort) do list[nMain + k] = e end
 	for i, e in ipairs(list) do
-		local cb = cubbies[math.floor((i - 1) / PER_CUB) + 1]
-		local slot = PILE[(i - 1) % PER_CUB + 1]
+		local isFort = i > nMain
+		local pos = isFort and (i - nMain) or i
+		local cb = cubbies[(isFort and mainCubs or 0) + math.floor((pos - 1) / PER_CUB) + 1]
+		local slot = PILE[(pos - 1) % PER_CUB + 1]
 		local h = Hash(e.k)
-		local w, ht = 108 + h % 6, 18
+		-- Each scroll is a little different (fixed per piece, so they never shuffle): length, thickness,
+		-- parchment, wooden ends and the colour of its tie.
+		local w, ht = 92 + h % 19, 13 + math.floor(h / 19) % 6
 		local s = GetSpine(i)
 		HideLines(s)
+		s.flat = nil
+		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
 		s.band1:Show(); s.band2:Show(); s.bg:SetVertexColor(1, 1, 1)
 		s.entry = e
 		s:SetSize(w, ht)
@@ -425,24 +644,101 @@ local function FillScrolls()
 		-- Lying on its side: knobs at the left and right ends, the tie round its middle.
 		s:SetPoint("BOTTOMLEFT", child, "TOPLEFT", cb.x + 3 + slot[1] * 5 + (h % 3), cb.y - CUB_H + 3 + slot[2] * 19)
 		s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT", 3, 0); s.bg:SetPoint("BOTTOMRIGHT", -3, 0)
-		local tint = (h % 20) / 100
-		s.bg:SetColorTexture(0.80 + tint * 0.5, 0.70 + tint * 0.4, 0.50 + tint * 0.3, 1)
+		local leather = Variant(e) == "leather"
+		local P = isFort and FORTUNE_PAPER[math.floor(h / 3) % #FORTUNE_PAPER + 1]
+			or leather and LEATHER or SCROLL_PAPER[math.floor(h / 3) % #SCROLL_PAPER + 1]
+		local v = ((h % 11) - 5) / 100
+		s.bg:SetColorTexture(P[1] + v, P[2] + v, P[3] + v, 1)
 		s.band1:ClearAllPoints(); s.band1:SetPoint("TOPLEFT", 0, 1); s.band1:SetPoint("BOTTOMLEFT", 0, -1); s.band1:SetWidth(4)
 		s.band2:ClearAllPoints(); s.band2:SetPoint("TOPRIGHT", 0, 1); s.band2:SetPoint("BOTTOMRIGHT", 0, -1); s.band2:SetWidth(4)
-		s.band1:SetColorTexture(0.32, 0.18, 0.06, 1); s.band2:SetColorTexture(0.32, 0.18, 0.06, 1)
+		local K = isFort and { 0.18, 0.10, 0.22 } or SCROLL_WOOD[math.floor(h / 5) % #SCROLL_WOOD + 1]
+		s.band1:SetColorTexture(K[1], K[2], K[3], 1); s.band2:SetColorTexture(K[1], K[2], K[3], 1)
 		s.icon:SetTexCoord(0, 1, 0, 1)
-		-- The red tie near the left end, so the title has the rest of the roll.
+		-- The tie near the left end near the left end, so the title has the rest of the roll.
 		s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT", 9, 0); s.icon:SetPoint("BOTTOMLEFT", 9, 0); s.icon:SetWidth(3)
-		s.icon:SetColorTexture(0.65, 0.12, 0.1, 1); s.icon:Show()
-		PlainLabel(s.label, 8, 0.22, 0.12, 0.03, 1)
+		local T = isFort and { 0.90, 0.72, 0.25 } or leather and { 0.22, 0.12, 0.05 } or SCROLL_TIE[math.floor(h / 7) % #SCROLL_TIE + 1] -- a leather thong
+		s.icon:SetColorTexture(T[1], T[2], T[3], 1); s.icon:Show()
+		if isFort then PlainLabel(s.label, ht >= 16 and 8 or 7, 0.20, 0.06, 0.26, 1)
+		elseif leather then PlainLabel(s.label, ht >= 16 and 8 or 7, 0.96, 0.88, 0.70, 1)
+		else PlainLabel(s.label, ht >= 16 and 8 or 7, 0.20, 0.11, 0.03, 1) end
 		s.label:SetPoint("LEFT", 15, 0); s.label:SetPoint("RIGHT", -6, 0); s.label:SetHeight(ht)
 		s.label:SetText(e.n:gsub("^The ", ""))
 		s.label:Show()
 		s:Show()
 	end
-	for i = #list + 1, #spines do spines[i]:Hide() end
-	child:SetHeight(math.ceil(need / cols) * (CUB_H + 6) + 12)
-	win.count:SetText(string.format("%d scrolls on the wall", #list))
+	-- Craftsman's Writs: small plain order slips in muted colours, four to a row, under a quiet heading.
+	if not fortHead then fortHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
+	fortHead:SetShown(#fort > 0)
+	fortHead:ClearAllPoints(); fortHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, fortTop - 4)
+	fortHead:SetTextColor(0.80, 0.62, 1.00)
+	fortHead:SetText(string.format("Darkmoon fortunes (%d)", #fort))
+	if not writHead then writHead = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") end
+	local cubsH = mainRows * (CUB_H + 6) + (fortCubs > 0 and (HEAD_H + fortCubs / cols * (CUB_H + 6)) or 0)
+	local SLIP_W, SLIP_H, per = 124, 16, 4
+	-- Intelligence Reports: field-report slips in a cool grey-green, under their own heading.
+	if not intelHead then intelHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
+	local itop = -cubsH - 14
+	intelHead:SetShown(#intel > 0)
+	intelHead:ClearAllPoints(); intelHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, itop)
+	intelHead:SetTextColor(0.70, 0.82, 0.70)
+	intelHead:SetText(string.format("Intelligence Reports (%d)", #intel))
+	table.sort(intel, function(a, b) return a.n < b.n end)
+	local base = #list
+	for j, e in ipairs(intel) do
+		local s = GetSpine(base + j)
+		HideLines(s)
+		s.flat = nil
+		s.noRead = TooltipOnly(e)
+		s.entry = e
+		s:SetSize(SLIP_W, SLIP_H + 2)
+		s:ClearAllPoints()
+		s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + ((j - 1) % per) * (SLIP_W + 6), itop - 16 - math.floor((j - 1) / per) * (SLIP_H + 6))
+		s.bg:ClearAllPoints(); s.bg:SetAllPoints(); s.bg:SetVertexColor(1, 1, 1)
+		s.bg:SetColorTexture(0.62, 0.66, 0.56, 1)
+		s.band1:Hide(); s.band2:Hide()
+		s.icon:SetTexCoord(0, 1, 0, 1)
+		s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT"); s.icon:SetPoint("BOTTOMLEFT"); s.icon:SetWidth(4)
+		s.icon:SetColorTexture(0.55, 0.12, 0.10, 1); s.icon:Show() -- a red field-report stripe
+		PlainLabel(s.label, 7, 0.12, 0.14, 0.10, 1)
+		s.label:SetPoint("LEFT", 8, 0); s.label:SetPoint("RIGHT", -3, 0); s.label:SetHeight(SLIP_H + 2)
+		s.label:SetJustifyH("LEFT")
+		s.label:SetText((e.n:gsub("^Intelligence Report:%s*", "")))
+		s.label:Show()
+		s:Show()
+	end
+	local intelH = #intel > 0 and (24 + math.ceil(#intel / per) * (SLIP_H + 6)) or 0
+	local top = itop - intelH
+	for j = 1, #intel do list[#list + 1] = intel[j] end -- so the writs take the spines after them
+	writHead:SetShown(#writs > 0)
+	writHead:ClearAllPoints(); writHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, top)
+	writHead:SetText(string.format("Craftsman's Writs (%d)", #writs))
+	table.sort(writs, function(a, b) return a.n < b.n end)
+	for j, e in ipairs(writs) do
+		local s = GetSpine(#list + j)
+		HideLines(s)
+		s.flat = nil
+		s.noRead = TooltipOnly(e)
+		s.entry = e
+		s:SetSize(SLIP_W, SLIP_H)
+		s:ClearAllPoints()
+		s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + ((j - 1) % per) * (SLIP_W + 6), top - 16 - math.floor((j - 1) / per) * (SLIP_H + 4))
+		s.bg:ClearAllPoints(); s.bg:SetAllPoints(); s.bg:SetVertexColor(1, 1, 1)
+		s.bg:SetColorTexture(0.50, 0.46, 0.38, 0.85)
+		s.band1:Hide(); s.band2:Hide()
+		s.icon:SetTexCoord(0, 1, 0, 1)
+		s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT"); s.icon:SetPoint("BOTTOMLEFT"); s.icon:SetWidth(3)
+		s.icon:SetColorTexture(0.32, 0.28, 0.22, 1); s.icon:Show()
+		PlainLabel(s.label, 7, 0.16, 0.14, 0.11, 1)
+		s.label:SetPoint("LEFT", 6, 0); s.label:SetPoint("RIGHT", -3, 0); s.label:SetHeight(SLIP_H)
+		s.label:SetJustifyH("LEFT")
+		s.label:SetText((e.n:gsub("^Craftsman's Writ%s*%-?%s*", "")))
+		s.label:Show()
+		s:Show()
+	end
+	for i = #list + #writs + 1, #spines do spines[i]:Hide() end
+	local writRows = math.ceil(#writs / per)
+	child:SetHeight(cubsH + 12 + intelH + (#writs > 0 and (24 + writRows * (SLIP_H + 4)) or 0))
+	win.count:SetText(string.format("%d scrolls on the wall (%d fortunes, %d reports, %d writs)", #list + #writs, #fort, #intel, #writs))
 end
 
 -------------------------------------------------------------------------------
@@ -451,6 +747,9 @@ end
 -------------------------------------------------------------------------------
 
 local ENV_W, ENV_H, ENV_GAP, TRAY_H = 118, 58, 8, 78
+local letterHeads
+local PAGE_ART = { page = [[Interface\AddOns\MyLittleLibrary\media\Page]], torn = [[Interface\AddOns\MyLittleLibrary\media\PageTorn]],
+	burnt = [[Interface\AddOns\MyLittleLibrary\media\PageBurnt]] }
 
 local function FillLetters()
 	for _, b in ipairs(boards) do b.back:Hide(); b.plank:Hide(); b.lip:Hide() end
@@ -458,9 +757,38 @@ local function FillLetters()
 	for _, e in ipairs(MLL.entries) do
 		if MLL.IsFound(e.k) and Shape(e) == "letter" then list[#list + 1] = e end
 	end
-	table.sort(list, function(a, b) return a.n < b.n end)
+	-- Groups: the letters, then the Green Hills of Stranglethorn pages in page order, then the
+	-- Nightmare Incursions mission orders in a tray of their own. Each group starts a new tray.
+	local function Group(e)
+		if e.n:find("^Green Hills of Stranglethorn") then return 2 end
+		if e.n:find("^Nightmare Incursions") then return 3 end
+		return 1
+	end
+	local function PageNo(e)
+		local p = e.n:match("Page (%d+)$")
+		if p then return 100 + tonumber(p) end
+		local roman = { I = 1, II = 2, III = 3, IV = 4, V = 5, VI = 6 }
+		local ch = e.n:match("Chapter (%u+)$")
+		return ch and roman[ch] or 0 -- the book itself first, then chapters, then pages
+	end
+	table.sort(list, function(a, b)
+		local ga, gb = Group(a), Group(b)
+		if ga ~= gb then return ga < gb end
+		if ga == 2 then return PageNo(a) < PageNo(b) end
+		return a.n < b.n
+	end)
 	local cols = math.floor((W - 2 * PAD + ENV_GAP) / (ENV_W + ENV_GAP))
-	local trays = math.max(3, math.ceil(#list / cols) + 1)
+	-- where each piece sits: column and tray, with a new tray per group
+	local place, tray, col, last = {}, 0, -1, nil
+	for i, e in ipairs(list) do
+		local g = Group(e)
+		col = col + 1
+		if col >= cols or (last and g ~= last) then col, tray = 0, tray + 1 end
+		place[i] = { col, tray }; last = g
+	end
+	letterHeads = letterHeads or {}
+	for _, fs in pairs(letterHeads) do fs:Hide() end
+	local trays = math.max(3, tray + 2)
 	local trayW = cols * (ENV_W + ENV_GAP) - ENV_GAP + 16
 	for i = 1, trays do
 		-- each tray: a dark well with a lighter wooden front edge
@@ -471,43 +799,176 @@ local function FillLetters()
 		cb.frame:Show(); cb.back:Show()
 	end
 	for i = trays + 1, #cubbies do cubbies[i].frame:Hide(); cubbies[i].back:Hide() end
+	local headed = {}
 	for i, e in ipairs(list) do
-		local col, tray = (i - 1) % cols, math.floor((i - 1) / cols)
+		local col, tray = place[i][1], place[i][2]
+		local g = Group(e)
+		if g > 1 and not headed[g] then
+			headed[g] = true
+			local fs = letterHeads[g] or child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+			letterHeads[g] = fs
+			fs:ClearAllPoints(); fs:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD, -tray * TRAY_H - 4)
+			fs:SetText(g == 2 and "Green Hills of Stranglethorn" or "Nightmare Incursions: mission orders")
+			fs:Show()
+		end
 		local h = Hash(e.k)
 		local s = GetSpine(i)
 		HideLines(s)
+		s.flat = nil
+		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
 		s.entry = e
 		s:SetSize(ENV_W, ENV_H)
 		s:ClearAllPoints()
 		-- a little untidy, like real letters dropped in a tray
 		s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + col * (ENV_W + ENV_GAP) + (h % 3) - 1, -10 - tray * TRAY_H - (h % 4))
 		s.bg:ClearAllPoints(); s.bg:SetAllPoints()
-		s.bg:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Envelope]])
+		-- A letter in its envelope, or a loose page (plain, torn or burnt) with no envelope or seal.
+		local v = Variant(e)
+		s.bg:SetTexture(v == "page" and PAGE_ART.page or v == "torn" and PAGE_ART.torn or v == "burnt" and PAGE_ART.burnt
+			or [[Interface\AddOns\MyLittleLibrary\media\Envelope]])
 		local tint = 0.92 + (h % 9) / 100
-		s.bg:SetVertexColor(tint, tint, tint * 0.97)
+		if g == 3 then s.bg:SetVertexColor(0.78, 0.80, 0.84) -- official grey-blue envelopes
+		else s.bg:SetVertexColor(tint, tint, tint * 0.97) end
 		s.band1:Hide(); s.band2:Hide()
 		s.icon:SetTexCoord(0, 1, 0, 1)
 		s.icon:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Seal]])
+		if g == 3 then s.icon:SetVertexColor(0.30, 0.40, 0.75) else s.icon:SetVertexColor(1, 1, 1) end
 		s.icon:ClearAllPoints(); s.icon:SetSize(16, 16); s.icon:SetPoint("CENTER", s, "TOP", 0, -ENV_H * 0.56)
-		s.icon:Show()
+		s.icon:SetShown(not v)
 		PlainLabel(s.label, 8, 0.25, 0.15, 0.05, 2)
 		s.label:SetPoint("BOTTOMLEFT", 8, 4); s.label:SetPoint("BOTTOMRIGHT", -8, 4); s.label:SetHeight(20)
-		s.label:SetText(e.n:gsub("^The ", ""))
+		local label = e.n:gsub("^The ", "")
+		if g == 3 then label = label:gsub("^Nightmare Incursions:%s*", "") end
+		if g == 2 then label = label:gsub("^Green Hills of Stranglethorn%s*%-?%s*", ""); if label == "" then label = "Green Hills of Stranglethorn" end end
+		s.label:SetText(label)
 		s.label:Show()
 		s:Show()
 	end
 	for i = #list + 1, #spines do spines[i]:Hide() end
 	child:SetHeight(trays * TRAY_H + 12)
-	win.count:SetText(string.format("%d letters in the box", #list))
+	win.count:SetText(string.format("%d letters and pages in the box", #list))
+end
+
+-------------------------------------------------------------------------------
+-- The map wall: maps pinned to a dark board, three across, each with its name on a slip below.
+-- Our own art: media\Map (tools/make_pages.py); the pin is the wax seal, small.
+-------------------------------------------------------------------------------
+
+local MAP_W, MAP_H, MAP_GAP, MAP_ROW = 150, 96, 14, 128
+
+local function FillMaps()
+	for _, b in ipairs(boards) do b.back:Hide(); b.plank:Hide(); b.lip:Hide() end
+	local list = {}
+	for _, e in ipairs(MLL.entries) do
+		if MLL.IsFound(e.k) and Shape(e) == "map" then list[#list + 1] = e end
+	end
+	table.sort(list, function(a, b) return a.n < b.n end)
+	local cols = math.floor((W - 2 * PAD + MAP_GAP) / (MAP_W + MAP_GAP))
+	local rows = math.max(2, math.ceil(#list / cols) + 1)
+	local board = GetCubby(1)
+	board.frame:ClearAllPoints(); board.frame:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 10, -4); board.frame:SetSize(W - 2 * PAD + 20, rows * MAP_ROW + 8)
+	board.back:ClearAllPoints(); board.back:SetPoint("TOPLEFT", board.frame, "TOPLEFT", 4, -4); board.back:SetPoint("BOTTOMRIGHT", board.frame, "BOTTOMRIGHT", -4, 4)
+	board.frame:Show(); board.back:Show()
+	for i = 2, #cubbies do cubbies[i].frame:Hide(); cubbies[i].back:Hide() end
+	for i, e in ipairs(list) do
+		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+		local h = Hash(e.k)
+		local s = GetSpine(i)
+		HideLines(s)
+		s.flat = nil
+		s.noRead = TooltipOnly(e)
+		s.entry = e
+		s:SetSize(MAP_W, MAP_H + 16)
+		s:ClearAllPoints()
+		s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + col * (MAP_W + MAP_GAP), -14 - row * MAP_ROW - (h % 3))
+		s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT"); s.bg:SetPoint("TOPRIGHT"); s.bg:SetHeight(MAP_H)
+		local pic = PictureOf(e)
+		if pic then
+			-- the game's own picture of this map (the Crude Map): its middle band, to fit the frame
+			s.bg:SetTexture(pic)
+			s.bg:SetTexCoord(0, 1, 0.18, 0.82)
+		else
+			s.bg:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Map]])
+			-- each map shows a different corner of the drawing, so they do not all look the same
+			local u, w = (h % 4) * 0.08, ((h / 4) % 4) * 0.06
+			s.bg:SetTexCoord(u, u + 0.7, w, w + 0.45 * 0.7 * MAP_H / MAP_W * 2)
+		end
+		local tint = 0.9 + (h % 11) / 100
+		s.bg:SetVertexColor(tint, tint * 0.98, tint * 0.94)
+		s.band1:Hide()
+		-- the name slip under the map
+		s.band2:Show(); s.band2:ClearAllPoints(); s.band2:SetPoint("BOTTOMLEFT", 10, 0); s.band2:SetPoint("BOTTOMRIGHT", -10, 0); s.band2:SetHeight(14)
+		s.band2:SetColorTexture(0.86, 0.80, 0.66, 1)
+		s.icon:SetTexCoord(0, 1, 0, 1)
+		s.icon:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Seal]])
+		s.icon:ClearAllPoints(); s.icon:SetSize(10, 10); s.icon:SetPoint("CENTER", s, "TOP", 0, -3)
+		s.icon:Show()
+		PlainLabel(s.label, 8, 0.22, 0.13, 0.05, 1)
+		s.label:SetPoint("BOTTOMLEFT", 12, 0); s.label:SetPoint("BOTTOMRIGHT", -12, 0); s.label:SetHeight(14)
+		s.label:SetText(e.n:gsub("^The ", ""))
+		s.label:Show()
+		s:Show()
+	end
+	for i = #list + 1, #spines do spines[i]:Hide() end
+	child:SetHeight(rows * MAP_ROW + 16)
+	win.count:SetText(string.format("%d maps on the wall", #list))
+end
+
+-- A ribbon on every piece that has pages to read, so it shows at a glance without hovering:
+-- a bookmark poking out of the top of a book, a tail hanging from a scroll's tie, and a tag
+-- hanging over the top corner of a letter, trinket, tablet or map. Tooltip-only pieces get none.
+local RIBBON = { 0.72, 0.08, 0.10 }
+local function Ribbon(s)
+	if not s.ribbon then
+		s.ribbon = s:CreateTexture(nil, "OVERLAY", nil, 6)
+		s.ribbonTip = s:CreateTexture(nil, "OVERLAY", nil, 7)
+	end
+	local r, tip = s.ribbon, s.ribbonTip
+	r:Hide(); tip:Hide()
+	local e = s.entry
+	if not (s:IsShown() and e) or s.noRead or s.flat or TextLength(e) == 0 then return end
+	r:SetColorTexture(RIBBON[1], RIBBON[2], RIBBON[3], 1)
+	tip:SetColorTexture(RIBBON[1] * 0.6, RIBBON[2] * 0.6, RIBBON[3] * 0.6, 1)
+	r:ClearAllPoints(); tip:ClearAllPoints()
+	if mode == "books" then
+		-- a bookmark: out of the top of the spine, a little right of centre
+		local w = s:GetWidth()
+		r:SetSize(3, 11); r:SetPoint("BOTTOM", s, "TOP", math.floor(w * 0.2), -5)
+		tip:SetSize(3, 2); tip:SetPoint("TOP", r, "TOP", 0, 0)
+	elseif mode == "scrolls" then
+		-- a tail hanging from the tie, near the left end (slips get one at the right end)
+		if s.band1:IsShown() then
+			r:SetSize(2, 9); r:SetPoint("TOP", s, "BOTTOMLEFT", 10, 2)
+		else
+			r:SetSize(3, 9); r:SetPoint("TOP", s, "BOTTOMRIGHT", -8, 2)
+		end
+		tip:SetSize(r:GetWidth(), 2); tip:SetPoint("BOTTOM", r, "BOTTOM", 0, 0)
+	else
+		-- a tag over the top right corner
+		r:SetSize(4, 14); r:SetPoint("TOPRIGHT", s, "TOPRIGHT", -6, 4)
+		tip:SetSize(4, 2); tip:SetPoint("BOTTOM", r, "BOTTOM", 0, 0)
+	end
+	r:Show(); tip:Show()
 end
 
 local function Refresh()
-	if mode == "scrolls" then FillScrolls() elseif mode == "letters" then FillLetters() else Fill(mode == "trinkets") end
-	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or "bookshelf"))
+	if writHead then writHead:Hide() end
+	if fortHead then fortHead:Hide() end
+	if intelHead then intelHead:Hide() end
+	if letterHeads then for _, fs in pairs(letterHeads) do fs:Hide() end end
+	wipe(shapeCache); wipe(variantCache) -- a piece read since may have a new tooltip line
+	for _, sp in ipairs(spines) do sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1) end
+	if mode == "scrolls" then FillScrolls() elseif mode == "letters" then FillLetters() elseif mode == "maps" then FillMaps()
+	else Fill(mode == "trinkets" and "trinket" or mode == "stones" and "tablet" or nil) end
+	for _, sp in ipairs(spines) do Ribbon(sp) end
+	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or mode == "stones" and "stone hall" or mode == "maps" and "map wall" or "bookshelf")
+		.. (MLL.showAll and MLL.DEBUG_TAG or ""))
 	win.tabBooks:SetEnabled(mode ~= "books")
 	win.tabScrolls:SetEnabled(mode ~= "scrolls")
 	win.tabTrinkets:SetEnabled(mode ~= "trinkets")
 	win.tabLetters:SetEnabled(mode ~= "letters")
+	win.tabStones:SetEnabled(mode ~= "stones")
+	win.tabMaps:SetEnabled(mode ~= "maps")
 end
 
 local function Build()
@@ -524,7 +985,7 @@ local function Build()
 	tinsert(UISpecialFrames, "MyLittleLibraryShelf")
 	win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	win.title:SetPoint("TOP", 0, -6)
-	-- Four tabs: the bookshelf, the scroll wall, the trinket shelf and the letter box.
+	-- Six tabs: the bookshelf, the scroll wall, the trinket shelf, the letter box, the stone hall and the map wall.
 	local function Tab(text, m, w)
 		local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
 		b:SetSize(w, 20)
@@ -532,14 +993,18 @@ local function Build()
 		b:SetScript("OnClick", function() mode = m; scroll:SetVerticalScroll(0); Refresh() end)
 		return b
 	end
-	win.tabBooks = Tab("Bookshelf", "books", 90)
+	win.tabBooks = Tab("Bookshelf", "books", 82)
 	win.tabBooks:SetPoint("TOPLEFT", 12, -28)
-	win.tabScrolls = Tab("Scroll wall", "scrolls", 90)
+	win.tabScrolls = Tab("Scroll wall", "scrolls", 84)
 	win.tabScrolls:SetPoint("LEFT", win.tabBooks, "RIGHT", 4, 0)
-	win.tabTrinkets = Tab("Trinket shelf", "trinkets", 100)
+	win.tabTrinkets = Tab("Trinket shelf", "trinkets", 94)
 	win.tabTrinkets:SetPoint("LEFT", win.tabScrolls, "RIGHT", 4, 0)
-	win.tabLetters = Tab("Letter box", "letters", 90)
+	win.tabLetters = Tab("Letter box", "letters", 82)
 	win.tabLetters:SetPoint("LEFT", win.tabTrinkets, "RIGHT", 4, 0)
+	win.tabStones = Tab("Stone hall", "stones", 80)
+	win.tabStones:SetPoint("LEFT", win.tabLetters, "RIGHT", 4, 0)
+	win.tabMaps = Tab("Map wall", "maps", 76)
+	win.tabMaps:SetPoint("LEFT", win.tabStones, "RIGHT", 4, 0)
 	-- The case: dark wood sides around the shelves.
 	local case = win:CreateTexture(nil, "BACKGROUND", nil, 2)
 	case:SetPoint("TOPLEFT", 8, -52); case:SetPoint("BOTTOMRIGHT", -8, 28)

@@ -147,11 +147,34 @@ function MLL.CharKey()
 	return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
 end
 
-function MLL.IsFound(key)
+local function RealFound(key)
 	local f = MLL.db.found[key]
 	if not f then return false end
 	if MLL.db.settings.perCharacter then return f[MLL.CharKey()] ~= nil end
 	return next(f) ~= nil
+end
+
+MLL.RealFound = RealFound
+
+-- "Show everything" preview (triple-click the version number in the settings): every piece counts
+-- as found while it is on. Nothing is saved; a /reload turns it off too.
+function MLL.IsFound(key)
+	if MLL.showAll then return true end
+	return RealFound(key)
+end
+
+MLL.DEBUG_TAG = "  |cffff4040DEBUG: showing all|r"
+
+function MLL.ToggleShowAll()
+	MLL.showAll = not MLL.showAll
+	MLL.Print(MLL.showAll and "Debug: showing every piece as if found (nothing is saved). Triple-click the version again to stop."
+		or "Debug off: showing your real finds again.")
+	local lib = _G.MyLittleLibraryFrame
+	if lib and lib.myTitle then lib.myTitle:SetText("My Little Library" .. (MLL.showAll and MLL.DEBUG_TAG or "")) end
+	if MLL.Changed then MLL.Changed() end
+	local shelf = _G.MyLittleLibraryShelf
+	if shelf and shelf:IsShown() then shelf:Hide(); shelf:Show() end
+	if MLL.OnShowAll then MLL.OnShowAll() end
 end
 
 -- how: "read", "picked up", "in the bank", "quest done" (found before the addon, from the
@@ -160,7 +183,7 @@ function MLL.MarkFound(key, how, place, retro)
 	local f = MLL.db.found[key]
 	if not f then f = {}; MLL.db.found[key] = f end
 	local me = MLL.CharKey()
-	local new = not MLL.IsFound(key)
+	local new = not RealFound(key)
 	if not f[me] then f[me] = time() end
 	-- The story of each find, per character: when, where, how.
 	local log = MLL.db.finds[key]

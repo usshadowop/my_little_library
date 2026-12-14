@@ -31,6 +31,11 @@ local search = ""
 local function PlainText(s)
 	if not s then return "" end
 	if s:find("<[Hh][Tt][Mm][Ll]>") or s:find("<[Pp][ >]") then
+		-- Pictures (the Faded Photograph, the Crude Map...): <IMG src="Interface\Pictures\..."/> becomes an
+		-- inline texture on a line of its own, so both readers show the picture above the words.
+		s = s:gsub('<[Ii][Mm][Gg][^>]-[Ss][Rr][Cc]%s*=%s*["\']([^"\']+)["\'][^>]*>', function(path)
+			return "\n|T" .. path .. ":200:200|t\n"
+		end)
 		s = s:gsub("<[Bb][Rr]%s*/?>", "\n")
 		s = s:gsub("</[Pp]>", "\n\n"):gsub("</[Hh]%d>", "\n\n")
 		s = s:gsub("<[^>]+>", "")
@@ -70,6 +75,12 @@ end
 
 -- The whole readable text of a piece as one string (for the shelf reader): its flavour line,
 -- then every page in order, from the player's own copy or the bundled text.
+-- Scrolls and letters (the scroll wall and letter box readers) run as one sheet, without page dividers.
+local function IsRolled(e)
+	local s = MLL.Shape and MLL.Shape(e)
+	return s == "scroll" or s == "letter" or s == "map"
+end
+
 function MLL.ReadableText(e)
 	local t = MLL.db.texts[e.k]
 	local pages = (t and t.pages and next(t.pages)) and t.pages or (MLL.TEXT and MLL.TEXT[e.k])
@@ -84,7 +95,8 @@ function MLL.ReadableText(e)
 		end
 	end
 	if #parts == 0 then return "(No text kept for this piece yet: read it in game to keep it.)" end
-	return table.concat(parts, "\n\n~   ~   ~\n\n")
+	-- A scroll or letter is one sheet: its pages run on without dividers.
+	return table.concat(parts, IsRolled(e) and "\n\n" or "\n\n~   ~   ~\n\n")
 end
 
 -------------------------------------------------------------------------------

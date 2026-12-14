@@ -71,7 +71,7 @@ local function Match(title, place, fromItem)
 		end
 	end
 	if best then return best end
-	for _, e in ipairs(list) do if not MLL.IsFound(e.k) then return e end end
+	for _, e in ipairs(list) do if not MLL.RealFound(e.k) then return e end end
 	return list[1]
 end
 
@@ -352,7 +352,7 @@ local function ScanContainers(containers, how)
 				for _, e in ipairs(list) do
 					if (e.c == "library" or e.c == "fortune") then
 						handled = true
-						if not MLL.IsFound(e.k) then
+						if not MLL.RealFound(e.k) then
 							MLL.MarkFound(e.k, how, PlayerPlace())
 							local f, total = MLL.Count(MLL.entries)
 							if MLL.db.settings.announce then MLL.Print(string.format("Found |cffffffff%s|r (%s). Open it to keep its text. %d / %d found.",

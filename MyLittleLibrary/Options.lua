@@ -186,6 +186,28 @@ local function BuildControls(parent, x, y)
 	return y
 end
 
+-- A hidden switch: three quick clicks on the title with the version number turn the
+-- "show everything" preview on or off (MLL.ToggleShowAll in Core.lua).
+local titles = {}
+local function TripleClick(parent, fs)
+	titles[#titles + 1] = fs
+	local b = CreateFrame("Button", nil, parent)
+	b:SetAllPoints(fs)
+	local clicks, last = 0, 0
+	b:SetScript("OnClick", function()
+		local now = GetTime()
+		clicks = (now - last < 0.5) and clicks + 1 or 1
+		last = now
+		if clicks >= 3 then clicks = 0; MLL.ToggleShowAll() end
+	end)
+end
+function MLL.OnShowAll()
+	for _, fs in ipairs(titles) do
+		local base = fs:GetText():gsub("  |cffff4040DEBUG: showing all|r", "")
+		fs:SetText(base .. (MLL.showAll and MLL.DEBUG_TAG or ""))
+	end
+end
+
 -------------------------------------------------------------------------------
 -- 1. The addon's own settings window
 -------------------------------------------------------------------------------
@@ -207,6 +229,7 @@ local function BuildWindow()
 	local title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	title:SetPoint("TOP", 0, -6)
 	title:SetText("My Little Library: settings  |cff999999v" .. MLL.VERSION .. "|r")
+	TripleClick(win, title)
 	local y = BuildControls(win, 18, -32)
 	win:SetHeight(-y + 14)
 	win:SetScript("OnShow", Refresh)
@@ -250,6 +273,7 @@ function MLL.SetupOptions()
 		local title = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
 		title:SetPoint("TOPLEFT", 16, -16)
 		title:SetText("My Little Library  |cff999999v" .. MLL.VERSION .. "|r")
+		TripleClick(page, title)
 		BuildControls(page, 22, -50)
 		page.OnRefresh = Refresh
 		page:SetScript("OnShow", Refresh)
