@@ -54,6 +54,7 @@ local DEFAULTS = {
 	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
 	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
 	scale = 1,              -- size of the library, bookshelf and reader windows (0.7 to 1.5)
+	shelfDefault = false,   -- /mll and the minimap button open the bookshelf instead of the library
 	allFlavor = false,      -- also keep any other item with flavour text (many vendor and junk items have some)
 	map = {
 		enabled = true,
@@ -164,6 +165,12 @@ function MLL.IsFound(key)
 end
 
 MLL.DEBUG_TAG = "  |cffff4040DEBUG: showing all|r"
+
+-- What /mll and the minimap button open: the library window, or the bookshelf when that option is on.
+function MLL.OpenMain()
+	if MLL.db.settings.shelfDefault and MLL.ToggleShelf then MLL.ToggleShelf()
+	elseif MLL.ToggleWindow then MLL.ToggleWindow() end
+end
 
 function MLL.ToggleShowAll()
 	MLL.showAll = not MLL.showAll
@@ -470,7 +477,7 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 	local cmd, arg = msg:match("^(%S*)%s*(.*)$")
 	local s = MLL.db.settings
 	if cmd == "" then
-		if MLL.ToggleWindow then MLL.ToggleWindow() end
+		MLL.OpenMain()
 	elseif cmd == "help" or cmd == "?" then Help()
 	elseif cmd == "map" then Toggle(s.map, "enabled", "Map markers")
 	elseif cmd == "detail" then

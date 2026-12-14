@@ -57,7 +57,7 @@ function MLL.SetupMinimap()
 			MLL.Print("Map detail: " .. ({ "continent counts", "zone counts", "exact spots" })[m.detail])
 			MLL.Changed()
 		else
-			MLL.ToggleWindow()
+			MLL.OpenMain()
 		end
 	end)
 	button:SetScript("OnDragStart", function(self)

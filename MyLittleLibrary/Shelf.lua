@@ -400,8 +400,10 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		local da, db = a.n:find("^Deputization") ~= nil, b.n:find("^Deputization") ~= nil
 		if da ~= db then return db end
 		-- Librams (spell items, not lore): together at the end of the bookshelf
-		local la, lb = a.n:find("^Libram") ~= nil, b.n:find("^Libram") ~= nil
-		if la ~= lb then return lb end
+		-- then the library's own books (the "Library books" category) on rows of their own at the bottom
+		local function G(e) return e.c == "library" and 2 or e.n:find("^Libram") and 1 or 0 end
+		local la, lb = G(a), G(b)
+		if la ~= lb then return la < lb end
 		local ca, cb = (MLL.CAT[a.c] or MLL.CAT.other).order, (MLL.CAT[b.c] or MLL.CAT.other).order
 		if ca ~= cb and only ~= "trinket" then return ca < cb end -- the trinket shelf is plain A to Z
 		return a.n < b.n
@@ -411,11 +413,22 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local rotate = nil
 	local pileX, pileN = nil, 0   -- the current stack of books lying on their side
 	local startedDeput = false
+	local lastGroup = 0
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
 		local shape, len = Shape(e), TextLength(e)
 		local w, ht
 		local flat = flatOf[e]
+		-- A sideways book with an upright book on each side leans at 15 degrees between them.
+		local LEAN = math.pi / 12
+		local lean = flat and not only and x > 0 and i > 1 and not flatOf[found[i - 1]]
+			and found[i + 1] and not flatOf[found[i + 1]] and (found[i + 1].c == "library") == (e.c == "library")
+			and (found[i + 1].n:find("^Libram") ~= nil) == (e.n:find("^Libram") ~= nil)
+		local leanL
+		if lean then
+			leanL = 72 + h % 10
+			flat = false
+		end
 		if shape == "trinket" then
 			w, ht = 58, 74
 		elseif shape == "scroll" then
@@ -431,11 +444,20 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			local need = math.min(3, math.ceil(#(e.n:gsub("^The ", "")) / perLine))
 			w = math.min(44, math.max(w, 6 + need * 10))
 		end
+		if lean then
+			w = math.ceil(leanL * math.sin(LEAN) + 13 * math.cos(LEAN)) + 2
+			ht = math.ceil(leanL * math.cos(LEAN) + 13 * math.sin(LEAN))
+		end
 		local lift = 0
 		-- The first Deputization paper starts a new shelf, so they sit together below the rest.
-		if (onlyTrinkets and e.n:find("^Deputization") or not only and e.n:find("^Libram")) and not startedDeput then
+		if onlyTrinkets and e.n:find("^Deputization") and not startedDeput then
 			startedDeput = true
 			if x > 0 then x, row = 0, row + 1 end
+		end
+		if not only then
+			-- the Librams, then the library books, each start a new shelf
+			local g = e.c == "library" and 2 or e.n:find("^Libram") and 1 or 0
+			if g ~= lastGroup then lastGroup = g; if x > 0 then x, row = 0, row + 1 end; pileX = nil end
 		end
 		if flat then
 			-- Lying on its side in a stack of up to five; a new stack starts beside a full one.
@@ -456,6 +478,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		local s = GetSpine(i)
 		s.entry = e
 		s.flat = flat
+		s.lean = lean and leanL or nil
 		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
 		s:SetSize(w, ht)
 		s:ClearAllPoints()
@@ -539,6 +562,38 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 		s:Show()
 		if not flat then x = x + w + (shape == "trinket" and 8 or 2) end
+	end
+	-- Draw the leaning books: the cover turned 15 degrees, top towards the right-hand neighbour.
+	for i = 1, #found do
+		local s = spines[i]
+		if s.lean then
+			local L = s.lean
+			local a = math.pi / 12
+			s.flat = true -- a tooltip-only book: no "Click to read"
+			-- a book drawn already leaning, with smooth edges (media\LeanBook, tools/make_pages.py),
+			-- tinted with this book's colour: 100 px long in the picture, so scale it to L
+			local k = L / 100
+			local col = SpineColor(s.entry)
+			s.bg:ClearAllPoints(); s.bg:SetPoint("CENTER"); s.bg:SetSize(64 * k, 128 * k)
+			s.bg:SetTexture([[Interface\AddOns\MyLittleLibrary\media\LeanBook]])
+			s.bg:SetTexCoord(0, 1, 0, 1)
+			s.bg:SetVertexColor(col[1] * 1.15, col[2] * 1.15, col[3] * 1.15)
+			-- the two light bands, like the upright books, in the lighter shade of the book's colour
+			s.band1:ClearAllPoints(); s.band1:SetPoint("CENTER"); s.band1:SetSize(64 * k, 128 * k)
+			s.band1:SetTexture([[Interface\AddOns\MyLittleLibrary\media\LeanBookBands]])
+			s.band1:SetTexCoord(0, 1, 0, 1)
+			s.band1:SetVertexColor(math.min(1, col[1] + 0.35), math.min(1, col[2] + 0.3), math.min(1, col[3] + 0.2), 0.8)
+			s.band1:Show(); s.band2:Hide()
+			HideLines(s) -- drop the upright title lines
+			if s.label.SetRotation then
+				PlainLabel(s.label, 7, 1, 0.96, 0.85, 1)
+				s.label:SetFont(STANDARD_TEXT_FONT, 7, "OUTLINE")
+				s.label:SetPoint("CENTER"); s.label:SetSize(L - 12, 10)
+				s.label:SetText((s.entry.n:gsub("^The ", "")))
+				s.label:SetRotation(math.pi / 2 - a)
+				s.label:Show()
+			end
+		end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
 	-- One more empty shelf than needed, so there is always room to grow.
@@ -949,9 +1004,49 @@ local function Ribbon(s)
 	end
 	local r, tip = s.ribbon, s.ribbonTip
 	r:Hide(); tip:Hide()
+	if s.gold then for _, g in ipairs(s.gold) do g:Hide() end end
+	-- the hover glow: the whole piece, except on the trinket shelf where it lights just the name plate
+	local hl = s:GetHighlightTexture()
+	if hl then
+		hl:ClearAllPoints()
+		if mode == "books" and s.lean then
+			-- a leaning book: the glow in the shape of the leaning book, smooth-edged
+			local k = s.lean / 100
+			hl:SetTexture([[Interface\AddOns\MyLittleLibrary\media\LeanBook]]); hl:SetVertexColor(0.35, 0.55, 1, 0.7)
+			hl:SetPoint("CENTER"); hl:SetSize(64 * k, 128 * k)
+		else
+			hl:SetTexture("Interface\\Buttons\\UI-Common-MouseHilight"); hl:SetVertexColor(1, 1, 1, 1)
+			if mode == "trinkets" then hl:SetPoint("BOTTOMLEFT", 0, 0); hl:SetPoint("BOTTOMRIGHT", 0, 0); hl:SetHeight(20)
+			else hl:SetAllPoints() end
+		end
+	end
 	local e = s.entry
 	if mode == "books" then return end -- upright or lying flat already says whether a book reads
 	if not (s:IsShown() and e) or s.noRead or s.flat or TextLength(e) == 0 then return end
+	if mode == "trinkets" then
+		-- a readable trinket: a thin gold frame round its name plate
+		if not s.gold then
+			s.gold = {}
+			for i = 1, 4 do s.gold[i] = s:CreateTexture(nil, "OVERLAY", nil, 5); s.gold[i]:SetColorTexture(0.95, 0.78, 0.30, 1) end
+		end
+		local g = s.gold
+		g[1]:ClearAllPoints(); g[1]:SetPoint("BOTTOMLEFT", 0, 19); g[1]:SetPoint("BOTTOMRIGHT", 0, 19); g[1]:SetHeight(1)
+		g[2]:ClearAllPoints(); g[2]:SetPoint("BOTTOMLEFT", 0, 0); g[2]:SetPoint("BOTTOMRIGHT", 0, 0); g[2]:SetHeight(1)
+		g[3]:ClearAllPoints(); g[3]:SetPoint("BOTTOMLEFT", 0, 0); g[3]:SetSize(1, 20)
+		g[4]:ClearAllPoints(); g[4]:SetPoint("BOTTOMRIGHT", 0, 0); g[4]:SetSize(1, 20)
+		for i = 1, 4 do g[i]:Show() end
+		return
+	end
+	if mode == "letters" or mode == "stones" then
+		-- a readable letter, page or tablet: the quill drawn on its bottom right corner
+		r:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Quill]]); r:SetVertexColor(1, 1, 1)
+		r:SetSize(16, 16); r:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -3, 4)
+		r:Show()
+		-- keep the name clear of it
+		if mode == "letters" then s.label:SetPoint("BOTTOMRIGHT", -20, 4)
+		else s.label:SetHeight(s:GetHeight() - 30); s.label:SetPoint("CENTER", 0, 2) end
+		return
+	end
 	if mode ~= "books" then
 		-- every tab but the bookshelf: a little quill before the name (our own drawing, media\Quill)
 		local txt = s.label:GetText()
@@ -982,7 +1077,10 @@ local function Refresh()
 	for _, p in pairs(slipPlanks) do p:Hide() end
 	if letterHeads then for _, fs in pairs(letterHeads) do fs:Hide() end end
 	wipe(shapeCache); wipe(variantCache) -- a piece read since may have a new tooltip line
-	for _, sp in ipairs(spines) do sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1) end
+	for _, sp in ipairs(spines) do
+		sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1); sp.band1:SetVertexColor(1, 1, 1, 1)
+		if sp.bg.SetRotation then sp.bg:SetRotation(0) end
+	end
 	if mode == "scrolls" then FillScrolls() elseif mode == "letters" then FillLetters() elseif mode == "maps" then FillMaps()
 	else Fill(mode == "trinkets" and "trinket" or mode == "stones" and "tablet" or nil) end
 	for _, sp in ipairs(spines) do Ribbon(sp) end
@@ -1008,6 +1106,7 @@ local function Build()
 	win:SetScript("OnDragStart", win.StartMoving)
 	win:SetScript("OnDragStop", win.StopMovingOrSizing)
 	tinsert(UISpecialFrames, "MyLittleLibraryShelf")
+	if MLL.AddCog then MLL.AddCog(win) end -- the settings cog beside the X, as on the library window
 	win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	win.title:SetPoint("TOP", 0, -6)
 	-- Six tabs: the bookshelf, the scroll wall, the trinket shelf, the letter box, the stone hall and the map wall.
@@ -1040,11 +1139,25 @@ local function Build()
 	child = CreateFrame("Frame", nil, scroll)
 	child:SetSize(W, 10)
 	scroll:SetScrollChild(child)
+	-- With "Open the bookshelf by default" on, a button to open the library window (the list).
+	win.libBtn = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+	win.libBtn:SetSize(70, 18)
+	win.libBtn:SetText("Library")
+	win.libBtn:SetPoint("BOTTOMRIGHT", -34, 6) -- bottom right, inside the frame and clear of the scroll bar
+	win.libBtn:SetScript("OnClick", function() if MLL.ToggleWindow then MLL.ToggleWindow() end end)
+	win.libBtn:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Library window"); GameTooltip:AddLine("The list of every piece, with search and places.", 1, 1, 1, true); GameTooltip:Show()
+	end)
+	win.libBtn:SetScript("OnLeave", GameTooltip_Hide)
 	win.count = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	win.count:SetPoint("BOTTOMLEFT", 14, 10)
-	win:SetScript("OnShow", function(self) self:Raise(); Refresh() end)
+	win:SetScript("OnShow", function(self) self:Raise(); MLL.UpdateShelfLibraryButton(); Refresh() end)
 	MLL.OnChange(function() if win:IsShown() then Refresh() end end)
 	win:Hide()
+end
+
+function MLL.UpdateShelfLibraryButton()
+	if win and win.libBtn then win.libBtn:SetShown(MLL.db.settings.shelfDefault and true or false) end
 end
 
 function MLL.ToggleShelf()

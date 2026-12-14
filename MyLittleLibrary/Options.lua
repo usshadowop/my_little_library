@@ -18,6 +18,10 @@ local OPTIONS = {
 	  tip = "Make the library, bookshelf and reader windows larger or smaller. 100% is the normal size.",
 	  get = function() return S().scale or 1 end,
 	  set = function(v) S().scale = v; if MLL.ApplyScale then MLL.ApplyScale() end end },
+	{ key = "shelfDefault", label = "Open the bookshelf by default",
+	  tip = "/mll and the minimap button open the bookshelf instead of the library window. The bookshelf then has a Library button to open the list.",
+	  get = function() return S().shelfDefault end,
+	  set = function(v) S().shelfDefault = v; if MLL.UpdateShelfLibraryButton then MLL.UpdateShelfLibraryButton() end end },
 	{ header = "Reading" },
 	{ key = "useMaterials", label = "Page backgrounds from the game",
 	  tip = "Show each piece on the background the game uses for it: parchment, stone, marble, bronze, silver.",
@@ -87,7 +91,7 @@ local OPTIONS = {
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { scale = 1, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
+local DEFAULT_OF = { scale = 1, shelfDefault = false, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
 	allFlavor = false, perCharacter = false, hideMissingNames = true, hideMissingPlaces = true, mapEnabled = true, mapFound = true,
 	mapMissing = true, minimap = true }
 

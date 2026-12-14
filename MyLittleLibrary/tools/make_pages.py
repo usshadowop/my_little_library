@@ -118,10 +118,43 @@ def quill(x, y):
     return None
 
 
+LEAN = math.radians(15)
+
+
+def lean_book(x, y):
+    # a book leaning 15 degrees (top to the right), drawn in greys so the addon tints it with the
+    # book's own colour; the texture's smooth edges replace a jaggy rotated rectangle.
+    # Texture 64x128 (y grows downward), book centred, 100 px long and 17 px thick.
+    cx, cy = 32.0, 64.0
+    dx, dy = x - cx, cy - y            # dy upward
+    c, s = math.cos(LEAN), math.sin(LEAN)
+    u = dx * c - dy * s                # across the spine (rotate back by the lean)
+    v = dx * s + dy * c                # along the spine
+    if abs(u) > 8.5 or abs(v) > 50:
+        return None
+    g = 200 + int(30 * (1 - abs(u) / 8.5))   # rounded spine: lighter in the middle
+    if abs(u) > 7.2 or abs(v) > 48.8:
+        g = 120                          # the edge
+    return (g, g, g, 255)
+
+
+def lean_bands(x, y):
+    # just the two light bands of the leaning book, in white, tinted separately by the addon
+    cx, cy = 32.0, 64.0
+    dx, dy = x - cx, cy - y
+    c, s = math.cos(LEAN), math.sin(LEAN)
+    u, v = dx * c - dy * s, dx * s + dy * c
+    if abs(u) <= 8.5 and 33 < abs(v) < 35.6:
+        return (255, 255, 255, 255)
+    return None
+
+
 out = sys.argv[1]
 tga(os.path.join(out, "Page.tga"), 128, 64, page)
 tga(os.path.join(out, "PageTorn.tga"), 128, 64, page_torn)
 tga(os.path.join(out, "PageBurnt.tga"), 128, 64, page_burnt)
 tga(os.path.join(out, "Map.tga"), 128, 128, map_tex)
 tga(os.path.join(out, "Quill.tga"), 32, 32, quill)
+tga(os.path.join(out, "LeanBook.tga"), 64, 128, lean_book)
+tga(os.path.join(out, "LeanBookBands.tga"), 64, 128, lean_bands)
 print("ok")
