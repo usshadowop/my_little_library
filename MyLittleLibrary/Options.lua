@@ -13,6 +13,11 @@ local function S() return MLL.db.settings end
 
 -- Each option: label, tooltip, get, set (set also applies the change).
 local OPTIONS = {
+	{ header = "Windows" },
+	{ key = "scale", label = "Window size", slider = { min = 0.7, max = 1.5, step = 0.05 },
+	  tip = "Make the library, bookshelf and reader windows larger or smaller. 100% is the normal size.",
+	  get = function() return S().scale or 1 end,
+	  set = function(v) S().scale = v; if MLL.ApplyScale then MLL.ApplyScale() end end },
 	{ header = "Reading" },
 	{ key = "useMaterials", label = "Page backgrounds from the game",
 	  tip = "Show each piece on the background the game uses for it: parchment, stone, marble, bronze, silver.",
@@ -82,7 +87,7 @@ local OPTIONS = {
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
+local DEFAULT_OF = { scale = 1, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
 	allFlavor = false, perCharacter = false, hideMissingNames = true, hideMissingPlaces = true, mapEnabled = true, mapFound = true,
 	mapMissing = true, minimap = true }
 
@@ -93,7 +98,8 @@ local sets = {}      -- one table of check buttons (key -> button) per place
 local function Refresh()
 	for _, boxes in ipairs(sets) do
 		for _, o in ipairs(OPTIONS) do
-			if o.key and boxes[o.key] then boxes[o.key]:SetChecked(o.get() and true or false) end
+			local b = o.key and boxes[o.key]
+			if b and o.slider then b:SetValue(o.get()) elseif b then b:SetChecked(o.get() and true or false) end
 		end
 	end
 end
@@ -119,6 +125,39 @@ local function BuildControls(parent, x, y)
 			h:SetPoint("TOPLEFT", x - 4, y - 4)
 			h:SetText(o.header)
 			y = y - 24
+		elseif o.slider then
+			-- A slider: the label and value above, a plain bar with a gold thumb below.
+			local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+			fs:SetPoint("TOPLEFT", x + 4, y - 4)
+			local sl = CreateFrame("Slider", nil, parent)
+			sl:SetOrientation("HORIZONTAL")
+			sl:SetSize(200, 16)
+			sl:SetPoint("TOPLEFT", x + 6, y - 20)
+			sl:SetMinMaxValues(o.slider.min, o.slider.max)
+			sl:SetValueStep(o.slider.step)
+			if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
+			local bar = sl:CreateTexture(nil, "BACKGROUND")
+			bar:SetColorTexture(0.15, 0.12, 0.08, 1)
+			bar:SetPoint("LEFT"); bar:SetPoint("RIGHT"); bar:SetHeight(6)
+			sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+			local function Show(v) fs:SetText(string.format("%s: %d%%", o.label, math.floor(v * 100 + 0.5))) end
+			sl:SetScript("OnValueChanged", function(self, v, user)
+				v = math.floor(v / o.slider.step + 0.5) * o.slider.step
+				Show(v)
+				if user ~= false and math.abs(v - o.get()) > 0.001 then o.set(v) end
+			end)
+			sl:SetValue(o.get()); Show(o.get())
+			if o.tip then
+				local q = CreateFrame("Button", nil, parent)
+				q:SetSize(14, 14)
+				q:SetPoint("LEFT", fs, "RIGHT", 4, 0)
+				q:SetNormalTexture("Interface\\Common\\help-i")
+				q:SetHighlightTexture("Interface\\Common\\help-i", "ADD")
+				q:SetScript("OnEnter", function(self) Help(self, o) end)
+				q:SetScript("OnLeave", GameTooltip_Hide)
+			end
+			boxes[o.key] = sl
+			y = y - 44
 		else
 			local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
 			cb:SetSize(24, 24)

@@ -103,6 +103,7 @@ end
 
 local function Build()
 	win = CreateFrame("Frame", "MyLittleLibraryReader", UIParent)
+	win:SetScale(MLL.db.settings.scale or 1)
 	win:SetSize(BOOK_W, BOOK_H)
 	win:SetPoint("CENTER", 0, 30)
 	win:SetFrameStrata("DIALOG")

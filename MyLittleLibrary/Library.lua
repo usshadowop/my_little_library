@@ -467,6 +467,7 @@ end
 
 local function Create()
 	frame = CreateFrame("Frame", "MyLittleLibraryFrame", UIParent, "BasicFrameTemplateWithInset")
+	frame:SetScale(MLL.db.settings.scale or 1)
 	frame:SetSize(W, H)
 	-- Drawn above other windows: DIALOG strata, toplevel (raised when clicked), raised again on every open.
 	frame:SetFrameStrata("DIALOG")

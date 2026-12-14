@@ -53,6 +53,7 @@ local DEFAULTS = {
 	hideMissingPlaces = true, -- library entries of unfound pieces do not say where they are
 	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
 	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
+	scale = 1,              -- size of the library, bookshelf and reader windows (0.7 to 1.5)
 	allFlavor = false,      -- also keep any other item with flavour text (many vendor and junk items have some)
 	map = {
 		enabled = true,
@@ -485,5 +486,15 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 		end
 	else
 		Help()
+	end
+end
+
+-- Size of the addon's windows (the settings window keeps its size so its slider stays put).
+local SCALED = { "MyLittleLibraryFrame", "MyLittleLibraryShelf", "MyLittleLibraryReader" }
+function MLL.ApplyScale()
+	local s = (MLL.db and MLL.db.settings.scale) or 1
+	for _, name in ipairs(SCALED) do
+		local f = _G[name]
+		if f then f:SetScale(s) end
 	end
 end

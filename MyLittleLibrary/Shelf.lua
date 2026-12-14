@@ -512,6 +512,7 @@ end
 
 local function Build()
 	win = CreateFrame("Frame", "MyLittleLibraryShelf", UIParent, "BasicFrameTemplateWithInset")
+	win:SetScale(MLL.db.settings.scale or 1)
 	win:SetSize(W + 16, MAX_ROWS_SHOWN * SHELF_H + 88)
 	win:SetPoint("CENTER", -40, 20)
 	win:SetFrameStrata("DIALOG")
