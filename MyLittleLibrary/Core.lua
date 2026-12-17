@@ -46,11 +46,13 @@ local DEFAULTS = {
 	autoPages = true,       -- turn through every page when a text opens, so all of it is kept
 	skipLetters = true,     -- don't keep player-written letters (mail)
 	announce = true,        -- chat line (your own chat window only) when something new goes into the library
-	hideMissingNames = true, -- library list shows "? ? ?" for pieces not found yet
+	ownTextOnly = false,    -- hide the bundled page text and flavour lines from outside databases
+	spoilerFree = true,     -- one switch over every spoiler: hides unfound names, places and map markers
+	hideMissingNames = false, -- library list shows "? ? ?" for pieces not found yet (under Spoiler free)
 	questItems = true,      -- keep quest items and readable items that carry lore (their tooltip's flavour text)
 	useMaterials = true,    -- show each piece on the game's page background (parchment, stone, bronze...)
 	paginate = false,       -- false: a multi-page book reads as one scrolling text; true: page by page
-	hideMissingPlaces = true, -- library entries of unfound pieces do not say where they are
+	hideMissingPlaces = false, -- library entries of unfound pieces do not say where they are (under Spoiler free)
 	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
 	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
 	scale = 1,              -- size of the library, bookshelf and reader windows (0.7 to 1.5)
@@ -167,6 +169,22 @@ end
 MLL.DEBUG_TAG = "  |cffff4040DEBUG: showing all|r"
 
 -- What /mll and the minimap button open: the library window, or the bookshelf when that option is on.
+-- The spoiler settings as they apply: "Spoiler free" overrides the three below it.
+function MLL.HideNames() local s = MLL.db.settings; return s.spoilerFree or s.hideMissingNames end
+function MLL.HidePlaces() local s = MLL.db.settings; return s.spoilerFree or s.hideMissingPlaces end
+function MLL.ShowMissingOnMap() local s = MLL.db.settings; return not s.spoilerFree and s.map.showMissing end
+
+-- "Only text read in game": the bundled page text (Wowhead's WoW Forever pages, the CMaNGOS
+-- database) and the bundled flavour lines (the game's item database, read off-line) are put away,
+-- so only what this player read in game is shown. Everything else reads MLL.TEXT and MLL.FLAVOR.
+function MLL.ApplyOwnTextOnly()
+	MLL.ALL_TEXT = MLL.ALL_TEXT or MLL.TEXT or {}
+	MLL.ALL_FLAVOR = MLL.ALL_FLAVOR or MLL.FLAVOR or {}
+	local off = MLL.db and MLL.db.settings.ownTextOnly
+	MLL.TEXT = off and {} or MLL.ALL_TEXT
+	MLL.FLAVOR = off and {} or MLL.ALL_FLAVOR
+end
+
 function MLL.OpenMain()
 	if MLL.db.settings.shelfDefault and MLL.ToggleShelf then MLL.ToggleShelf()
 	elseif MLL.ToggleWindow then MLL.ToggleWindow() end
@@ -429,8 +447,10 @@ MLL.On("ADDON_LOADED", function(name)
 	-- 0.5.2: names of missing pieces became hidden by default; apply once to existing installs too.
 	-- 0.6.2: chat announcements back on by default (they are local only); apply once.
 	if not db.settings.announceDefaultOn then db.settings.announce = true; db.settings.announceDefaultOn = true end
-	if not db.settings.hideNamesDefaultOn then db.settings.hideMissingNames = true; db.settings.hideNamesDefaultOn = true end
+	-- (0.9.31: the spoiler options now default off, under "Spoiler free", which defaults on; existing choices are kept.)
+	db.settings.hideNamesDefaultOn = true
 	MLL.db = db
+	MLL.ApplyOwnTextOnly()
 	BuildIndex()
 	if MLL.OnLoaded then MLL.OnLoaded() end
 	if MLL.SetupOptions then MLL.SetupOptions() end

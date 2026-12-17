@@ -216,7 +216,7 @@ local function Build()
 		else
 			SortEntries(g.entries)
 			-- With missing pieces hidden, only found ones are listed; the header still counts them all.
-			local hide = MLL.db.settings.hideMissingNames
+			local hide = MLL.HideNames()
 			for _, e in ipairs(g.entries) do
 				if not hide or MLL.IsFound(e.k) then
 					lines[#lines + 1] = { kind = "entry", entry = e, level = g.level + 1 }
@@ -322,7 +322,7 @@ local function ShowSelected()
 	r.bigIcon:SetPoint("CENTER", r.title, "TOPLEFT", tw + 18 + 14, -lineH / 2 - 1)
 	r.bigIcon:Show()
 	SetMaterial(r, found and ((t and t.material) or (MLL.MATERIAL and MLL.MATERIAL[e.k])) or nil)
-	local hidePlace = not found and MLL.db.settings.hideMissingPlaces
+	local hidePlace = not found and MLL.HidePlaces()
 	local meta = "|T" .. c.icon .. ":14|t " .. c.name .. (hidePlace and "" or ("   |cff999999" .. MLL.PlaceText(e) .. "|r"))
 	if t and t.bundled then
 		local from = (MLL.TEXT_CLASSIC and MLL.TEXT_CLASSIC[e.k]) and "the classic game database" or "Wowhead's WoW Forever pages"
@@ -415,7 +415,7 @@ local function DrawList()
 	frame.slider:SetMinMaxValues(0, maxOff)
 	frame.slider:SetValue(offset)
 	if maxOff == 0 then frame.slider:Hide() else frame.slider:Show() end
-	local hideNames = MLL.db.settings.hideMissingNames
+	local hideNames = MLL.HideNames()
 	for i = 1, NUM_ROWS do
 		local row, line = rows[i], lines[offset + i]
 		row.line = line

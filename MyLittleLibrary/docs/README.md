@@ -11,7 +11,7 @@ shows on the world map what you have and have not found.
   `/mll detail 1|2|3` (or right-click the minimap button) chooses how much the map gives away: continent counts
   only, zone counts, or exact spots.
 - **Quest items:** quest items and readable items with lore are kept when they enter your bags: the tooltip's flavour text, and the pages once you open them. `/mll quest` turns this off; `/mll flavor` also keeps every other item that has flavour text.
-- **When and where:** every find is logged per character with the date, time, zone, coordinates and how (read, picked up, in the bank). It shows at the top of the text and in the map tooltip. Each piece also has a box for your own note.
+- **When and where:** every find is logged per character with the date, time, zone, coordinates and how (read, picked up, in the bank). It shows at the top of the text and in the map tooltip.
 - **Found before installing:** at each login the addon looks through the character's completed quests. Library books are handed in through quests with the book's own name, so those count as found (`/mll lookback` runs it now). The bags are checked at login and the bank tabs when the bank opens.
 - **Page backgrounds:** found pieces show on the background the game uses for them, the same stone, marble, bronze, silver or parchment art as the game's book window. Turn this off with the "Page backgrounds from the game" box.
 - **Settings:** the cog next to the library window's X, `/mll settings`, or Game Menu > Options > AddOns > My Little Library. Both places show the same settings.

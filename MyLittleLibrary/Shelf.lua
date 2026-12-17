@@ -1143,7 +1143,8 @@ local function Build()
 	win.libBtn = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
 	win.libBtn:SetSize(70, 18)
 	win.libBtn:SetText("Library")
-	win.libBtn:SetPoint("BOTTOMRIGHT", -34, 6) -- bottom right, inside the frame and clear of the scroll bar
+	-- bottom right, centred on the count line (whose text sits 10 px up), clear of the border and scroll bar
+	win.libBtn:SetPoint("RIGHT", win, "BOTTOMRIGHT", -34, 17)
 	win.libBtn:SetScript("OnClick", function() if MLL.ToggleWindow then MLL.ToggleWindow() end end)
 	win.libBtn:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Library window"); GameTooltip:AddLine("The list of every piece, with search and places.", 1, 1, 1, true); GameTooltip:Show()

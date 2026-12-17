@@ -51,6 +51,10 @@ local OPTIONS = {
 	  tip = "A line in your own chat window when something new goes into the library. Only you see it.",
 	  get = function() return S().announce end,
 	  set = function(v) S().announce = v end },
+	{ key = "ownTextOnly", label = "Only text read in game",
+	  tip = "Hide the page text and tooltip lines that came with the addon from outside sources (Wowhead's WoW Forever pages, the CMaNGOS database and the game's item database). Pieces then show only what you have read yourself in game. Nothing you have read is removed.",
+	  get = function() return S().ownTextOnly end,
+	  set = function(v) S().ownTextOnly = v; MLL.ApplyOwnTextOnly(); MLL.Changed() end },
 	{ header = "Collecting" },
 	{ key = "questItems", label = "Keep quest items and readable items",
 	  tip = "Quest items with lore on their tooltip, and every item you can read.",
@@ -60,18 +64,27 @@ local OPTIONS = {
 	  tip = "Also keep other items with a quoted flavour line. Many vendor and junk items have one.",
 	  get = function() return S().allFlavor end,
 	  set = function(v) S().allFlavor = v; if MLL.Rescan then MLL.Rescan() end end },
-	{ key = "hideMissingPlaces", label = "Hide locations of undiscovered entries",
-	  tip = "In the library, do not show where a piece you have not found is: no zone, coordinates, hint or waypoint.",
-	  get = function() return S().hideMissingPlaces end,
-	  set = function(v) S().hideMissingPlaces = v; MLL.Changed() end },
 	{ key = "perCharacter", label = "Count finds per character",
 	  tip = "On: each character has its own finds. Off: a piece found on any of your characters counts as found.",
 	  get = function() return S().perCharacter end,
 	  set = function(v) S().perCharacter = v; MLL.Changed() end },
-	{ key = "hideMissingNames", label = "Hide pieces not found yet",
+	{ header = "Spoilers" },
+	{ key = "spoilerFree", label = "Spoiler free", big = true,
+	  tip = "Hide everything about pieces you have not found yet: their names, where they are, and their markers on the map. While this is on, the options below it are greyed out.",
+	  get = function() return S().spoilerFree end,
+	  set = function(v) S().spoilerFree = v; MLL.Changed() end },
+	{ key = "hideMissingNames", label = "Hide pieces not found yet", spoiler = true,
 	  tip = "List only the pieces you have found. Each heading still shows found / total.",
 	  get = function() return S().hideMissingNames end,
 	  set = function(v) S().hideMissingNames = v; MLL.Changed() end },
+	{ key = "hideMissingPlaces", label = "Hide locations of undiscovered entries", spoiler = true,
+	  tip = "In the library, do not show where a piece you have not found is: no zone, coordinates, hint or waypoint.",
+	  get = function() return S().hideMissingPlaces end,
+	  set = function(v) S().hideMissingPlaces = v; MLL.Changed() end },
+	{ key = "mapMissing", label = "Hide missing lore items on the map", spoiler = true,
+	  tip = "Leave pieces you have not found yet off the world map. Off: they are marked, so you can go looking for them.",
+	  get = function() return not S().map.showMissing end,
+	  set = function(v) S().map.showMissing = not v; MLL.Changed() end },
 	{ header = "Map" },
 	{ key = "mapEnabled", label = "Show lore on the world map",
 	  tip = "Markers for lore pieces on the world map: counts per continent and zone, and exact spots when zoomed in.",
@@ -81,19 +94,15 @@ local OPTIONS = {
 	  tip = "Include pieces you have already found on the world map.",
 	  get = function() return S().map.showFound end,
 	  set = function(v) S().map.showFound = v; MLL.Changed() end },
-	{ key = "mapMissing", label = "Show missing lore items",
-	  tip = "Include pieces you have not found yet on the world map, so you can go looking for them.",
-	  get = function() return S().map.showMissing end,
-	  set = function(v) S().map.showMissing = v; MLL.Changed() end },
 	{ key = "minimap", label = "Show the minimap button",
 	  tip = "A book button on the minimap edge: left-click opens the library, right-click changes the map detail.",
 	  get = function() return not S().minimap.hide end,
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { scale = 1, shelfDefault = false, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
-	allFlavor = false, perCharacter = false, hideMissingNames = true, hideMissingPlaces = true, mapEnabled = true, mapFound = true,
-	mapMissing = true, minimap = true }
+local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
+	allFlavor = false, perCharacter = false, hideMissingNames = false, hideMissingPlaces = false, mapEnabled = true, mapFound = true,
+	mapMissing = false, minimap = true }
 
 -- Both places (the cog window and the Options > AddOns page) are built by the same code below,
 -- so they always show the same settings, in the same order and sections, with the same "?" help.
@@ -104,6 +113,12 @@ local function Refresh()
 		for _, o in ipairs(OPTIONS) do
 			local b = o.key and boxes[o.key]
 			if b and o.slider then b:SetValue(o.get()) elseif b then b:SetChecked(o.get() and true or false) end
+			if b and o.spoiler then
+				-- greyed out while "Spoiler free" is on
+				local on = not S().spoilerFree
+				b:SetEnabled(on)
+				if b.text then b.text:SetTextColor(on and 1 or 0.5, on and 1 or 0.5, on and 1 or 0.5) end
+			end
 		end
 	end
 end
@@ -163,12 +178,14 @@ local function BuildControls(parent, x, y)
 			boxes[o.key] = sl
 			y = y - 44
 		else
+			-- "Spoiler free" is a big box; the options it covers sit indented under it
 			local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-			cb:SetSize(24, 24)
-			cb:SetPoint("TOPLEFT", x, y)
-			local fs = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+			cb:SetSize(o.big and 30 or 24, o.big and 30 or 24)
+			cb:SetPoint("TOPLEFT", x + (o.spoiler and 18 or 0), y)
+			local fs = cb:CreateFontString(nil, "OVERLAY", o.big and "GameFontNormalLarge" or "GameFontHighlightSmall")
 			fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
 			fs:SetText(o.label)
+			cb.text = fs
 			cb:SetScript("OnClick", function(self) Apply(o, self:GetChecked() and true or false) end)
 			if o.tip then
 				-- A "?" after the label: hover it for what the option does.
@@ -183,7 +200,7 @@ local function BuildControls(parent, x, y)
 				cb:SetScript("OnLeave", GameTooltip_Hide)
 			end
 			boxes[o.key] = cb
-			y = y - 24
+			y = y - (o.big and 32 or 24)
 		end
 	end
 	sets[#sets + 1] = boxes

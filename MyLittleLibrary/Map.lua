@@ -176,7 +176,7 @@ local function ShowSpot(e)
 	local s = MLL.db.settings.map
 	local found = MLL.IsFound(e.k)
 	if found and not s.showFound then return false end
-	if not found and not s.showMissing then return false end
+	if not found and not MLL.ShowMissingOnMap() then return false end
 	return true
 end
 
