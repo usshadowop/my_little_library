@@ -162,6 +162,7 @@ local function Build()
 		end)
 		local f, t = MLL.Count(MLL.entries)
 		lines[1] = { kind = "header", id = "newest", title = "Newest finds", level = 0, found = f, total = t }
+		if collapsed.newest then return end
 		for _, e in ipairs(list) do lines[#lines + 1] = { kind = "entry", entry = e, level = 1 } end
 		return
 	end
@@ -279,6 +280,8 @@ MLL.EntryIcon = EntryIcon
 
 local function ShowSelected()
 	local r = frame.reader
+	-- A missing piece whose name is now hidden (a spoiler setting changed) is not shown.
+	if selected and MLL.HideNames() and not MLL.IsFound(selected.k) then selected = nil end
 	local e = selected
 	if not e then
 		SetMaterial(r, nil)
@@ -609,7 +612,7 @@ local function Create()
 				collapsed[line.id] = not collapsed[line.id]
 				MLL.RefreshWindow()
 			else
-				if IsShiftKeyDown() then MLL.SetWaypoint(line.entry) end
+				if IsShiftKeyDown() and (MLL.IsFound(line.entry.k) or not MLL.HidePlaces()) then MLL.SetWaypoint(line.entry) end
 				selected = line.entry
 				page = 1
 				DrawList()

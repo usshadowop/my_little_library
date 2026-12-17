@@ -105,7 +105,11 @@ local function LookBackItems()
 end
 
 function MLL.LookBack(announce)
-	if running or not (C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs) then return end
+	if running then
+		if announce then MLL.Print("Already looking through your completed quests; the result follows shortly.") end
+		return
+	end
+	if not (C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs) then return end
 	local items = LookBackItems()
 	if items > 0 then
 		MLL.Print(string.format("%d lore item%s from quests you have done: added to your library as found.",

@@ -116,7 +116,7 @@ function Pin:OnMouseEnter()
 		local e = d.entry
 		local c = MLL.CAT[e.c] or MLL.CAT.other
 		local found = MLL.IsFound(e.k)
-		tt:SetText(e.n, 1, 1, 1, 1, true)
+		tt:SetText((found or not MLL.HideNames()) and e.n or "? ? ?", 1, 1, 1, 1, true)
 		tt:AddLine(c.name, c.color[1], c.color[2], c.color[3])
 		if found then
 			tt:AddLine("In your library", 0.4, 1, 0.4)

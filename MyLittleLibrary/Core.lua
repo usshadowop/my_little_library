@@ -484,9 +484,10 @@ local function Help()
 	print("  /mll stats  - totals by category")
 end
 
-local function Toggle(tbl, key, label)
+local function Toggle(tbl, key, label, spoiler)
 	tbl[key] = not tbl[key]
-	MLL.Print(label .. ": " .. (tbl[key] and "on" or "off"))
+	local note = (spoiler and MLL.db.settings.spoilerFree) and " (\"Spoiler free\" is on and hides them anyway; turn it off in the settings for this to matter)" or ""
+	MLL.Print(label .. ": " .. (tbl[key] and "on" or "off") .. note)
 	MLL.Changed()
 end
 
@@ -510,7 +511,7 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 			MLL.Print("Map detail is " .. s.map.detail .. ". Use /mll detail 1, 2 or 3.")
 		end
 	elseif cmd == "found" then Toggle(s.map, "showFound", "Found pieces on the map")
-	elseif cmd == "missing" then Toggle(s.map, "showMissing", "Missing lore items on the map")
+	elseif cmd == "missing" then Toggle(s.map, "showMissing", "Missing lore items on the map", true)
 	elseif cmd == "percharacter" then Toggle(s, "perCharacter", "Count finds per character")
 	elseif cmd == "pages" then Toggle(s, "autoPages", "Automatic page turning")
 	elseif cmd == "quest" then Toggle(s, "questItems", "Keep quest items and readable items"); if MLL.Rescan then MLL.Rescan() end
@@ -519,10 +520,11 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 	elseif cmd == "shelf" or cmd == "bookshelf" then if MLL.ToggleShelf then MLL.ToggleShelf() end
 	elseif cmd == "shelfdebug" then if MLL.ShelfDebug then MLL.ShelfDebug() end
 	elseif cmd == "lookback" then if MLL.LookBack then MLL.LookBack(true) end
-	elseif cmd == "names" then Toggle(s, "hideMissingNames", "Hide pieces not found yet")
+	elseif cmd == "names" then Toggle(s, "hideMissingNames", "Hide pieces not found yet", true)
 	elseif cmd == "minimap" then
 		s.minimap.hide = not s.minimap.hide
 		if MLL.UpdateMinimap then MLL.UpdateMinimap() end
+		MLL.Print("Minimap button: " .. (s.minimap.hide and "hidden" or "shown"))
 	elseif cmd == "stats" then
 		local all = { MLL.Count(MLL.entries) }
 		MLL.Print(string.format("%d of %d pieces found.", all[1], all[2]))

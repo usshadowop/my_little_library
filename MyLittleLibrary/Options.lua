@@ -123,6 +123,8 @@ local function Refresh()
 	end
 end
 
+MLL.OnChange(function() Refresh() end)
+
 local function Apply(o, v)
 	o.set(v)
 	Refresh()
