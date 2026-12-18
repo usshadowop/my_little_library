@@ -8,6 +8,7 @@
 	Saved data (MyLittleLibraryDB, account-wide):
 	  texts[key]  = { title, pages = { [n] = text }, material, creator, firstSeen, where = { map, x, y } }
 	  found[key]  = { [character] = time }   who has read it, and when
+	  read[key]   = { [character] = time }   who has opened it in the bookshelf reader or library window, and when
 	  extra[key]  = { k, n, c, s = { { map, x, y } } }   pieces found that Data.lua did not know
 	  settings
 ]]
@@ -55,6 +56,7 @@ local DEFAULTS = {
 	hideMissingPlaces = false, -- library entries of unfound pieces do not say where they are (under Spoiler free)
 	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
 	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
+	readMarks = true,       -- a small red check on every piece you have read in the library
 	scale = 1,              -- size of the library, bookshelf and reader windows (0.7 to 1.5)
 	shelfDefault = false,   -- /mll and the minimap button open the bookshelf instead of the library
 	allFlavor = false,      -- also keep any other item with flavour text (many vendor and junk items have some)
@@ -437,6 +439,7 @@ MLL.On("ADDON_LOADED", function(name)
 	db.texts = db.texts or {}
 	db.found = db.found or {}
 	db.extra = db.extra or {}
+	db.read = db.read or {}   -- read[key] = { [character] = time }: opened in the bookshelf reader or the library window
 	db.finds = db.finds or {}     -- key -> { [character] = { t, how, map, x, y, retro } }
 	db.notes = db.notes or {}     -- key -> the player's own note
 	db.questTitles = db.questTitles or {} -- questID -> title (cache for the look back at completed quests)

@@ -100,6 +100,44 @@ function MLL.ReadableText(e)
 end
 
 -------------------------------------------------------------------------------
+-- Read in the library (Jon, 18 Dec)
+-------------------------------------------------------------------------------
+
+-- A piece counts as read once you open it in the bookshelf reader or the library window.
+-- Kept per character, and counted like finds: "Count finds per character" applies here too.
+-- The mark is the game's gold check mark tinted red ([unverified] that the art is in Forever).
+MLL.READ_CHECK = "|TInterface\\Buttons\\UI-CheckBox-Check:%d:%d:0:0:32:32:0:32:0:32:255:30:30|t"
+
+function MLL.ReadTime(key)
+	local r = MLL.db.read and MLL.db.read[key]
+	if not r then return nil end
+	if MLL.db.settings.perCharacter then return r[MLL.CharKey()] end
+	local first
+	for _, t in pairs(r) do if not first or t < first then first = t end end
+	return first
+end
+
+function MLL.IsRead(key) return MLL.ReadTime(key) ~= nil end
+
+-- Record that a found piece was opened. Returns true the first time.
+function MLL.MarkRead(e)
+	if not (e and MLL.RealFound(e.k)) then return false end
+	local was = MLL.IsRead(e.k)
+	MLL.db.read[e.k] = MLL.db.read[e.k] or {}
+	local me = MLL.CharKey()
+	if not MLL.db.read[e.k][me] then MLL.db.read[e.k][me] = time() end
+	if not was and MLL.RefreshReadMarks then MLL.RefreshReadMarks() end
+	return not was
+end
+
+-- The line shown in an opened entry (always on).
+function MLL.ReadLine(key)
+	local t = MLL.ReadTime(key)
+	if not t then return nil end
+	return MLL.READ_CHECK:format(12, 12) .. " |cffb01818Read|r  |cff8a7a5a(first read " .. date("%d %b %Y", t) .. ")|r"
+end
+
+-------------------------------------------------------------------------------
 -- Building the list
 -------------------------------------------------------------------------------
 
@@ -327,6 +365,8 @@ local function ShowSelected()
 	SetMaterial(r, found and ((t and t.material) or (MLL.MATERIAL and MLL.MATERIAL[e.k])) or nil)
 	local hidePlace = not found and MLL.HidePlaces()
 	local meta = "|T" .. c.icon .. ":14|t " .. c.name .. (hidePlace and "" or ("   |cff999999" .. MLL.PlaceText(e) .. "|r"))
+	local readLine = found and MLL.ReadLine(e.k)
+	if readLine then meta = meta .. "\n" .. readLine end
 	if t and t.bundled then
 		local from = (MLL.TEXT_CLASSIC and MLL.TEXT_CLASSIC[e.k]) and "the classic game database" or "Wowhead's WoW Forever pages"
 		meta = meta .. "\n|cff999999Text from " .. from .. "; read it in game to keep your own copy.|r"
@@ -453,13 +493,20 @@ local function DrawList()
 				row.icon:SetDesaturated(not found)
 				row.text:SetText((found or not hideNames) and e.n or "? ? ?")
 				if found then row.text:SetTextColor(1, 1, 1) else row.text:SetTextColor(0.55, 0.55, 0.55) end
-				row.right:SetText(found and "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t" or "")
+				local mark = (found and MLL.db.settings.readMarks and MLL.IsRead(e.k)) and (MLL.READ_CHECK:format(12, 12) .. " ") or ""
+				row.right:SetText(found and (mark .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t") or "")
 				row.sel:SetShown(selected == e)
 			end
 		end
 	end
 	local f, t = MLL.Count(MLL.entries)
 	frame.status:SetText(string.format("%d / %d found", f, t))
+end
+
+-- Redraw the read marks after a piece is read for the first time: this list and the bookshelf.
+function MLL.RefreshReadMarks()
+	if frame and frame:IsShown() then DrawList() end
+	if MLL.RefreshShelfReadMarks then MLL.RefreshShelfReadMarks() end
 end
 
 function MLL.RefreshWindow()
@@ -615,6 +662,7 @@ local function Create()
 				if IsShiftKeyDown() and (MLL.IsFound(line.entry.k) or not MLL.HidePlaces()) then MLL.SetWaypoint(line.entry) end
 				selected = line.entry
 				page = 1
+				MLL.MarkRead(selected)
 				DrawList()
 				ShowSelected()
 			end
@@ -736,6 +784,7 @@ function MLL.ShowEntry(e)
 	if frame:IsShown() then frame:Raise() end
 	selected = e
 	page = 1
+	MLL.MarkRead(e)
 	frame:Show()
 	MLL.RefreshWindow()
 end

@@ -1070,6 +1070,36 @@ local function Ribbon(s)
 	r:Show(); tip:Show()
 end
 
+-- A small red check on every piece you have read in the library (opened in the reader or the
+-- library window). "Red check on read pieces" in the settings turns it off (Jon, 18 Dec).
+local function ReadMark(s)
+	if not s.readMark then
+		s.readMark = s:CreateTexture(nil, "OVERLAY", nil, 7)
+		s.readMark:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+		s.readMark:SetVertexColor(1, 0.12, 0.12)
+	end
+	local m, e = s.readMark, s.entry
+	m:Hide()
+	if not (s:IsShown() and e and MLL.db.settings.readMarks and MLL.IsRead and MLL.IsRead(e.k)) then return end
+	m:ClearAllPoints()
+	local h = s:GetHeight()
+	if h <= 24 then
+		-- a book lying on its side, a rolled scroll or a slip: at its right end
+		local sz = math.min(12, h - 1)
+		m:SetSize(sz, sz); m:SetPoint("RIGHT", s, "RIGHT", mode == "books" and -2 or -5, 0)
+	elseif mode == "books" then
+		-- an upright or leaning book: low on the spine, under the title
+		m:SetSize(13, 13); m:SetPoint("BOTTOM", s, "BOTTOM", 0, 12)
+	else
+		m:SetSize(13, 13); m:SetPoint("TOPLEFT", s, "TOPLEFT", 2, -2)
+	end
+	m:Show()
+end
+
+function MLL.RefreshShelfReadMarks()
+	for _, sp in ipairs(spines) do ReadMark(sp) end
+end
+
 local function Refresh()
 	if writHead then writHead:Hide() end
 	if fortHead then fortHead:Hide() end
@@ -1083,7 +1113,7 @@ local function Refresh()
 	end
 	if mode == "scrolls" then FillScrolls() elseif mode == "letters" then FillLetters() elseif mode == "maps" then FillMaps()
 	else Fill(mode == "trinkets" and "trinket" or mode == "stones" and "tablet" or nil) end
-	for _, sp in ipairs(spines) do Ribbon(sp) end
+	for _, sp in ipairs(spines) do Ribbon(sp); ReadMark(sp) end
 	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or mode == "stones" and "stone hall" or mode == "maps" and "map wall" or "bookshelf")
 		.. (MLL.showAll and MLL.DEBUG_TAG or ""))
 	win.tabBooks:SetEnabled(mode ~= "books")

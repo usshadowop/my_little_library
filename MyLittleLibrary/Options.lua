@@ -35,6 +35,10 @@ local OPTIONS = {
 	  tip = "When you click a piece on the bookshelf or scroll wall, the book opens, the scroll unrolls or the tablet rises. Off: it appears at once.",
 	  get = function() return S().readerAnim end,
 	  set = function(v) S().readerAnim = v end },
+	{ key = "readMarks", label = "Red check on read pieces",
+	  tip = "A small red check on every piece on the bookshelf and in the library list that you have opened in the reader or the library window. An opened piece always says when you first read it.",
+	  get = function() return S().readMarks end,
+	  set = function(v) S().readMarks = v; if MLL.RefreshReadMarks then MLL.RefreshReadMarks() end end },
 	{ key = "autoPages", label = "Turn pages automatically",
 	  tip = "When you open a book, turn through every page so the whole text is kept.",
 	  get = function() return S().autoPages end,
@@ -100,7 +104,7 @@ local OPTIONS = {
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
+local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, readMarks = true, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
 	allFlavor = false, perCharacter = false, hideMissingNames = false, hideMissingPlaces = false, mapEnabled = true, mapFound = true,
 	mapMissing = false, minimap = true }
 
