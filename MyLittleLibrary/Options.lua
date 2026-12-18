@@ -235,6 +235,18 @@ function MLL.OnShowAll()
 	end
 end
 
+-- A scroll frame on parent holding the controls (anchor it yourself); returns it and the list's height.
+local function Scrolling(parent, x, y)
+	local sf = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
+	local content = CreateFrame("Frame", nil, sf)
+	content:SetSize(300, 10)
+	sf:SetScrollChild(content)
+	local h = -BuildControls(content, x, y) + 8
+	content:SetHeight(h)
+	sf:SetScript("OnSizeChanged", function(self, w) if w and w > 0 then content:SetWidth(w) end end)
+	return sf, h
+end
+
 -------------------------------------------------------------------------------
 -- 1. The addon's own settings window
 -------------------------------------------------------------------------------
@@ -242,7 +254,7 @@ end
 local win
 local function BuildWindow()
 	win = CreateFrame("Frame", "MyLittleLibrarySettings", UIParent, "BasicFrameTemplateWithInset")
-	win:SetSize(340, 120)
+	win:SetSize(360, 120)
 	win:SetPoint("CENTER", 300, 0)
 	win:SetFrameStrata("FULLSCREEN_DIALOG") -- above the library window
 	win:SetToplevel(true)
@@ -257,9 +269,16 @@ local function BuildWindow()
 	title:SetPoint("TOP", 0, -6)
 	title:SetText("My Little Library: settings  |cff999999v" .. MLL.VERSION .. "|r")
 	TripleClick(win, title)
-	local y = BuildControls(win, 18, -32)
-	win:SetHeight(-y + 14)
-	win:SetScript("OnShow", Refresh)
+	-- The options sit in a scroll frame, so the window never runs off the screen (notes S17):
+	-- it is as tall as the list, but at most 85% of the screen's height, and scrolls past that.
+	local sf, listH = Scrolling(win, 18, -4)
+	sf:SetPoint("TOPLEFT", 4, -28)
+	sf:SetPoint("BOTTOMRIGHT", -28, 8)
+	local function FitHeight()
+		win:SetHeight(math.min(listH + 28 + 12, math.floor(UIParent:GetHeight() * 0.85)))
+	end
+	FitHeight()
+	win:SetScript("OnShow", function() FitHeight(); Refresh() end)
 	win:Hide()
 end
 function MLL.ToggleSettings()
@@ -301,7 +320,10 @@ function MLL.SetupOptions()
 		title:SetPoint("TOPLEFT", 16, -16)
 		title:SetText("My Little Library  |cff999999v" .. MLL.VERSION .. "|r")
 		TripleClick(page, title)
-		BuildControls(page, 22, -50)
+		-- Scrolls when the Options panel is shorter than the list (notes S17).
+		local sf = Scrolling(page, 22, -4)
+		sf:SetPoint("TOPLEFT", 0, -46)
+		sf:SetPoint("BOTTOMRIGHT", -28, 8)
 		page.OnRefresh = Refresh
 		page:SetScript("OnShow", Refresh)
 		page.OnDefault = function()
