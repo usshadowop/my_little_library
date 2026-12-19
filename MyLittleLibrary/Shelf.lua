@@ -345,7 +345,7 @@ local function GetSpine(i)
 	s:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
 	s:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(self.entry.n, 1, 0.82, 0)
+		GameTooltip:SetText(MLL.WantedTitle(self.entry, 16), 1, 0.82, 0)
 		GameTooltip:AddLine((MLL.CAT[self.entry.c] or MLL.CAT.other).name, 0.8, 0.8, 0.8)
 		-- The item's tooltip line (its flavour quote), for every piece that has one.
 		local fl = Flavor(self.entry)
@@ -1071,6 +1071,11 @@ local function FillWanted()
 		s.wantedHead:SetTextColor(0.42, 0.08, 0.04)
 		s.wantedHead:SetText("WANTED")
 		s.wantedHead:SetShown(not art)
+		-- a done poster: the skull and crossbones over its bottom right corner, like a stamp
+		if not s.skull then s.skull = s:CreateTexture(nil, "OVERLAY", nil, 6) end
+		s.skull:SetTexture([[Interface\AddOns\MyLittleLibrary\media\SkullBones]])
+		s.skull:ClearAllPoints(); s.skull:SetSize(30, 30); s.skull:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -2, 14)
+		s.skull:SetShown(MLL.WantedDone(e))
 		PlainLabel(s.label, 8, 0.22, 0.13, 0.05, 2)
 		s.label:SetPoint("BOTTOMLEFT", 8, 0); s.label:SetPoint("BOTTOMRIGHT", -8, 0); s.label:SetHeight(16)
 		local name = e.n:gsub("^[Ww][Aa][Nn][Tt][Ee][Dd]%s*[:!%-]?%s*", "")
@@ -1206,6 +1211,7 @@ local function Refresh()
 	if wantedBoard and mode ~= "wanted" then wantedBoard.frame:Hide(); wantedBoard.back:Hide() end
 	for _, sp in ipairs(spines) do
 		if sp.wantedHead then sp.wantedHead:Hide() end
+		if sp.skull then sp.skull:Hide() end
 		sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1); sp.band1:SetVertexColor(1, 1, 1, 1)
 		if sp.bg.SetRotation then sp.bg:SetRotation(0) end
 	end

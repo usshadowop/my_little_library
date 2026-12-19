@@ -2,7 +2,7 @@
 ## Title: My Little Library
 ## Notes: Collects every book, note, plaque, stone, library book and fortune you read into a library you can reread, and shows what you have and have not found on the world map.
 ## Author: Jon
-## Version: 1.2.1
+## Version: 1.3
 ## SavedVariables: MyLittleLibraryDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 

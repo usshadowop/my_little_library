@@ -17,6 +17,8 @@ shows on the world map what you have and have not found.
   its own "Wanted posters" section of the library, one entry per quest. The bookshelf window's "Wanted" tab pins them
   to a wanted board, each on the game's own art for that poster (the texture of the poster's model) where it is known,
   otherwise on a plain torn page. Wanted quests you have already done count as found.
+  A poster whose quest is turned in gets a skull and crossbones by its title (in the library list, its entry and
+  the reader) and stamped on its poster on the board. Quests done before the addon are picked up at login.
 - **Page backgrounds:** found pieces show on the background the game uses for them, the same stone, marble, bronze, silver or parchment art as the game's book window. Turn this off with the "Page backgrounds from the game" box.
 - **Settings:** the cog next to the library window's X, `/mll settings`, or Game Menu > Options > AddOns > My Little Library. Both places show the same settings.
 - **Other commands:** `/mll found`, `/mll missing`, `/mll names` (hide names of missing pieces), `/mll percharacter`,

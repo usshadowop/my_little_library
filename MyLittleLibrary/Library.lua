@@ -353,7 +353,7 @@ local function ShowSelected()
 		end
 		t.flavor = fl0
 	end
-	r.title:SetText(e.n)
+	r.title:SetText(MLL.WantedTitle(e, 18))
 	r.bigIcon:SetTexture(EntryIcon(e) or c.icon)
 	r.bigIcon:SetDesaturated(not found)
 	r.bigIcon:ClearAllPoints()
@@ -491,7 +491,7 @@ local function DrawList()
 				local found = MLL.IsFound(e.k)
 				row.icon:SetTexture(EntryIcon(e) or c.icon)
 				row.icon:SetDesaturated(not found)
-				row.text:SetText((found or not hideNames) and e.n or "? ? ?")
+				row.text:SetText((found or not hideNames) and MLL.WantedTitle(e, 13) or "? ? ?")
 				if found then row.text:SetTextColor(1, 1, 1) else row.text:SetTextColor(0.55, 0.55, 0.55) end
 				local mark = (found and MLL.db.settings.readMarks and MLL.IsRead(e.k)) and (MLL.READ_CHECK:format(12, 12) .. " ") or ""
 				row.right:SetText(found and (mark .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t") or "")

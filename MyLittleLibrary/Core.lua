@@ -9,6 +9,7 @@
 	  texts[key]  = { title, pages = { [n] = text }, material, creator, firstSeen, where = { map, x, y } }
 	  found[key]  = { [character] = time }   who has read it, and when
 	  read[key]   = { [character] = time }   who has opened it in the bookshelf reader or library window, and when
+	  wantedDone[questID] = { [character] = time }   wanted poster quests turned in
 	  extra[key]  = { k, n, c, s = { { map, x, y } } }   pieces found that Data.lua did not know
 	  settings
 ]]
@@ -158,6 +159,34 @@ local function BuildIndex()
 		if got.i == nil and e.k:find("^item:") then got.i = tonumber(e.k:match("^item:(%d+)")) end
 		if got.i and not MLL.byItem[got.i] then MLL.byItem[got.i] = got end
 	end
+end
+
+-- A wanted poster whose quest is done: its title gets a skull and crossbones (our own drawing,
+-- media\SkullBones, tools/make_skull.py). Done = this character has the quest flagged completed, or
+-- a turn-in was seen on any of your characters (on one only when "per character" is on).
+MLL.SKULL = "|TInterface\\AddOns\\MyLittleLibrary\\media\\SkullBones:%d:%d|t"
+function MLL.WantedDone(e)
+	if not (e and e.c == "wanted" and e.q) then return false end
+	local d = MLL.db.wantedDone and MLL.db.wantedDone[e.q]
+	if d then
+		if not MLL.db.settings.perCharacter and next(d) then return true end
+		if d[MLL.CharKey()] then return true end
+	end
+	return (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(e.q)) and true or false
+end
+function MLL.RecordWantedDone(q)
+	MLL.db.wantedDone = MLL.db.wantedDone or {}
+	local d = MLL.db.wantedDone[q] or {}
+	MLL.db.wantedDone[q] = d
+	local me = MLL.CharKey()
+	if d[me] then return false end
+	d[me] = time()
+	return true
+end
+-- The title with its skull when the poster is done (size in px).
+function MLL.WantedTitle(e, size)
+	if MLL.IsFound(e.k) and MLL.WantedDone(e) then return e.n .. " " .. MLL.SKULL:format(size or 14, size or 14) end
+	return e.n
 end
 
 -- The game's own art for a wanted poster: { tex = fileID, tc = { left, right, top, bottom } }, from

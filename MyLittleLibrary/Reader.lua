@@ -300,7 +300,7 @@ function MLL.OpenReader(e, kind)
 	win:SetAlpha(1)
 	Place(kind)
 	local c = MLL.CAT[e.c] or MLL.CAT.other
-	titleFS:SetText(e.n)
+	titleFS:SetText(MLL.WantedTitle(e, 16))
 	if MLL.MarkRead then MLL.MarkRead(e) end
 	local readLine = MLL.ReadLine and MLL.ReadLine(e.k)
 	metaFS:SetText(c.name .. ((MLL.FindLines and MLL.FindLines(e.k)[1]) and ("\n" .. MLL.FindLines(e.k)[1]) or "")

@@ -383,6 +383,35 @@ MLL.On("QUEST_DETAIL", function(startItem)
 	if not pcall(WantedCaptureInner) then session = prev end
 end)
 
+-- A wanted quest turned in: the poster gets its skull and crossbones. A poster not clicked yet
+-- (the quest came from a person or a shared quest) counts as found, the way the look-back does it.
+MLL.On("QUEST_TURNED_IN", function(questID)
+	if Secret(questID) or type(questID) ~= "number" then return end
+	local e = MLL.byKey["wanted:" .. questID]
+	if not e then return end
+	MLL.RecordWantedDone(questID)
+	MLL.MarkFound(e.k, "quest done", PlayerPlace())
+	if MLL.db.settings.announce then
+		MLL.Print(string.format("Wanted poster done: |cffffffff%s|r %s", e.n, MLL.SKULL:format(14, 14)))
+	end
+	MLL.Changed(e.k)
+end)
+
+-- At login: every wanted quest this character has done is recorded, so the skulls show for posters
+-- done before the addon (and stay when "per character" is off and you play another character).
+MLL.On("PLAYER_ENTERING_WORLD", function()
+	C_Timer.After(6, function()
+		if not (MLL.db and C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) then return end
+		local any = false
+		for _, e in ipairs(MLL.entries) do
+			if e.c == "wanted" and e.q and C_QuestLog.IsQuestFlaggedCompleted(e.q) then
+				if MLL.RecordWantedDone(e.q) then any = true end
+			end
+		end
+		if any then MLL.Changed() end
+	end)
+end)
+
 -------------------------------------------------------------------------------
 -- Items in the bags
 --
