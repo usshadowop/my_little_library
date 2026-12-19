@@ -251,6 +251,52 @@ MLL.On("QUEST_GREETING", function()
 end)
 
 -------------------------------------------------------------------------------
+-- Items that start a quest (Assassination Note, some letters and journals): using one opens the
+-- quest offer instead of the book window, so the offer's text is kept as the item's page.
+-- [unverified] QUEST_DETAIL's first argument is the item that started the quest (0 or nil
+-- otherwise); when it is missing, match the offered quest against the items' q= quest.
+-------------------------------------------------------------------------------
+
+local function EntryForItem(id)
+	local e = MLL.byItem[id]
+	if e then return e end
+	local seen = MLL.db.items and MLL.db.items[id]
+	return type(seen) == "string" and MLL.byKey[seen] or nil
+end
+
+local function QuestItemCaptureInner(startItem)
+	local e, id
+	if type(startItem) == "number" and startItem > 0 then
+		id = startItem
+		e = EntryForItem(id)
+	elseif startItem == nil and GetQuestID then
+		local q = GetQuestID()
+		if Secret(q) or not q or q == 0 then return end
+		for _, x in ipairs(MLL.entries) do
+			if x.q == q and x.i then e, id = x, x.i; break end
+		end
+		-- only when the item is in the bags: the same quest can also be offered by a person
+		if e and not ItemInBags(e.n) then e = nil end
+	end
+	if not e then return end
+	local title, body, goal = GetTitleText and GetTitleText(), GetQuestText and GetQuestText(), GetObjectiveText and GetObjectiveText()
+	if Secret(title) or Secret(body) or Secret(goal) then return end
+	if type(body) ~= "string" or body == "" then return end
+	local text = body
+	if type(title) == "string" and title ~= "" then text = title .. "\n\n" .. text end
+	if type(goal) == "string" and goal ~= "" then text = text .. "\n\n" .. (QUEST_OBJECTIVES or "Quest Objectives") .. "\n" .. goal end
+	local prev = session
+	session = { title = e.n, entry = e, itemID = id, place = PlayerPlace(), fromItem = true, pages = { [1] = text }, maxPage = 1 }
+	Commit()
+	session = prev
+end
+
+MLL.On("QUEST_DETAIL", function(startItem)
+	local prev = session
+	if not pcall(QuestItemCaptureInner, startItem) then session = prev end
+end)
+
+-------------------------------------------------------------------------------
 -- Items in the bags
 --
 -- A library book or a fortune picked up counts as found even before it is read (its text

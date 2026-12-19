@@ -98,6 +98,10 @@ texts, flavor, material, itemid = {}, {}, {}, {}
 targets = {}  # key -> Wowhead Forever page ("item123" / "object456") for each text taken from CMaNGOS
 cm_item_name = {norm(nm): e for e, (nm, p) in items.items() if p}
 cm_obj_name = {norm(nm): e for e, (nm, p) in objs.items() if p}
+# Page links known to be wrong: the item opens something else in Forever and the linked page is
+# another piece's text. Assassination Note (12564) starts a quest when used [game, 19 Dec 2026];
+# its classic page is the Horde Catapult plaque.
+WRONG_PAGE = {12564}
 # Items in DataItems.lua: by item ID (Forever's page link first, then the classic one).
 for line in open(os.path.join(addon, "DataItems.lua"), encoding="utf-8"):
     m = re.search(r'k="(item:(\d+))"', line)
@@ -105,7 +109,7 @@ for line in open(os.path.join(addon, "DataItems.lua"), encoding="utf-8"):
     iid = int(m.group(2))
     if iid in fdesc: flavor[m.group(1)] = fdesc[iid]
     if iid in fmat: material[m.group(1)] = fmat[iid]
-    if "r=true" not in line: continue
+    if "r=true" not in line or iid in WRONG_PAGE: continue
     t = chain(fpage.get(iid, 0)) or chain(items.get(iid, ("", 0))[1])
     if t: texts[m.group(1)] = t; targets[m.group(1)] = "item" + str(iid)
 # Data.lua: by object ID, then by name (library books and fortunes are items with the same name).
