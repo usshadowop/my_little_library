@@ -202,7 +202,7 @@ function MLL.WantedKilledLine(e)
 			out[#out + 1] = string.format("Killed before My Little Library kept dates (%s)", who)
 		end
 	end
-	if #out == 0 then out[1] = "Killed (quest done)" end
+	if #out == 0 then out[1] = "Killed before My Little Library kept dates" end
 	return MLL.SKULL:format(14, 14) .. " |cffb01818" .. table.concat(out, "\n") .. "|r"
 end
 -- The title with its skull when the poster is done (size in px).

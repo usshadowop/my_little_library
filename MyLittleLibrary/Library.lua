@@ -756,6 +756,14 @@ local function Create()
 		child:SetHeight(math.max(10, self:GetStringHeight() + 20))
 	end)
 	r.scroll = scroll
+	-- The text starts below the heading lines: further down when there are more of them (a done
+	-- wanted poster adds a "Killed on" line), so they never run into the text (Jon, 19 Dec).
+	hooksecurefunc(r.meta, "SetText", function(self)
+		local y = 18 + (r.title:GetStringHeight() or 20) + 4 + (self:GetStringHeight() or 0) + 10
+		scroll:ClearAllPoints()
+		scroll:SetPoint("TOPLEFT", 16, -math.max(76, math.ceil(y)))
+		scroll:SetPoint("BOTTOMRIGHT", -32, 40)
+	end)
 
 	r.prev = MakeButton(r, "< Prev", 70)
 	r.prev:SetPoint("BOTTOMLEFT", 16, 10)
