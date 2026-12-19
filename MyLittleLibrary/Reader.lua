@@ -304,7 +304,8 @@ function MLL.OpenReader(e, kind)
 	if MLL.MarkRead then MLL.MarkRead(e) end
 	local readLine = MLL.ReadLine and MLL.ReadLine(e.k)
 	metaFS:SetText(c.name .. ((MLL.FindLines and MLL.FindLines(e.k)[1]) and ("\n" .. MLL.FindLines(e.k)[1]) or "")
-		.. (readLine and ("\n" .. readLine) or ""))
+		.. (readLine and ("\n" .. readLine) or "")
+		.. ((e.c == "wanted" and MLL.WantedKilledLine(e)) and ("\n" .. MLL.WantedKilledLine(e)) or ""))
 	if kind == "book" then
 		pages = MLL.ReadablePages(e)
 		spread = 0

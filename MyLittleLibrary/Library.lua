@@ -367,6 +367,8 @@ local function ShowSelected()
 	local meta = "|T" .. c.icon .. ":14|t " .. c.name .. (hidePlace and "" or ("   |cff999999" .. MLL.PlaceText(e) .. "|r"))
 	local readLine = found and MLL.ReadLine(e.k)
 	if readLine then meta = meta .. "\n" .. readLine end
+	local killed = e.c == "wanted" and MLL.WantedKilledLine(e)
+	if killed then meta = meta .. "\n" .. killed end
 	if t and t.bundled then
 		local from = (MLL.TEXT_CLASSIC and MLL.TEXT_CLASSIC[e.k]) and "the classic game database" or "Wowhead's WoW Forever pages"
 		meta = meta .. "\n|cff999999Text from " .. from .. "; read it in game to keep your own copy.|r"

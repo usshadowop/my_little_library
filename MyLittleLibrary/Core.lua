@@ -174,14 +174,36 @@ function MLL.WantedDone(e)
 	end
 	return (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(e.q)) and true or false
 end
-function MLL.RecordWantedDone(q)
+-- when: the time of the turn-in, or 0 for a quest found done at login (done before the addon, date unknown).
+function MLL.RecordWantedDone(q, when)
 	MLL.db.wantedDone = MLL.db.wantedDone or {}
 	local d = MLL.db.wantedDone[q] or {}
 	MLL.db.wantedDone[q] = d
 	local me = MLL.CharKey()
-	if d[me] then return false end
-	d[me] = time()
+	if d[me] and (d[me] > 0 or (when or 0) == 0) then return false end
+	d[me] = when or 0
 	return true
+end
+-- "Killed on: 19 Dec 2026, 21:44 (Lochael)" for a done poster, or nil. Every character that did it, oldest first.
+function MLL.WantedKilledLine(e)
+	if not (MLL.IsFound(e.k) and MLL.WantedDone(e)) then return nil end
+	local d = MLL.db.wantedDone and MLL.db.wantedDone[e.q] or {}
+	local me, chars = MLL.CharKey(), {}
+	for c in pairs(d) do
+		if not MLL.db.settings.perCharacter or c == me then chars[#chars + 1] = c end
+	end
+	table.sort(chars, function(a, b) return (d[a] == 0 and 0 or d[a]) < (d[b] == 0 and 0 or d[b]) end)
+	local out = {}
+	for _, c in ipairs(chars) do
+		local who = c:match("^[^-]+") or c
+		if d[c] > 0 then
+			out[#out + 1] = string.format("Killed on: %s (%s)", date("%d %b %Y, %H:%M", d[c]), who)
+		else
+			out[#out + 1] = string.format("Killed before My Little Library kept dates (%s)", who)
+		end
+	end
+	if #out == 0 then out[1] = "Killed (quest done)" end
+	return MLL.SKULL:format(14, 14) .. " |cffb01818" .. table.concat(out, "\n") .. "|r"
 end
 -- The title with its skull when the poster is done (size in px).
 function MLL.WantedTitle(e, size)

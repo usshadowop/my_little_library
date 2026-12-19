@@ -389,7 +389,7 @@ MLL.On("QUEST_TURNED_IN", function(questID)
 	if Secret(questID) or type(questID) ~= "number" then return end
 	local e = MLL.byKey["wanted:" .. questID]
 	if not e then return end
-	MLL.RecordWantedDone(questID)
+	MLL.RecordWantedDone(questID, time())
 	MLL.MarkFound(e.k, "quest done", PlayerPlace())
 	if MLL.db.settings.announce then
 		MLL.Print(string.format("Wanted poster done: |cffffffff%s|r %s", e.n, MLL.SKULL:format(14, 14)))
@@ -403,9 +403,17 @@ MLL.On("PLAYER_ENTERING_WORLD", function()
 	C_Timer.After(6, function()
 		if not (MLL.db and C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) then return end
 		local any = false
+		-- 1.3 stamped quests found done at login with the login time; they share one second, so put
+		-- those back to "date not known" (once).
+		if MLL.db.wantedDone and not MLL.db.wantedDoneDates then
+			local count = {}
+			for _, d in pairs(MLL.db.wantedDone) do for c, t in pairs(d) do if t > 0 then count[c .. t] = (count[c .. t] or 0) + 1 end end end
+			for _, d in pairs(MLL.db.wantedDone) do for c, t in pairs(d) do if t > 0 and count[c .. t] > 1 then d[c] = 0 end end end
+		end
+		MLL.db.wantedDoneDates = true
 		for _, e in ipairs(MLL.entries) do
 			if e.c == "wanted" and e.q and C_QuestLog.IsQuestFlaggedCompleted(e.q) then
-				if MLL.RecordWantedDone(e.q) then any = true end
+				if MLL.RecordWantedDone(e.q, 0) then any = true end
 			end
 		end
 		if any then MLL.Changed() end

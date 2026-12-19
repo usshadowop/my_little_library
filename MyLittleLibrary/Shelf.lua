@@ -347,6 +347,8 @@ local function GetSpine(i)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(MLL.WantedTitle(self.entry, 16), 1, 0.82, 0)
 		GameTooltip:AddLine((MLL.CAT[self.entry.c] or MLL.CAT.other).name, 0.8, 0.8, 0.8)
+		local killed = self.entry.c == "wanted" and MLL.WantedKilledLine(self.entry)
+		if killed then GameTooltip:AddLine(killed, 1, 1, 1, true) end
 		-- The item's tooltip line (its flavour quote), for every piece that has one.
 		local fl = Flavor(self.entry)
 		if fl then GameTooltip:AddLine("\"" .. fl:gsub("^\"", ""):gsub("\"$", "") .. "\"", 1, 0.82, 0, true) end
