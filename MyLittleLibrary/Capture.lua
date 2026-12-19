@@ -63,12 +63,25 @@ local function Dist2(place, map, x, y)
 	return (px - x) ^ 2 + (py - y) ^ 2
 end
 
--- Which entry is this text? Several entries can share a title ("Torn Page"): take the one
--- whose known spot is nearest the player, then one in the player's zone, then any not yet found.
-local function Match(title, place, fromItem)
+-- The start of a page, for comparing texts: lower case, spaces squeezed.
+local function Flat(text)
+	return (text:lower():gsub("%s+", " "):gsub("^ ", "")):sub(1, 80)
+end
+
+-- Which entry is this text? Several entries can share a title ("Torn Page"): take the one whose
+-- bundled text is the text read (the six Dark Keeper Nameplates), then the one whose known spot is
+-- nearest the player, then one in the player's zone, then any not yet found.
+local function Match(title, place, fromItem, firstPage)
 	local list = MLL.byName[MLL.Norm(title)]
 	if not list or #list == 0 then return nil end
 	if #list == 1 then return list[1] end
+	if type(firstPage) == "string" and firstPage ~= "" and MLL.TEXT then
+		local read = Flat(firstPage)
+		for _, e in ipairs(list) do
+			local t = MLL.TEXT[e.k]
+			if t and type(t[1]) == "string" and Flat(t[1]) == read then return e end
+		end
+	end
 	local best, bestD
 	for _, e in ipairs(list) do
 		for _, p in ipairs(MLL.Places(e)) do
@@ -99,7 +112,7 @@ local function Commit()
 	local e = s.entry
 	if not e and type(s.itemID) == "number" then e = MLL.byItem[s.itemID] end
 	if not e then
-		e = Match(s.title, s.place, s.fromItem)
+		e = Match(s.title, s.place, s.fromItem, s.pages[1])
 		if not e then
 			-- Something Data.lua does not know: add it, at the place it was read.
 			local key = "found:" .. MLL.Norm(s.title) .. ((s.place and not s.fromItem) and ("@" .. s.place.map) or "")

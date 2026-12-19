@@ -98,10 +98,16 @@ texts, flavor, material, itemid = {}, {}, {}, {}
 targets = {}  # key -> Wowhead Forever page ("item123" / "object456") for each text taken from CMaNGOS
 cm_item_name = {norm(nm): e for e, (nm, p) in items.items() if p}
 cm_obj_name = {norm(nm): e for e, (nm, p) in objs.items() if p}
-# Page links known to be wrong: the item opens something else in Forever and the linked page is
-# another piece's text. Assassination Note (12564) starts a quest when used [game, 19 Dec 2026];
-# its classic page is the Horde Catapult plaque.
-WRONG_PAGE = {12564}
+# Page links known to be wrong: the linked page is another piece's text (checked 19 Dec 2026; Wowhead's
+# Forever pages show no text for any of them). Assassination Note (12564) starts a quest when used
+# [game, 19 Dec 2026]; its classic page is the Horde Catapult plaque. Note from Neeru (5174) had the
+# samophlange manual, Message for Elissa Starbreeze (5353) an Ameth'Aran history, Musty Missive (6280)
+# Yuriv's tombstone, Nostro's Compendium (18401) "Foror's" text, Magical Ledger (20949) an empty page.
+WRONG_PAGE = {12564, 5174, 5353, 6280, 18401, 20949}
+# Classic-only text (no Forever text on Wowhead) is kept only for these, each read and checked against
+# its item on 19 Dec 2026. Half of the unchecked ones were another piece's text, so anything new that
+# would come only from the classic database is left out (the player's own copy fills it in when read).
+CLASSIC_OK = {"item:11108", "item:14679", "item:21037", "item:9330", "item:1356", "item:21142"}
 # Items in DataItems.lua: by item ID (Forever's page link first, then the classic one).
 for line in open(os.path.join(addon, "DataItems.lua"), encoding="utf-8"):
     m = re.search(r'k="(item:(\d+))"', line)
@@ -164,6 +170,9 @@ if fv:
     print("forever check: changed", len(changed), "same", same, "kept classic", len(missing))
 else:
     classic_keys = set(targets)
+if fv:  # only when Forever's text was checked: drop classic text nobody has checked
+    for key in [k for k in classic_keys if k not in CLASSIC_OK]:
+        del texts[key]; classic_keys.discard(key)
 _j.dump(targets, open(os.path.join(addon, "tools", "wh_targets.json"), "w"), indent=0)
 print("cmangos texts to check", len(targets), "of", len(texts))
 # Text Wowhead shows for Forever-only books and items (tools/fetched_text.json, fetched 2026-12-13).

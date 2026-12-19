@@ -116,8 +116,11 @@ WOWPEDIA_NEW = [(180666,"Draconic for Dummies"),(180794,"Journal of Jandice Baro
  (175659,"Here Lies King Terenas Menethil II")]
 # Inside dungeons, where Wowhead has no map: the zone of the entrance.
 WOWPEDIA_ZONE = {142715: 1446, 180794: 1422}  # Tablet of Theka: Zul'Farrak (Tanaris); Jandice Barov: Scholomance (W. Plaguelands)
-# Six different nameplates, four archivist plaques, two etched carvings: separate entries, same place.
-EXTRA_COPIES = {"Dark Keeper Nameplate": 6, "Archivists of the Monastery": 4, "Etched Carving": 2}
+# Six different nameplates, four archivist plaques, two etched carvings: separate entries, each its own
+# object (and so its own text). Wowhead Forever object pages, checked 2026-12-19.
+EXTRA_COPIES = {"Dark Keeper Nameplate": [164820, 164821, 164822, 164823, 164824, 164825],
+                "Archivists of the Monastery": [425896, 425897, 425898, 425899],
+                "Etched Carving": [407505, 407510]}
 
 # Library books (returnable) — Wowhead Forever guide + community corrections (uiMapID, x, y, container)
 LIBRARY = [
@@ -199,14 +202,12 @@ for oid, name, new, maps in WITH_COORDS:
 for oid, name, new, areas in ZONE_ONLY:
     maps = [AREA[a] for a in areas if a in AREA]
     where = maps[0] if maps else 0
-    copies = EXTRA_COPIES.get(name, 1)
-    for i in range(copies):
-        nm = name if copies == 1 else f"{name}"
+    ids = EXTRA_COPIES.get(name, [oid])
+    copies = len(ids)
+    for i, oid in enumerate(ids):
         key = key_for(name, where) + (f"#{i+1}" if copies > 1 else "")
-        if key in entries and not entries[key]["s"] and copies == 1 and name not in GENERIC:
-            pass
-        e = get(key, nm, cat_of(name)); e["ids"].append(oid)
-        if copies == 1 and FETCHED.get(oid):
+        e = get(key, name, cat_of(name)); e["ids"].append(oid)
+        if FETCHED.get(oid):
             for m, pts in FETCHED[oid]:
                 p = [tuple(float(v) for v in s.split(",")) for s in pts.split()]
                 for x, y in cluster(p):
