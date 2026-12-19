@@ -289,11 +289,85 @@ local function QuestItemCaptureInner(startItem)
 	session = { title = e.n, entry = e, itemID = id, place = PlayerPlace(), fromItem = true, pages = { [1] = text }, maxPage = 1 }
 	Commit()
 	session = prev
+	return true
+end
+
+-------------------------------------------------------------------------------
+-- Wanted posters: a poster (or a wanted board) is a game object that offers a quest, so clicking
+-- it opens the quest offer, not the book window. The offer's text is kept as the poster's page,
+-- under the quest's own entry ("wanted:<questID>"), so two posters both called "WANTED" stay apart.
+-- The poster art itself is not something the game hands an addon: the object's model and its
+-- texture come from the bundled list (DataWanted.lua), matched by quest ID or object ID.
+-- [unverified] UnitGUID("questnpc"/"npc") is "GameObject-..." for an object; it may be secret.
+-------------------------------------------------------------------------------
+
+local WANTED_WORDS = { "wanted", "bounty", "poster", "warrant" }
+local function Wantedish(s)
+	if type(s) ~= "string" or Secret(s) then return false end
+	local low = s:lower()
+	for _, w in ipairs(WANTED_WORDS) do if low:find(w, 1, true) then return true end end
+	return false
+end
+
+local function WantedCaptureInner()
+	local q = GetQuestID and GetQuestID()
+	if Secret(q) or type(q) ~= "number" or q == 0 then q = nil end
+	local title, body, goal = GetTitleText and GetTitleText(), GetQuestText and GetQuestText(), GetObjectiveText and GetObjectiveText()
+	if Secret(title) or Secret(body) or Secret(goal) then return end
+	if type(body) ~= "string" or body == "" or type(title) ~= "string" or title == "" then return end
+	local giver = UnitName("questnpc") or UnitName("npc")
+	if Secret(giver) then giver = nil end
+	local guid = UnitGUID("questnpc") or UnitGUID("npc")
+	if Secret(guid) or type(guid) ~= "string" then guid = nil end
+	local isObject = guid and guid:find("^GameObject") ~= nil
+	local objectID = isObject and tonumber(guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)")) or nil
+	local known = q and MLL.byKey["wanted:" .. q]
+	if not known and objectID and MLL.WANTED_BY_OBJECT then
+		local k = MLL.WANTED_BY_OBJECT[objectID]
+		known = k and MLL.byKey[k]
+	end
+	if not known then
+		-- Not in the bundled list: only a game object (never a person) with a wanted-sounding name
+		-- or quest title. A quest from a person ("WANTED: Ghostmaw" from Wheatley) is not a poster.
+		if guid and not isObject then return end
+		if not (Wantedish(giver) or Wantedish(title)) then return end
+		if not guid and not title:lower():find("^wanted") then return end
+	end
+	local e = known
+	if not e then
+		local key = q and ("wanted:" .. q) or ("wanted:" .. MLL.Norm(title))
+		e = MLL.db.extra[key]
+		if not e then
+			e = { k = key, n = title, c = "wanted", mine = true, q = q }
+			local place = PlayerPlace()
+			if place and place.x then e.s = { { place.map, place.x, place.y } } elseif place then e.z = { place.map } end
+			MLL.db.extra[key] = e
+			MLL.AddEntry(e)
+		end
+	end
+	local text = title .. "\n\n" .. body
+	if type(goal) == "string" and goal ~= "" then text = text .. "\n\n" .. (QUEST_OBJECTIVES or "Quest Objectives") .. "\n" .. goal end
+	local prev = session
+	session = { title = e.n, entry = e, place = PlayerPlace(), fromItem = false, pages = { [1] = text }, maxPage = 1 }
+	Commit()
+	session = prev
+	local t = MLL.db.texts[e.k]
+	if t then
+		t.questID = q or t.questID
+		t.objectID = objectID or t.objectID
+		if giver and giver ~= "" then t.poster = giver end
+		t.material = t.material or "Parchment"
+	end
+	return true
 end
 
 MLL.On("QUEST_DETAIL", function(startItem)
 	local prev = session
-	if not pcall(QuestItemCaptureInner, startItem) then session = prev end
+	local ok, gotItem = pcall(QuestItemCaptureInner, startItem)
+	if not ok then session = prev end
+	-- a quest started by an item is not a poster
+	if gotItem or (type(startItem) == "number" and startItem > 0) then return end
+	if not pcall(WantedCaptureInner) then session = prev end
 end)
 
 -------------------------------------------------------------------------------

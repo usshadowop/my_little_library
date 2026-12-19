@@ -12,7 +12,7 @@ local W, PAD, SHELF_H, BOARD_H = 560, 18, 112, 12
 local MAX_ROWS_SHOWN = 5
 local win, inner, scroll, child
 local spines, boards, cubbies = {}, {}, {}
-local mode = "books"   -- "books" (the bookshelf), "scrolls" (the scroll wall) or "trinkets" (the trinket shelf) or "letters" (the letter box)
+local mode = "books"   -- "books" (the bookshelf), "scrolls", "trinkets", "letters", "stones", "maps" or "wanted" (the wanted board)
 
 -- A steady pseudo-random number per piece, so its spine keeps its size between openings.
 local function Hash(s)
@@ -168,6 +168,7 @@ local PLACE = {
 
 local shapeCache, variantCache = {}, {}
 local function Classify(e)
+	if e.c == "wanted" then shapeCache[e.k], variantCache[e.k] = "wanted", false; return end
 	local base = BaseShape(e)
 	local n, fl = e.n, Flavor(e)
 	local shape, variant = base, nil
@@ -362,7 +363,7 @@ local function GetSpine(i)
 		if self.noRead and not IsShiftKeyDown() then return end -- nothing to read: the tooltip is the whole piece
 		local shape = Shape(self.entry)
 		if shape == "trinket" then shape = "box" end -- a trinket opens a plain box, no animation
-		if shape == "map" then shape = "letter" end -- a map opens as a plain sheet
+		if shape == "map" or shape == "wanted" then shape = "letter" end -- a map or a poster opens as a plain sheet
 		-- a letter opens as a plain sheet of paper
 		if IsShiftKeyDown() or not MLL.OpenReader then MLL.ShowEntry(self.entry) else MLL.OpenReader(self.entry, shape) end
 	end)
@@ -387,7 +388,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local found = {}
 	for _, e in ipairs(MLL.entries) do
 		local sh = MLL.IsFound(e.k) and Shape(e)
-		if sh and sh ~= "scroll" and sh ~= "letter" and sh ~= "map" and ((only and sh == only) or (not only and sh ~= "trinket" and sh ~= "tablet")) then
+		if sh and sh ~= "scroll" and sh ~= "letter" and sh ~= "map" and sh ~= "wanted" and ((only and sh == only) or (not only and sh ~= "trinket" and sh ~= "tablet")) then
 			found[#found + 1] = e
 		end
 	end
@@ -993,6 +994,96 @@ local function FillMaps()
 	win.count:SetText(string.format("%d maps on the wall", #list))
 end
 
+-------------------------------------------------------------------------------
+-- The wanted board: every wanted poster you have clicked, pinned to a wooden board, four across.
+-- Each wears the game's own poster art where it is known (MLL.WantedArt: the texture of the
+-- poster's model, cut to the paper, from DataWanted.lua); otherwise our own torn page with
+-- WANTED across the top. [unverified] SetTexture with a world texture's file ID draws in Forever.
+-------------------------------------------------------------------------------
+
+local POST_W, POST_H, POST_GAP, POST_ROW = 112, 150, 22, 184
+local wantedBoard
+
+local function FillWanted()
+	for _, b in ipairs(boards) do b.back:Hide(); b.plank:Hide(); b.lip:Hide() end
+	local list = {}
+	for _, e in ipairs(MLL.entries) do
+		if MLL.IsFound(e.k) and Shape(e) == "wanted" then list[#list + 1] = e end
+	end
+	table.sort(list, function(a, b) return a.n < b.n end)
+	local cols = math.floor((W - 2 * PAD + POST_GAP) / (POST_W + POST_GAP))
+	local rows = math.max(2, math.ceil(#list / cols))
+	local left = PAD + math.floor((W - 2 * PAD - (cols * POST_W + (cols - 1) * POST_GAP)) / 2)
+	-- the board: a dark frame round a plank of lighter wood (its own textures, so the cubbies keep theirs)
+	if not wantedBoard then
+		wantedBoard = { frame = child:CreateTexture(nil, "BACKGROUND", nil, 2), back = child:CreateTexture(nil, "BACKGROUND", nil, 3) }
+		Wood(wantedBoard.frame, true)
+		Wood(wantedBoard.back, false)
+	end
+	local board = wantedBoard
+	board.frame:ClearAllPoints(); board.frame:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 10, -4); board.frame:SetSize(W - 2 * PAD + 20, rows * POST_ROW + 12)
+	board.back:ClearAllPoints(); board.back:SetPoint("TOPLEFT", board.frame, "TOPLEFT", 5, -5); board.back:SetPoint("BOTTOMRIGHT", board.frame, "BOTTOMRIGHT", -5, 5)
+	board.frame:Show(); board.back:Show()
+	for i = 1, #cubbies do cubbies[i].frame:Hide(); cubbies[i].back:Hide() end
+	for i, e in ipairs(list) do
+		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+		local h = Hash(e.k)
+		local s = GetSpine(i)
+		HideLines(s)
+		s.flat = nil
+		s.noRead = TextLength(e) == 0
+		s.entry = e
+		s:SetSize(POST_W, POST_H + 18)
+		s:ClearAllPoints()
+		s:SetPoint("TOPLEFT", child, "TOPLEFT", left + col * (POST_W + POST_GAP) + (h % 5) - 2, -16 - row * POST_ROW - (h % 4))
+		s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT"); s.bg:SetPoint("TOPRIGHT"); s.bg:SetHeight(POST_H)
+		local art = MLL.WantedArt and MLL.WantedArt(e)
+		s.band1:Hide()
+		if art then
+			s.bg:SetTexture(art.tex)
+			s.bg:SetTexCoord(art.tc[1], art.tc[2], art.tc[3], art.tc[4])
+			s.bg:SetVertexColor(1, 1, 1)
+		else
+			-- our own torn page, a different corner each, with WANTED across the top
+			s.bg:SetTexture([[Interface\AddOns\MyLittleLibrary\media\PageTorn]])
+			local u = (h % 3) * 0.04
+			s.bg:SetTexCoord(u, u + 0.88, 0.04, 0.96)
+			local tint = 0.86 + (h % 11) / 100
+			s.bg:SetVertexColor(tint, tint * 0.93, tint * 0.8)
+			-- a red rule under WANTED
+			s.band1:Show(); s.band1:ClearAllPoints()
+			s.band1:SetPoint("TOPLEFT", 16, -36); s.band1:SetPoint("TOPRIGHT", -16, -36); s.band1:SetHeight(2)
+			s.band1:SetColorTexture(0.42, 0.08, 0.04, 0.9)
+		end
+		-- the name slip under the poster
+		s.band2:Show(); s.band2:ClearAllPoints(); s.band2:SetPoint("BOTTOMLEFT", 6, 0); s.band2:SetPoint("BOTTOMRIGHT", -6, 0); s.band2:SetHeight(16)
+		s.band2:SetColorTexture(0.86, 0.80, 0.66, 1)
+		-- a nail at the top
+		s.icon:SetTexCoord(0, 1, 0, 1)
+		s.icon:SetTexture([[Interface\AddOns\MyLittleLibrary\media\Seal]])
+		s.icon:SetVertexColor(0.45, 0.42, 0.40)
+		s.icon:ClearAllPoints(); s.icon:SetSize(9, 9); s.icon:SetPoint("CENTER", s, "TOP", 0, -4)
+		s.icon:Show()
+		if not s.wantedHead then
+			s.wantedHead = s:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+		end
+		s.wantedHead:ClearAllPoints(); s.wantedHead:SetPoint("TOP", 0, -14)
+		s.wantedHead:SetTextColor(0.42, 0.08, 0.04)
+		s.wantedHead:SetText("WANTED")
+		s.wantedHead:SetShown(not art)
+		PlainLabel(s.label, 8, 0.22, 0.13, 0.05, 2)
+		s.label:SetPoint("BOTTOMLEFT", 8, 0); s.label:SetPoint("BOTTOMRIGHT", -8, 0); s.label:SetHeight(16)
+		local name = e.n:gsub("^[Ww][Aa][Nn][Tt][Ee][Dd]%s*[:!%-]?%s*", "")
+		if name == "" then name = e.n end
+		s.label:SetText(name)
+		s.label:Show()
+		s:Show()
+	end
+	for i = #list + 1, #spines do spines[i]:Hide() end
+	child:SetHeight(rows * POST_ROW + 20)
+	win.count:SetText(string.format("%d wanted poster%s on the board", #list, #list == 1 and "" or "s"))
+end
+
 -- A mark on every piece that has pages to read, so it shows at a glance without hovering:
 -- a bookmark ribbon poking out of the top of a book, and a quill before the name everywhere
 -- else (Jon, 14 Dec). Tooltip-only pieces get none.
@@ -1112,14 +1203,17 @@ local function Refresh()
 	for _, p in pairs(slipPlanks) do p:Hide() end
 	if letterHeads then for _, fs in pairs(letterHeads) do fs:Hide() end end
 	wipe(shapeCache); wipe(variantCache) -- a piece read since may have a new tooltip line
+	if wantedBoard and mode ~= "wanted" then wantedBoard.frame:Hide(); wantedBoard.back:Hide() end
 	for _, sp in ipairs(spines) do
+		if sp.wantedHead then sp.wantedHead:Hide() end
 		sp.bg:SetTexCoord(0, 1, 0, 1); sp.icon:SetVertexColor(1, 1, 1); sp.band1:SetVertexColor(1, 1, 1, 1)
 		if sp.bg.SetRotation then sp.bg:SetRotation(0) end
 	end
 	if mode == "scrolls" then FillScrolls() elseif mode == "letters" then FillLetters() elseif mode == "maps" then FillMaps()
+	elseif mode == "wanted" then FillWanted()
 	else Fill(mode == "trinkets" and "trinket" or mode == "stones" and "tablet" or nil) end
 	for _, sp in ipairs(spines) do Ribbon(sp); ReadMark(sp) end
-	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or mode == "stones" and "stone hall" or mode == "maps" and "map wall" or "bookshelf")
+	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or mode == "stones" and "stone hall" or mode == "maps" and "map wall" or mode == "wanted" and "wanted board" or "bookshelf")
 		.. (MLL.showAll and MLL.DEBUG_TAG or ""))
 	win.tabBooks:SetEnabled(mode ~= "books")
 	win.tabScrolls:SetEnabled(mode ~= "scrolls")
@@ -1127,6 +1221,7 @@ local function Refresh()
 	win.tabLetters:SetEnabled(mode ~= "letters")
 	win.tabStones:SetEnabled(mode ~= "stones")
 	win.tabMaps:SetEnabled(mode ~= "maps")
+	win.tabWanted:SetEnabled(mode ~= "wanted")
 end
 
 local function Build()
@@ -1144,7 +1239,8 @@ local function Build()
 	if MLL.AddCog then MLL.AddCog(win) end -- the settings cog beside the X, as on the library window
 	win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	win.title:SetPoint("TOP", 0, -6)
-	-- Six tabs: the bookshelf, the scroll wall, the trinket shelf, the letter box, the stone hall and the map wall.
+	-- Seven tabs: the bookshelf, the scroll wall, the trinket shelf, the letter box, the stone hall,
+	-- the map wall and the wanted board (a little narrower each since the wanted board joined, to fit).
 	local function Tab(text, m, w)
 		local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
 		b:SetSize(w, 20)
@@ -1152,18 +1248,20 @@ local function Build()
 		b:SetScript("OnClick", function() mode = m; scroll:SetVerticalScroll(0); Refresh() end)
 		return b
 	end
-	win.tabBooks = Tab("Bookshelf", "books", 82)
+	win.tabBooks = Tab("Bookshelf", "books", 74)
 	win.tabBooks:SetPoint("TOPLEFT", 12, -28)
-	win.tabScrolls = Tab("Scroll wall", "scrolls", 84)
+	win.tabScrolls = Tab("Scroll wall", "scrolls", 76)
 	win.tabScrolls:SetPoint("LEFT", win.tabBooks, "RIGHT", 4, 0)
-	win.tabTrinkets = Tab("Trinket shelf", "trinkets", 94)
+	win.tabTrinkets = Tab("Trinket shelf", "trinkets", 88)
 	win.tabTrinkets:SetPoint("LEFT", win.tabScrolls, "RIGHT", 4, 0)
-	win.tabLetters = Tab("Letter box", "letters", 82)
+	win.tabLetters = Tab("Letter box", "letters", 74)
 	win.tabLetters:SetPoint("LEFT", win.tabTrinkets, "RIGHT", 4, 0)
-	win.tabStones = Tab("Stone hall", "stones", 80)
+	win.tabStones = Tab("Stone hall", "stones", 72)
 	win.tabStones:SetPoint("LEFT", win.tabLetters, "RIGHT", 4, 0)
-	win.tabMaps = Tab("Map wall", "maps", 76)
+	win.tabMaps = Tab("Map wall", "maps", 68)
 	win.tabMaps:SetPoint("LEFT", win.tabStones, "RIGHT", 4, 0)
+	win.tabWanted = Tab("Wanted", "wanted", 64)
+	win.tabWanted:SetPoint("LEFT", win.tabMaps, "RIGHT", 4, 0)
 	-- The case: dark wood sides around the shelves.
 	local case = win:CreateTexture(nil, "BACKGROUND", nil, 2)
 	case:SetPoint("TOPLEFT", 8, -52); case:SetPoint("BOTTOMRIGHT", -8, 28)

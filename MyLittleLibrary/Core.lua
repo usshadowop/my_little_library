@@ -26,6 +26,7 @@ MLL.CATEGORIES = {
 	{ key = "note",    name = "Notes & letters",     short = "notes",   icon = "Interface\\Icons\\INV_Misc_Note_01",        color = { 0.90, 0.90, 0.70 } },
 	{ key = "quest",   name = "Quest items & relics", short = "quest",  icon = "Interface\\Icons\\INV_Misc_Note_02",        color = { 1.00, 0.65, 0.30 } },
 	{ key = "fortune",name = "Darkmoon fortunes",   short = "fortunes",icon = "Interface\\Icons\\INV_Misc_Ticket_Tarot_Madness", color = { 0.80, 0.55, 1.00 } },
+	{ key = "wanted",  name = "Wanted posters",      short = "wanted",  icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01", color = { 0.85, 0.35, 0.25 } },
 	{ key = "other",   name = "Other writings",      short = "other",   icon = "Interface\\Icons\\INV_Scroll_03",           color = { 0.70, 0.90, 0.70 } },
 }
 -- What each category holds (the "?" tooltip on its heading).
@@ -36,6 +37,8 @@ MLL.CAT_HELP = {
 	note    = "Notes, letters, journals and orders found in the world.",
 	quest   = "Quest items and relics with lore on their tooltip, and readable items that start or belong to a quest.",
 	fortune = "Darkmoon Faire fortunes from Sayge and the fortune cards.",
+	wanted  = "Wanted posters and bounty boards: the quest each one offers, kept when you click the poster. " ..
+		"The wanted board in the bookshelf window pins them up, each on its own poster art where it is known.",
 	other   = "Anything else you read that does not fit the groups above: readable items you pick up, " ..
 		"letters you get in the mail, and items kept for their flavour text when \"Keep every item with flavour text\" is on.",
 }
@@ -123,6 +126,19 @@ MLL.byItem = {}
 
 local function BuildIndex()
 	for _, e in ipairs(MLL.DATA) do AddEntry(e) end
+	-- Wanted posters (DataWanted.lua): one entry per quest a poster offers.
+	MLL.WANTED_BY_OBJECT = {}
+	local perObject = {}
+	for _, e in ipairs(MLL.DATA_WANTED or {}) do
+		AddEntry(e)
+		for _, o in ipairs(e.o or {}) do perObject[o] = (perObject[o] or 0) + 1; MLL.WANTED_BY_OBJECT[o] = e.k end
+	end
+	MLL.WANTED_ART_BY_OBJECT = {}
+	for _, e in ipairs(MLL.DATA_WANTED or {}) do
+		if e.tex then for _, o in ipairs(e.o or {}) do MLL.WANTED_ART_BY_OBJECT[o] = e end end
+	end
+	-- a board that offers several quests names none of them on its own
+	for o, n in pairs(perObject) do if n > 1 then MLL.WANTED_BY_OBJECT[o] = nil end end
 	-- Lore items from the client's item table. A library book or fortune that is also an item keeps
 	-- its own entry (and gains the itemID) instead of being counted twice.
 	for _, e in ipairs(MLL.DATA_ITEMS or {}) do
@@ -142,6 +158,17 @@ local function BuildIndex()
 		if got.i == nil and e.k:find("^item:") then got.i = tonumber(e.k:match("^item:(%d+)")) end
 		if got.i and not MLL.byItem[got.i] then MLL.byItem[got.i] = got end
 	end
+end
+
+-- The game's own art for a wanted poster: { tex = fileID, tc = { left, right, top, bottom } }, from
+-- the bundled list (the texture of the poster's model, cut to the paper), or nil. A poster the list
+-- does not know borrows the art of the object it was clicked on, when that object is in the list.
+function MLL.WantedArt(e)
+	if e.tex then return { tex = e.tex, tc = e.tc or { 0, 1, 0, 1 } } end
+	local t = MLL.db.texts[e.k]
+	local k = t and t.objectID and MLL.WANTED_ART_BY_OBJECT and MLL.WANTED_ART_BY_OBJECT[t.objectID]
+	if k then return { tex = k.tex, tc = k.tc or { 0, 1, 0, 1 } } end
+	return nil
 end
 
 -------------------------------------------------------------------------------
