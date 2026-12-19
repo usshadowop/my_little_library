@@ -676,13 +676,27 @@ local SCROLL_WOOD = { { 0.32, 0.18, 0.06 }, { 0.20, 0.11, 0.04 }, { 0.45, 0.30, 
 local LEATHER = { 0.50, 0.32, 0.18 } -- a rolled hide
 local SCROLL_TIE = { { 0.65, 0.12, 0.10 }, { 0.15, 0.42, 0.18 }, { 0.16, 0.24, 0.55 }, { 0.78, 0.60, 0.15 }, { 0.08, 0.08, 0.08 }, { 0.45, 0.18, 0.45 } }
 
-local writHead, fortHead, intelHead
+local writHead, fortHead, intelHead, mageHead
 -- Darkmoon fortunes: violet parchment, gold ties, dark knobs.
 local FORTUNE_PAPER = { { 0.66, 0.52, 0.78 }, { 0.58, 0.44, 0.72 }, { 0.72, 0.60, 0.82 }, { 0.52, 0.40, 0.66 } }
+-- Mage scrolls: pale arcane-blue parchment, silver ties, dark blue knobs.
+local MAGE_PAPER = { { 0.64, 0.74, 0.90 }, { 0.58, 0.68, 0.86 }, { 0.72, 0.80, 0.93 }, { 0.54, 0.62, 0.82 } }
+
+-- The scrolls a Mage deciphers with Comprehension ("Scroll: VOCE WELL"): the name after "Scroll: "
+-- is in capitals, or the flavour text names the Comprehension skill.
+local function IsMageScroll(e)
+	local rest = e.n:match("^Scroll: (.+)")
+	if not rest then return false end
+	if rest == rest:upper() then return true end
+	local fl = Flavor(e)
+	return type(fl) == "string" and fl:find("Comprehension") ~= nil
+end
+
 local function FillScrolls()
 	local writs = {}   -- Craftsman's Writs: a plain section of their own under the cubbies
 	local fort = {}    -- Darkmoon fortunes: their own purple cubbies between the scrolls and the writs
 	local intel = {}   -- Intelligence Reports: a section of slips above the writs
+	local mage = {}    -- Mage scrolls: their own blue cubbies between the scrolls and the fortunes
 	for _, b in ipairs(boards) do b.back:Hide(); b.plank:Hide(); b.lip:Hide() end
 	local list = {}
 	for _, e in ipairs(MLL.entries) do
@@ -690,6 +704,7 @@ local function FillScrolls()
 			if e.n:find("^Craftsman's Writ") then writs[#writs + 1] = e
 			elseif e.c == "fortune" then fort[#fort + 1] = e
 			elseif e.n:find("^Intelligence Report") then intel[#intel + 1] = e
+			elseif IsMageScroll(e) then mage[#mage + 1] = e
 			else list[#list + 1] = e end
 		end
 	end
@@ -698,12 +713,20 @@ local function FillScrolls()
 	local need = math.max(math.ceil(#list / PER_CUB) + 1, cols * 2) -- always some empty cubbies
 	need = math.ceil(need / cols) * cols
 	local mainRows = need / cols
-	table.sort(fort, function(a, b) return a.n < b.n end)
-	local fortCubs = #fort > 0 and math.ceil(math.ceil(#fort / PER_CUB) / cols) * cols or 0
+	-- Sections of cubbies under the main ones, each under its own heading: Mage scrolls, then fortunes.
+	local groups = {}
+	if #mage > 0 then groups[#groups + 1] = { items = mage, kind = "mage" } end
+	if #fort > 0 then groups[#groups + 1] = { items = fort, kind = "fort" } end
 	local HEAD_H = 20
-	local fortTop = -6 - mainRows * (CUB_H + 6) -- where the fortune heading sits
+	local y0 = -6 - mainRows * (CUB_H + 6) -- where the next section's heading sits
 	local mainCubs = need
-	need = need + fortCubs
+	for _, g in ipairs(groups) do
+		table.sort(g.items, function(a, b) return a.n < b.n end)
+		g.cubs = math.ceil(math.ceil(#g.items / PER_CUB) / cols) * cols
+		g.top, g.first = y0, need
+		y0 = y0 - HEAD_H - g.cubs / cols * (CUB_H + 6)
+		need = need + g.cubs
+	end
 	for i = 1, need do
 		local cb = GetCubby(i)
 		local x, y
@@ -711,9 +734,13 @@ local function FillScrolls()
 			local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
 			x, y = PAD + col * (CUB_W + 6), -6 - row * (CUB_H + 6)
 		else
-			local j = i - mainCubs
-			local col, row = (j - 1) % cols, math.floor((j - 1) / cols)
-			x, y = PAD + col * (CUB_W + 6), fortTop - HEAD_H - row * (CUB_H + 6)
+			for _, g in ipairs(groups) do
+				if i > g.first and i <= g.first + g.cubs then
+					local j = i - g.first
+					local col, row = (j - 1) % cols, math.floor((j - 1) / cols)
+					x, y = PAD + col * (CUB_W + 6), g.top - HEAD_H - row * (CUB_H + 6)
+				end
+			end
 		end
 		cb.frame:ClearAllPoints(); cb.frame:SetPoint("TOPLEFT", child, "TOPLEFT", x - 3, y + 3); cb.frame:SetSize(CUB_W + 6, CUB_H + 6)
 		cb.back:ClearAllPoints(); cb.back:SetPoint("TOPLEFT", child, "TOPLEFT", x, y); cb.back:SetSize(CUB_W, CUB_H)
@@ -721,12 +748,15 @@ local function FillScrolls()
 		cb.frame:Show(); cb.back:Show()
 	end
 	for i = need + 1, #cubbies do cubbies[i].frame:Hide(); cubbies[i].back:Hide() end
-	local nMain = #list
-	for k, e in ipairs(fort) do list[nMain + k] = e end
+	local where = {} -- list index -> { section, place in it } for the sectioned scrolls
+	for _, g in ipairs(groups) do
+		for k, e in ipairs(g.items) do list[#list + 1] = e; where[#list] = { g, k } end
+	end
 	for i, e in ipairs(list) do
-		local isFort = i > nMain
-		local pos = isFort and (i - nMain) or i
-		local cb = cubbies[(isFort and mainCubs or 0) + math.floor((pos - 1) / PER_CUB) + 1]
+		local g = where[i] and where[i][1]
+		local isFort, isMage = g and g.kind == "fort", g and g.kind == "mage"
+		local pos = g and where[i][2] or i
+		local cb = cubbies[(g and g.first or 0) + math.floor((pos - 1) / PER_CUB) + 1]
 		local slot = PILE[(pos - 1) % PER_CUB + 1]
 		local h = Hash(e.k)
 		-- Each scroll is a little different (fixed per piece, so they never shuffle): length, thickness,
@@ -745,34 +775,46 @@ local function FillScrolls()
 		s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT", 3, 0); s.bg:SetPoint("BOTTOMRIGHT", -3, 0)
 		local leather = Variant(e) == "leather"
 		local P = isFort and FORTUNE_PAPER[math.floor(h / 3) % #FORTUNE_PAPER + 1]
+			or isMage and MAGE_PAPER[math.floor(h / 3) % #MAGE_PAPER + 1]
 			or leather and LEATHER or SCROLL_PAPER[math.floor(h / 3) % #SCROLL_PAPER + 1]
 		local v = ((h % 11) - 5) / 100
 		s.bg:SetColorTexture(P[1] + v, P[2] + v, P[3] + v, 1)
 		s.band1:ClearAllPoints(); s.band1:SetPoint("TOPLEFT", 0, 1); s.band1:SetPoint("BOTTOMLEFT", 0, -1); s.band1:SetWidth(4)
 		s.band2:ClearAllPoints(); s.band2:SetPoint("TOPRIGHT", 0, 1); s.band2:SetPoint("BOTTOMRIGHT", 0, -1); s.band2:SetWidth(4)
-		local K = isFort and { 0.18, 0.10, 0.22 } or SCROLL_WOOD[math.floor(h / 5) % #SCROLL_WOOD + 1]
+		local K = isFort and { 0.18, 0.10, 0.22 } or isMage and { 0.10, 0.12, 0.30 } or SCROLL_WOOD[math.floor(h / 5) % #SCROLL_WOOD + 1]
 		s.band1:SetColorTexture(K[1], K[2], K[3], 1); s.band2:SetColorTexture(K[1], K[2], K[3], 1)
 		s.icon:SetTexCoord(0, 1, 0, 1)
 		-- The tie near the left end near the left end, so the title has the rest of the roll.
 		s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT", 9, 0); s.icon:SetPoint("BOTTOMLEFT", 9, 0); s.icon:SetWidth(3)
-		local T = isFort and { 0.90, 0.72, 0.25 } or leather and { 0.22, 0.12, 0.05 } or SCROLL_TIE[math.floor(h / 7) % #SCROLL_TIE + 1] -- a leather thong
+		local T = isFort and { 0.90, 0.72, 0.25 } or isMage and { 0.86, 0.88, 0.94 } or leather and { 0.22, 0.12, 0.05 } or SCROLL_TIE[math.floor(h / 7) % #SCROLL_TIE + 1] -- a leather thong
 		s.icon:SetColorTexture(T[1], T[2], T[3], 1); s.icon:Show()
 		if isFort then PlainLabel(s.label, ht >= 16 and 8 or 7, 0.20, 0.06, 0.26, 1)
+		elseif isMage then PlainLabel(s.label, ht >= 16 and 8 or 7, 0.06, 0.08, 0.26, 1)
 		elseif leather then PlainLabel(s.label, ht >= 16 and 8 or 7, 0.96, 0.88, 0.70, 1)
 		else PlainLabel(s.label, ht >= 16 and 8 or 7, 0.20, 0.11, 0.03, 1) end
 		s.label:SetPoint("LEFT", 15, 0); s.label:SetPoint("RIGHT", -6, 0); s.label:SetHeight(ht)
-		s.label:SetText(e.n:gsub("^The ", ""))
+		s.label:SetText(isMage and (e.n:gsub("^Scroll: ", "")) or (e.n:gsub("^The ", "")))
 		s.label:Show()
 		s:Show()
 	end
 	-- Craftsman's Writs: small plain order slips in muted colours, four to a row, under a quiet heading.
 	if not fortHead then fortHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
-	fortHead:SetShown(#fort > 0)
-	fortHead:ClearAllPoints(); fortHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, fortTop - 4)
-	fortHead:SetTextColor(0.80, 0.62, 1.00)
-	fortHead:SetText(string.format("Darkmoon fortunes (%d)", #fort))
+	if not mageHead then mageHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
+	fortHead:Hide(); mageHead:Hide()
+	for _, g in ipairs(groups) do
+		local head = g.kind == "mage" and mageHead or fortHead
+		head:ClearAllPoints(); head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, g.top - 4)
+		if g.kind == "mage" then
+			head:SetTextColor(0.55, 0.75, 1.00)
+			head:SetText(string.format("Mage scrolls (%d)", #mage))
+		else
+			head:SetTextColor(0.80, 0.62, 1.00)
+			head:SetText(string.format("Darkmoon fortunes (%d)", #fort))
+		end
+		head:Show()
+	end
 	if not writHead then writHead = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") end
-	local cubsH = mainRows * (CUB_H + 6) + (fortCubs > 0 and (HEAD_H + fortCubs / cols * (CUB_H + 6)) or 0)
+	local cubsH = -y0 - 6
 	local SLIP_W, SLIP_H, per = 124, 16, 4
 	-- Intelligence Reports: field-report slips in a cool grey-green, under their own heading.
 	if not intelHead then intelHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
@@ -841,7 +883,7 @@ local function FillScrolls()
 	for i = #list + #writs + 1, #spines do spines[i]:Hide() end
 	local writRows = math.ceil(#writs / per)
 	child:SetHeight(cubsH + 12 + intelH + (#writs > 0 and (32 + writRows * (SLIP_H + 4)) or 0))
-	win.count:SetText(string.format("%d scrolls on the wall (%d fortunes, %d reports, %d writs)", #list + #writs, #fort, #intel, #writs))
+	win.count:SetText(string.format("%d scrolls on the wall (%d Mage scrolls, %d fortunes, %d reports, %d writs)", #list + #writs, #mage, #fort, #intel, #writs))
 end
 
 -------------------------------------------------------------------------------
