@@ -56,7 +56,7 @@ local DEFAULTS = {
 	hideMissingPlaces = false, -- library entries of unfound pieces do not say where they are (under Spoiler free)
 	popup = false,          -- "Logged to My Little Library" on screen when a new piece is found
 	readerAnim = true,      -- books open and scrolls unroll in the shelf reader
-	readMarks = true,       -- a small red check on every piece you have read in the library
+	readMarks = false,      -- a small red check on every piece you have read in the library (off by default since 1.1.2)
 	scale = 1,              -- size of the library, bookshelf and reader windows (0.7 to 1.5)
 	shelfDefault = false,   -- /mll and the minimap button open the bookshelf instead of the library
 	allFlavor = false,      -- also keep any other item with flavour text (many vendor and junk items have some)
@@ -211,6 +211,7 @@ function MLL.MarkFound(key, how, place, retro)
 	if not f then f = {}; MLL.db.found[key] = f end
 	local me = MLL.CharKey()
 	local new = not RealFound(key)
+	local newForMe = not f[me]   -- first time for this character (another may have found it already)
 	if not f[me] then f[me] = time() end
 	-- The story of each find, per character: when, where, how.
 	local log = MLL.db.finds[key]
@@ -223,7 +224,7 @@ function MLL.MarkFound(key, how, place, retro)
 	if new and not retro and MLL.db.settings.popup and UIErrorsFrame then
 		UIErrorsFrame:AddMessage("Logged to My Little Library", 1, 0.82, 0, 1, 4)
 	end
-	return new
+	return new, newForMe
 end
 
 -- Lines describing who found a piece, when, where and how.
@@ -452,6 +453,8 @@ MLL.On("ADDON_LOADED", function(name)
 	if not db.settings.announceDefaultOn then db.settings.announce = true; db.settings.announceDefaultOn = true end
 	-- (0.9.31: the spoiler options now default off, under "Spoiler free", which defaults on; existing choices are kept.)
 	db.settings.hideNamesDefaultOn = true
+	-- 1.1.2: the red read checks became off by default (Jon, 19 Dec); switch them off once for existing installs too.
+	if not db.settings.readMarksDefaultOff then db.settings.readMarks = false; db.settings.readMarksDefaultOff = true end
 	MLL.db = db
 	MLL.ApplyOwnTextOnly()
 	BuildIndex()

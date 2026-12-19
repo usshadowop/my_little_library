@@ -13,6 +13,14 @@ local session -- the text open right now
 
 local STONE_MATERIALS = { Stone = true, Marble = true, Bronze = true, Silver = true }
 
+-- A chat line for a piece that is already in the library: another of your characters found it
+-- first, so nothing new was added, but say so rather than stay silent.
+local function SayAlreadyHave(name, how)
+	if MLL.db.settings.announce then
+		MLL.Print(string.format("%s |cffffffff%s|r: already in your library (another of your characters found it first).", how, name))
+	end
+end
+
 local function NameFromLink(link)
 	return link and link:match("%[(.-)%]")
 end
@@ -113,6 +121,7 @@ local function Commit()
 		t = { title = s.title, pages = {}, firstSeen = time() }
 		MLL.db.texts[e.k] = t
 	end
+	local hadText = next(t.pages) ~= nil
 	t.material = s.material or t.material
 	t.creator = s.creator
 	if s.itemID and s.itemID ~= true then t.itemID = s.itemID end
@@ -124,7 +133,18 @@ local function Commit()
 	end
 	t.numPages = math.max(t.numPages or 0, s.maxPage or 0)
 
-	local isNew = MLL.MarkFound(e.k, s.fromItem and "read (from the bags)" or "read", s.place)
+	local isNew, newForMe = MLL.MarkFound(e.k, s.fromItem and "read (from the bags)" or "read", s.place)
+	if not isNew and not s.announced and (not hadText and next(t.pages)) then
+		-- Already in the library (picked up earlier, or found by another character), but this is
+		-- the first time its text was kept.
+		s.announced = true
+		if MLL.db.settings.announce then
+			MLL.Print(string.format("Kept the text of |cffffffff%s|r in your library. Open it there to read it again.", e.n))
+		end
+	elseif not isNew and not s.announced and newForMe then
+		s.announced = true
+		SayAlreadyHave(e.n, "Read")
+	end
 	if isNew and not s.announced then
 		s.announced = true
 		local c = MLL.CAT[e.c] or MLL.CAT.other
@@ -273,7 +293,18 @@ local function KeepItem(bag, slot, info, name, how)
 	local seen = MLL.db.items[id]                 -- false: looked at, not lore; a key: kept as that entry
 	if seen == false then return true end
 	if type(seen) == "string" then
-		if MLL.byKey[seen] then MLL.MarkFound(seen, how, PlayerPlace()) end
+		if MLL.byKey[seen] then
+			local isNew, newForMe = MLL.MarkFound(seen, how, PlayerPlace())
+			if isNew and MLL.db.settings.announce then
+				local e = MLL.byKey[seen]
+				local f, total = MLL.Count(MLL.entries)
+				MLL.Print(string.format("Added |cffffffff%s|r to your library (%s). %d / %d found.", name,
+					(MLL.CAT[e.c] or MLL.CAT.other).name, f, total))
+			elseif newForMe then
+				SayAlreadyHave(name, "Picked up")
+			end
+			if isNew or newForMe then MLL.Changed(seen) end
+		end
 		return true
 	end
 	local facts = TooltipFacts(bag, slot, id)
@@ -306,10 +337,13 @@ local function KeepItem(bag, slot, info, name, how)
 	local place = PlayerPlace()
 	if place and not t.gotAt then t.gotAt = { map = place.map } end
 
-	if MLL.MarkFound(e.k, how, place) and MLL.db.settings.announce then
+	local isNew, newForMe = MLL.MarkFound(e.k, how, place)
+	if isNew and MLL.db.settings.announce then
 		local f, total = MLL.Count(MLL.entries)
 		MLL.Print(string.format("Added |cffffffff%s|r to your library (%s)%s. %d / %d found.", name,
 			(MLL.CAT[e.c] or MLL.CAT.other).name, facts.readable and ", open it to keep its pages" or "", f, total))
+	elseif not isNew and newForMe then
+		SayAlreadyHave(name, "Picked up")
 	end
 	MLL.Changed(e.k)
 	return true
@@ -358,6 +392,9 @@ local function ScanContainers(containers, how)
 							if MLL.db.settings.announce then MLL.Print(string.format("Found |cffffffff%s|r (%s). Open it to keep its text. %d / %d found.",
 								e.n, (MLL.CAT[e.c] or MLL.CAT.other).name, f, total)) end
 							MLL.Changed(e.k)
+						else
+							local _, newForMe = MLL.MarkFound(e.k, how, PlayerPlace())
+							if newForMe then SayAlreadyHave(e.n, how == "in the bank" and "In the bank:" or "Picked up"); MLL.Changed(e.k) end
 						end
 					end
 				end

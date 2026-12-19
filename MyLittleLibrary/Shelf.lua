@@ -1087,9 +1087,14 @@ local function ReadMark(s)
 		-- a book lying on its side, a rolled scroll or a slip: at its right end
 		local sz = math.min(12, h - 1)
 		m:SetSize(sz, sz); m:SetPoint("RIGHT", s, "RIGHT", mode == "books" and -2 or -5, 0)
+	elseif mode == "books" and s.lean then
+		-- a leaning book: at the middle of its bottom end, on the cover (the frame is the
+		-- upright box around the tilted book, so step from its centre down the tilted spine)
+		local a, d = math.pi / 12, s.lean / 2 - 6
+		m:SetSize(10, 10); m:SetPoint("CENTER", s, "CENTER", -d * math.sin(a), -d * math.cos(a))
 	elseif mode == "books" then
-		-- an upright or leaning book: low on the spine, under the title
-		m:SetSize(13, 13); m:SetPoint("BOTTOM", s, "BOTTOM", 0, 12)
+		-- an upright book: bottom middle of the spine, below the lower band and the title
+		m:SetSize(10, 10); m:SetPoint("BOTTOM", s, "BOTTOM", 0, 0)
 	else
 		m:SetSize(13, 13); m:SetPoint("TOPLEFT", s, "TOPLEFT", 2, -2)
 	end
