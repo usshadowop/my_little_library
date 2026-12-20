@@ -314,7 +314,7 @@ end
 -- [unverified] UnitGUID("questnpc"/"npc") is "GameObject-..." for an object; it may be secret.
 -------------------------------------------------------------------------------
 
-local WANTED_WORDS = { "wanted", "bounty", "poster", "warrant" }
+local WANTED_WORDS = { "wanted", "bounty", "poster", "warrant", "dangerous", "kill on sight" }
 local function Wantedish(s)
 	if type(s) ~= "string" or Secret(s) then return false end
 	local low = s:lower()
@@ -344,7 +344,7 @@ local function WantedCaptureInner()
 		-- or quest title. A quest from a person ("WANTED: Ghostmaw" from Wheatley) is not a poster.
 		if guid and not isObject then return end
 		if not (Wantedish(giver) or Wantedish(title)) then return end
-		if not guid and not title:lower():find("^wanted") then return end
+		if not guid and not (title:lower():find("^wanted") or title:lower():find("^dangerous")) then return end
 	end
 	local e = known
 	if not e then

@@ -30,7 +30,7 @@ shows on the world map what you have and have not found.
 Version 0.4.0 adds:
 - `DataItems.lua` (`tools/gen_items.py`): 1,153 lore items, meaning 388 readable items and 765 quest items with flavour text. It comes from the Forever client's own Item and ItemSparse tables for build 1.60.1.71346, via wago.tools. Items that start a quest you have done count as found.
 - `DataText.lua` (`tools/gen_text.py`): page text for pieces found before the addon. It holds 489 texts, from the CMaNGOS classic world database and Wowhead Forever pages (`tools/fetched_text.json`). It also has flavour text for 930 items, library books and fortunes. This text shows only for pieces you have found, and your own in-game copy replaces it.
-- `DataWanted.lua` (`tools/gen_wanted.py`, 1.2): 31 quests from 26 wanted posters and boards, from Wowhead's Forever
+- `DataWanted.lua` (`tools/gen_wanted.py`, 1.2): 32 quests from 28 wanted posters and boards, from Wowhead's Forever
   object pages, with each poster's texture file found through the client's model files on wago.tools.
 - `tools/fetched_objects.txt`: Wowhead Forever coordinates. 112 of 145 world pieces now have exact spots; most of the rest are inside dungeons.
 

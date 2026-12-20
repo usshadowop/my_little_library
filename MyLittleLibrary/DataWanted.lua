@@ -4,6 +4,7 @@
 local _, ns = ...
 ns.DATA_WANTED = {
 	{k="wanted:6284", n="Arachnophobia", c="wanted", q=6284, s={{1442,59.1,75.8}}, o={177904}, tex=191095, tc={0.262,0.742,0.320,0.938}},
+	{k="wanted:567", n="Dangerous!", c="wanted", q=567, s={{1424,62.4,19.4},{1424,62.5,19.7}}, o={2008,556669}, tex=199427, tc={0.098,0.844,0.342,0.885}},
 	{k="wanted:7729", n="JOB OPPORTUNITY: Culling the Competition", c="wanted", q=7729, s={{1427,37.3,27.2},{1427,37.5,26.5}}, o={179827}, tex=199474, tc={0.080,0.430,0.050,0.480}},
 	{k="wanted:4081", n="KILL ON SIGHT: Dark Iron Dwarves", c="wanted", q=4081, s={{1418,3.8,47.5}}, o={164867}, tex=199474, tc={0.080,0.430,0.050,0.480}},
 	{k="wanted:7728", n="STOLEN: Smithing Tuyere and Lookout's Spyglass", c="wanted", q=7728, s={{1427,37.3,27.2},{1427,37.5,26.5}}, o={179827}, tex=199474, tc={0.080,0.430,0.050,0.480}},
