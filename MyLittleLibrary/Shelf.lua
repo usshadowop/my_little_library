@@ -570,15 +570,18 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			if fest then hi = fest.bands end
 			s.band1:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
 			s.band2:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
-			-- A holiday book's picture just under its top band; the title moves down to make room.
+			-- A holiday book's picture right at the top of the spine, with the top band moved down
+			-- under it; the title moves down to make room.
 			local art = 0
 			if fest and fest.art then
 				art = math.min(20, w - 4)
-				s.icon:ClearAllPoints(); s.icon:SetPoint("TOP", 0, -13); s.icon:SetSize(art, art)
+				s.icon:ClearAllPoints(); s.icon:SetPoint("TOP", 0, -2); s.icon:SetSize(art, art)
 				s.icon:SetTexture(fest.art); s.icon:SetVertexColor(1, 1, 1); s.icon:Show()
+				s.band1:ClearAllPoints()
+				s.band1:SetPoint("TOPLEFT", 0, -(art + 3)); s.band1:SetPoint("TOPRIGHT", 0, -(art + 3)); s.band1:SetHeight(2)
 			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
-			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 4 or 0) end
+			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or 0) end
 			s.label:Hide()
 		end
 		s:Show()
