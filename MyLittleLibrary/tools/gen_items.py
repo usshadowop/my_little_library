@@ -14,6 +14,7 @@ Usage: python -I gen_items.py <dir with Item.csv and ItemSparse.csv> <out DataIt
 import csv, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
+MAGE_SCROLL = re.compile(r"^Scroll: [A-Z' ]+$")
 JUNK = re.compile(r"deprecated|\[ph\]|^test|\btest\b|^old |\(old\)|^monster -|unused|zzold|^zz|placeholder|\bdnd\b|^qa ", re.I)
 
 cls = {}
@@ -39,6 +40,8 @@ for r in csv.DictReader(open(f"{src}/ItemSparse.csv", encoding="utf-8")):
         cat = "quest" if isquest else "note"
     elif isquest and desc:
         cat = "quest"
+    elif MAGE_SCROLL.match(name):  # the scrolls a Mage deciphers with Comprehension ("Scroll: VOCE WELL")
+        cat = "quest" if isquest else "note"
     else:
         continue
     rows.append((name.lower(), iid, name, cat, page > 0, sq))
