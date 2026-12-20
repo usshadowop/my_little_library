@@ -1269,6 +1269,7 @@ end
 local function Refresh()
 	if writHead then writHead:Hide() end
 	if fortHead then fortHead:Hide() end
+	if mageHead then mageHead:Hide() end
 	if intelHead then intelHead:Hide() end
 	for _, p in pairs(slipPlanks) do p:Hide() end
 	if letterHeads then for _, fs in pairs(letterHeads) do fs:Hide() end end
