@@ -26,7 +26,14 @@ local MATERIAL_COLOR = {
 	Bronze = { 0.62, 0.42, 0.20 }, Valentine = { 0.80, 0.35, 0.45 },
 }
 
+-- Holiday books get their own look on the shelf: a festive colour, gold bands and a small picture
+-- at the top of the spine (media\Holly, tools/make_holly.py).
+local FESTIVE = {
+	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
+}
+
 local function SpineColor(e)
+	if FESTIVE[e.k] then return FESTIVE[e.k].color end
 	local t = MLL.db.texts[e.k]
 	local m = (t and t.material) or (MLL.MATERIAL and MLL.MATERIAL[e.k])
 	if m and MATERIAL_COLOR[m] then return MATERIAL_COLOR[m] end
@@ -240,9 +247,11 @@ local function SplitTitle(title, size, long)
 	return lines, widest
 end
 
-local function SpineTitle(s, title, w, ht)
+-- top: room kept clear at the top of the spine (for a holiday picture); the title sits below it.
+local function SpineTitle(s, title, w, ht, top)
+	top = top or 0
 	if not measure then measure = child:CreateFontString(nil, "BACKGROUND"); measure:Hide() end
-	local long, deep = ht - 12, w - 4
+	local long, deep = ht - 12 - top, w - 4
 	local lines, size
 	for _, fsz in ipairs({ 9, 8, 7 }) do
 		size = fsz
@@ -273,7 +282,7 @@ local function SpineTitle(s, title, w, ht)
 		fs:SetSize(long, size + 2)
 		fs:SetText(l)
 		-- Line 1 is the leftmost (the text runs bottom to top); the block is centred on the spine.
-		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, 0)
+		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, -top / 2)
 		pcall(fs.SetRotation, fs, math.pi / 2)
 		fs:Show()
 	end
@@ -557,10 +566,19 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			local hi = { math.min(1, col[1] + 0.35), math.min(1, col[2] + 0.3), math.min(1, col[3] + 0.2) }
 			s.band1:SetPoint("TOPLEFT", 0, -10); s.band1:SetPoint("TOPRIGHT", 0, -10); s.band1:SetHeight(2)
 			s.band2:SetPoint("BOTTOMLEFT", 0, 10); s.band2:SetPoint("BOTTOMRIGHT", 0, 10); s.band2:SetHeight(2)
+			local fest = FESTIVE[e.k]
+			if fest then hi = fest.bands end
 			s.band1:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
 			s.band2:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
+			-- A holiday book's picture just under its top band; the title moves down to make room.
+			local art = 0
+			if fest and fest.art then
+				art = math.min(20, w - 4)
+				s.icon:ClearAllPoints(); s.icon:SetPoint("TOP", 0, -13); s.icon:SetSize(art, art)
+				s.icon:SetTexture(fest.art); s.icon:SetVertexColor(1, 1, 1); s.icon:Show()
+			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
-			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht) end
+			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 4 or 0) end
 			s.label:Hide()
 		end
 		s:Show()
