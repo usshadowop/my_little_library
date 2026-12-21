@@ -370,8 +370,9 @@ local function SpineTitle(s, title, w, ht, top, bottom, margin)
 	for _, fsz in ipairs({ 9, 8, 7 }) do
 		size = fsz
 		local wid
-		lines, wid = SplitTitle(title, fsz, long)
-		if #lines * (fsz + 1.5) <= deep and wid <= long then break end
+		-- 4 units to spare on each line: a line that only just fits was drawn cut ("Extreme An...")
+		lines, wid = SplitTitle(title, fsz, long - 4)
+		if #lines * (fsz + 1.5) <= deep and wid + 4 <= long then break end
 	end
 	local maxLines = math.max(1, math.floor(deep / (size + 1.5)))
 	while #lines > maxLines do -- too many: join the rest onto the last line (it ends in "...")
@@ -383,9 +384,10 @@ local function SpineTitle(s, title, w, ht, top, bottom, margin)
 	-- (about 4 game units at Jon's UI scale of 1.25) right of where it was placed, the same for line 1,
 	-- line 2 and single lines. So every line is placed 4 units to the left of its mark.
 	local NUDGE = -4
-	-- [game] 21 Dec 2026: on 1.10.4 titles sat about 10 px high; with 8 units lower (1.11.4) they sat
-	-- about 8 px low, so the offset is back to none until /mll shelfdebug screenshots show the real one.
-	local NUDGE_Y = 0
+	-- [game] Measured with /mll shelfdebug on 1.11.9 (Jon's screenshots, 21 Dec 2026): every turned
+	-- line, on plain books, pictured covers and pictured bands alike, drew 6-8 screen px (about 5 units
+	-- at his UI scale of 1.25) above where it was placed. So every line is placed 5 units lower.
+	local NUDGE_Y = -5
 	for i, l in ipairs(lines) do
 		local fs = s.lines[i]
 		if not fs then
