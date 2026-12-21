@@ -174,6 +174,14 @@ local function BaseShape(e)
 	if known == "scroll" and IsLetter() then return "letter" end
 	if known then return known end
 	if IsLetter() then return "letter" end
+	-- An item the bundled data does not know (kept in game, like Student Fodder): its icon decides.
+	-- Paper and stone icons (DataIcons.lua, tools/gen_icon_shapes.py) keep their shape; anything else
+	-- (food, a pendant, a head) is a trinket (Jon, 21 Dec 2026).
+	local id = e.i or tonumber(e.k:match("^item:(%d+)$")) or (t and t.itemID)
+	if type(id) == "number" and C_Item and C_Item.GetItemInfoInstant then
+		local icon = select(5, C_Item.GetItemInfoInstant(id))
+		if icon then return (MLL.ICON_SHAPE and MLL.ICON_SHAPE[icon]) or "trinket" end
+	end
 	-- Pieces the bundled data does not know (kept in game): odd objects by name.
 	for _, w in ipairs({ "bag", "pendant", "relic", "insignia", "amulet", "ring", "locket", "idol", "apple", "skull",
 		"crate", "box", "coin", "gem", "orb", "key", "medallion", "badge", "trinket", "charm", "figurine", "egg" }) do
@@ -264,7 +272,6 @@ local shapeCache, variantCache = {}, {}
 local CRAFT_CLASSES = { [5] = true, [7] = true } -- Enum.ItemClass.Reagent, Enum.ItemClass.Tradegoods
 local function IsCraftingItem(e)
 	local id = e.i or tonumber(e.k:match("^item:(%d+)$"))
-	local t = MLL.db and MLL.db.texts and MLL.db.texts[e.k]
 	id = id or (t and t.itemID)
 	if type(id) ~= "number" or not (C_Item and C_Item.GetItemInfoInstant) then return false end
 	local classID = select(6, C_Item.GetItemInfoInstant(id))
