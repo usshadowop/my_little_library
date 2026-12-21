@@ -30,7 +30,27 @@ local MATERIAL_COLOR = {
 -- at the top of the spine (media\Holly, tools/make_holly.py).
 local FESTIVE = {
 	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
+	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a bramble
+	["greenhills:bound"] = { color = { 0.12, 0.36, 0.14 }, bands = { 0.62, 0.42, 0.20 }, art = [[Interface\AddOns\MyLittleLibrary\media\Thorns]] },
 }
+
+-- Green Hills of Stranglethorn (Jon, 21 Dec 2026): the chapters stand on the bookshelf one by one until
+-- all four are found; then they, and the finished book if found, become one large book of that name,
+-- green with thorns (media\Thorns, tools/make_thorns.py), that reads chapter after chapter.
+local GH_CHAPTERS = { "item:2756", "item:2757", "item:2758", "item:2759" }
+local GH_BOOK = "item:2755"
+local ghBound = { k = "greenhills:bound", n = "Green Hills of Stranglethorn", c = "quest" }
+local function GreenHillsBound()
+	local parts = {}
+	for i, k in ipairs(GH_CHAPTERS) do
+		local e = MLL.byKey[k]
+		if not (e and MLL.IsFound(k)) then return nil end
+		parts[i] = e
+	end
+	ghBound.c = parts[1].c
+	ghBound.parts = parts
+	return ghBound
+end
 
 local function SpineColor(e)
 	if FESTIVE[e.k] then return FESTIVE[e.k].color end
@@ -54,8 +74,13 @@ local function Wood(tex, dark)
 end
 
 -- How much text a piece has (its kept pages, or the bundled text), for the width of its book.
-local function TextLength(e)
+local TextLength
+function TextLength(e)
 	local n = 0
+	if e.parts then
+		for _, p in ipairs(e.parts) do n = n + TextLength(p) end
+		return n
+	end
 	local t = MLL.db.texts[e.k]
 	if t and t.pages then for _, p in pairs(t.pages) do n = n + #p end end
 	if n == 0 and MLL.TEXT and MLL.TEXT[e.k] then for _, p in ipairs(MLL.TEXT[e.k]) do n = n + #p end end
@@ -68,6 +93,7 @@ local function Flavor(e)
 	return (t and t.flavor) or (MLL.FLAVOR and MLL.FLAVOR[e.k])
 end
 local function TooltipOnly(e)
+	if e.parts then return false end
 	return TextLength(e) == 0 and Flavor(e) ~= nil
 end
 
@@ -389,7 +415,8 @@ local function GetSpine(i)
 		if shape == "trinket" then shape = "box" end -- a trinket opens a plain box, no animation
 		if shape == "map" or shape == "wanted" then shape = "letter" end -- a map or a poster opens as a plain sheet
 		-- a letter opens as a plain sheet of paper
-		if IsShiftKeyDown() or not MLL.OpenReader then MLL.ShowEntry(self.entry) else MLL.OpenReader(self.entry, shape) end
+		if IsShiftKeyDown() or not MLL.OpenReader then MLL.ShowEntry(self.entry.parts and self.entry.parts[1] or self.entry)
+		else MLL.OpenReader(self.entry, shape) end
 	end)
 	spines[i] = s
 	return s
@@ -437,6 +464,16 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		if sh and sh ~= "scroll" and sh ~= "letter" and sh ~= "map" and sh ~= "wanted" and ((only and sh == only) or (not only and sh ~= "trinket" and sh ~= "tablet")) then
 			found[#found + 1] = e
 		end
+	end
+	-- all four Green Hills chapters found: one bound book in their place (and the finished book's)
+	local bound = not only and GreenHillsBound()
+	if bound then
+		local drop = { [GH_BOOK] = true }
+		for _, k in ipairs(GH_CHAPTERS) do drop[k] = true end
+		local keep = {}
+		for _, e in ipairs(found) do if not drop[e.k] then keep[#keep + 1] = e end end
+		keep[#keep + 1] = bound
+		found = keep
 	end
 	for _, cb in ipairs(cubbies) do cb.back:Hide(); cb.frame:Hide() end
 	-- Grouped by category, then by name, like books sorted on a real shelf.
@@ -495,6 +532,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			local perLine = (ht - 10) / 4.6
 			local need = math.min(3, math.ceil(#(e.n:gsub("^The ", "")) / perLine))
 			w = math.min(44, math.max(w, 6 + need * 10))
+			if e.parts then w, ht = 46, 98 end -- the bound Green Hills: one large book
 		end
 		if lean then
 			w = math.ceil(leanL * math.sin(LEAN) + 13 * math.cos(LEAN)) + 2
@@ -1324,7 +1362,12 @@ local function ReadMark(s)
 	end
 	local m, e = s.readMark, s.entry
 	m:Hide()
-	if not (s:IsShown() and e and MLL.db.settings.readMarks and MLL.IsRead and MLL.IsRead(e.k)) then return end
+	local read = e and MLL.IsRead and MLL.IsRead(e.k)
+	if e and e.parts and MLL.IsRead then
+		read = true
+		for _, p in ipairs(e.parts) do if not MLL.IsRead(p.k) then read = false end end
+	end
+	if not (s:IsShown() and e and MLL.db.settings.readMarks and read) then return end
 	m:ClearAllPoints()
 	local h = s:GetHeight()
 	if h <= 24 then

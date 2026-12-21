@@ -56,6 +56,16 @@ end
 -- The pages of a piece in order (for the book reader, which always turns page by page);
 -- the flavour line goes at the top of page 1.
 function MLL.ReadablePages(e)
+	-- a book bound from several pieces (the Green Hills chapters): each part's pages in turn, its name on top
+	if e.parts then
+		local out = {}
+		for _, part in ipairs(e.parts) do
+			local pp = MLL.ReadablePages(part)
+			pp[1] = "|cff7a4a00" .. part.n:gsub("^.-%s%-%s", "") .. "|r\n\n" .. pp[1]
+			for _, p in ipairs(pp) do out[#out + 1] = p end
+		end
+		return out
+	end
 	local t = MLL.db.texts[e.k]
 	local src = (t and t.pages and next(t.pages)) and t.pages or (MLL.TEXT and MLL.TEXT[e.k])
 	local flavor = (t and t.flavor) or (MLL.FLAVOR and MLL.FLAVOR[e.k])
@@ -82,6 +92,7 @@ local function IsRolled(e)
 end
 
 function MLL.ReadableText(e)
+	if e.parts then return table.concat(MLL.ReadablePages(e), "\n\n~   ~   ~\n\n") end
 	local t = MLL.db.texts[e.k]
 	local pages = (t and t.pages and next(t.pages)) and t.pages or (MLL.TEXT and MLL.TEXT[e.k])
 	local flavor = (t and t.flavor) or (MLL.FLAVOR and MLL.FLAVOR[e.k])
@@ -121,6 +132,11 @@ function MLL.IsRead(key) return MLL.ReadTime(key) ~= nil end
 
 -- Record that a found piece was opened. Returns true the first time.
 function MLL.MarkRead(e)
+	if e and e.parts then
+		local any = false
+		for _, p in ipairs(e.parts) do if MLL.MarkRead(p) then any = true end end
+		return any
+	end
 	if not (e and MLL.RealFound(e.k)) then return false end
 	local was = MLL.IsRead(e.k)
 	MLL.db.read[e.k] = MLL.db.read[e.k] or {}
