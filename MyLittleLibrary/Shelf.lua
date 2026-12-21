@@ -45,7 +45,8 @@ local COVER_10 = { color = { 0.11, 0.35, 0.44 }, art = [[Interface\AddOns\MyLitt
 local COVER_11 = { color = { 0.23, 0.12, 0.28 }, bands = { 0.56, 0.88, 0.35 } }
 local COVER_12 = { color = { 0.10, 0.16, 0.29 }, bands = { 0.62, 0.82, 1.00 } }
 local COVER_13 = { color = { 0.14, 0.27, 0.43 }, bands = { 0.81, 0.91, 1.00 } }
-local COVER_LICH = { color = { 0.12, 0.24, 0.36 }, art = [[Interface\AddOns\MyLittleLibrary\media\Cover_Frostmourne]], bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Icicles]] }
+-- (bandArtTop: a different picture for the top band; bandH: taller bands)
+local COVER_LICH = { color = { 0.12, 0.24, 0.36 }, bandH = 16, bandArtTop = [[Interface\AddOns\MyLittleLibrary\media\Band_Frostmourne]], bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Icicles]] }
 local FESTIVE = {
 	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
 	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a thorny vine
@@ -733,8 +734,8 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			local bandTop = 0
 			if fest and fest.bandArt then
 				-- pictured bands: the vine across the top, and the same picture upside down at the bottom
-				local bh = 12
-				s.band1:SetTexture(fest.bandArt); s.band2:SetTexture(fest.bandArt)
+				local bh = fest.bandH or 12
+				s.band1:SetTexture(fest.bandArtTop or fest.bandArt); s.band2:SetTexture(fest.bandArt)
 				s.band1:SetVertexColor(1, 1, 1, 1); s.band2:SetVertexColor(1, 1, 1, 1)
 				s.band1:ClearAllPoints(); s.band1:SetPoint("TOPLEFT", 0, -3); s.band1:SetPoint("TOPRIGHT", 0, -3); s.band1:SetHeight(bh)
 				s.band2:ClearAllPoints(); s.band2:SetPoint("BOTTOMLEFT", 0, 3); s.band2:SetPoint("BOTTOMRIGHT", 0, 3); s.band2:SetHeight(bh)

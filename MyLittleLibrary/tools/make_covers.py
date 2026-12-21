@@ -430,6 +430,22 @@ def frost_runes(new):
     return [((40, 48, 60), s), ((130, 220, 255), g)]
 
 
+def frostmourne_band(new):
+    """Frostmourne lying across the top of the spine, hilt to the left, icicles hanging from the blade."""
+    b, d1 = new(); hilt, d2 = new(); r, d3 = new(); ice, d4 = new()
+    d1.polygon([(250, 70), (930, 70), (1015, 105), (930, 140), (250, 140)], fill=255)          # blade
+    d2.polygon([(200, 20), (250, 50), (250, 160), (200, 190), (225, 105)], fill=255)          # cross-guard
+    d2.polygon([(200, 20), (160, 0), (215, 60)], fill=255); d2.polygon([(200, 190), (160, 210), (215, 150)], fill=255)
+    d2.rectangle((70, 85, 205, 125), fill=255)                                                # grip
+    d2.ellipse((10, 70, 80, 140), fill=255)                                                   # pommel
+    for x in range(300, 900, 60):                                                             # runes
+        d3.line([(x, 105), (x + 30, 105)], fill=255, width=12)
+        d3.line([(x + 8, 88), (x + 22, 122)], fill=255, width=9)
+    for k, x in enumerate(range(260, 960, 44)):                                               # icicles
+        d4.polygon([(x, 138), (x + 36, 138), (x + 18, 190 + (45 if k % 2 else 0))], fill=255)
+    return [((210, 236, 255), ice), ((170, 190, 210), b), ((70, 80, 96), hilt), ((120, 220, 255), r)]
+
+
 ICONS = {"EmeraldEye": emerald_eye, "FishHook": fish_hook, "DragonClaw": dragon_claw, "TitanRune": titan_rune,
          "CookPot": cook_pot, "Bomb": bomb, "PotatoSkull": potato_skull, "Tusks": tusks, "ReptileEye": reptile_eye,
          "Gear": gear, "Deathstone": skull((80, 230, 90)), "Sunburst": sunburst, "Skull": skull((30, 20, 20)),
@@ -437,7 +453,7 @@ ICONS = {"EmeraldEye": emerald_eye, "FishHook": fish_hook, "DragonClaw": dragon_
          "Wisp": wisp, "Snowflake": snowflake, "LichHelm": lich_helm, "Frostmourne": frostmourne}
 BANDS = {"Rope": rope, "Scales": scales, "RuneStrip": rune_strip, "Checker": checker, "Zigzag": zigzag,
          "StoneCrack": stone_crack, "Cogs": cogs, "Bones": bones, "Lava": lava, "Waves": waves, "Linen": linen,
-         "Icicles": icicles, "FelBand": fel_band, "FrostRunes": frost_runes}
+         "Icicles": icicles, "FelBand": fel_band, "FrostRunes": frost_runes, "Frostmourne": frostmourne_band}
 only = set(sys.argv[3:])
 for k, f in ICONS.items():
     if not only or k in only: icon("Cover_" + k, f)
