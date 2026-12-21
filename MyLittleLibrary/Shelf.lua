@@ -582,6 +582,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		s:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD + (flat and (pileX + (h % 5)) or x), -(row * SHELF_H) + BOARD_H + lift)
 		s.icon:Hide(); s.icon:SetTexCoord(0, 1, 0, 1); HideLines(s)
 		s.band1:Show(); s.band2:Show(); s.bg:SetVertexColor(1, 1, 1)
+		s.band1:SetTexCoord(0, 1, 0, 1); s.band2:SetTexCoord(0, 1, 0, 1)
 		s.bg:ClearAllPoints(); s.bg:SetAllPoints()
 		s.band1:ClearAllPoints(); s.band2:ClearAllPoints()
 		if rotate == nil then rotate = s.label.SetRotation ~= nil end
@@ -718,13 +719,27 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
 	for k, sec in ipairs(TRINKET_SECTIONS) do
+		-- A heading that stands out on the dark wood: large outlined type on a dark plate with a coloured
+		-- edge in the section's colour (Jon, 21 Dec 2026: the small headings were hard to see).
 		local head = trinketHeads[k]
-		if not head then head = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); trinketHeads[k] = head end
+		if not head then
+			head = CreateFrame("Frame", nil, child)
+			head:SetFrameLevel(child:GetFrameLevel() + 20)
+			head.plate = head:CreateTexture(nil, "BACKGROUND"); head.plate:SetAllPoints(); head.plate:SetColorTexture(0, 0, 0, 0.72)
+			head.edge = head:CreateTexture(nil, "BORDER"); head.edge:SetPoint("TOPLEFT"); head.edge:SetPoint("BOTTOMLEFT"); head.edge:SetWidth(3)
+			head.text = head:CreateFontString(nil, "OVERLAY")
+			head.text:SetFont(STANDARD_TEXT_FONT, 13, "OUTLINE")
+			head.text:SetPoint("LEFT", 9, 0)
+			trinketHeads[k] = head
+		end
 		head:SetShown(secRow[k] ~= nil)
 		if secRow[k] then
-			head:ClearAllPoints(); head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, -(secRow[k] - 1) * SHELF_H - 6)
-			head:SetTextColor(sec.color[1], sec.color[2], sec.color[3])
-			head:SetText(string.format(sec.title, secN[k] or 0))
+			local c = sec.color
+			head.text:SetTextColor(c[1], c[2], c[3])
+			head.edge:SetColorTexture(c[1], c[2], c[3], 1)
+			head.text:SetText(string.format(sec.title, secN[k] or 0))
+			head:ClearAllPoints(); head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 4, -(secRow[k] - 1) * SHELF_H - 3)
+			head:SetSize(head.text:GetStringWidth() + 18, 20)
 		end
 	end
 	-- One more empty shelf than needed, so there is always room to grow.
