@@ -30,13 +30,14 @@ local MATERIAL_COLOR = {
 -- at the top of the spine (media\Holly, tools/make_holly.py).
 local FESTIVE = {
 	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
-	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a bramble
-	["greenhills:bound"] = { color = { 0.12, 0.36, 0.14 }, bands = { 0.62, 0.42, 0.20 }, art = [[Interface\AddOns\MyLittleLibrary\media\Thorns]] },
+	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a thorny vine
+	-- and a leaf in place of the top and bottom bands
+	["greenhills:bound"] = { color = { 0.12, 0.36, 0.14 }, bands = { 0.62, 0.42, 0.20 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\ThornBand]] },
 }
 
 -- Green Hills of Stranglethorn (Jon, 21 Dec 2026): the chapters stand on the bookshelf one by one until
 -- all four are found; then they, and the finished book if found, become one large book of that name,
--- green with thorns (media\Thorns, tools/make_thorns.py), that reads chapter after chapter.
+-- green with thorny vines (media\ThornBand, tools/make_thorns.py), that reads chapter after chapter.
 local GH_CHAPTERS = { "item:2756", "item:2757", "item:2758", "item:2759" }
 local GH_BOOK = "item:2755"
 local ghBound = { k = "greenhills:bound", n = "Green Hills of Stranglethorn", c = "quest" }
@@ -654,6 +655,18 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			if fest then hi = fest.bands end
 			s.band1:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
 			s.band2:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
+			s.band1:SetTexCoord(0, 1, 0, 1); s.band2:SetTexCoord(0, 1, 0, 1)
+			local bandTop = 0
+			if fest and fest.bandArt then
+				-- pictured bands: the vine across the top, and the same picture upside down at the bottom
+				local bh = 12
+				s.band1:SetTexture(fest.bandArt); s.band2:SetTexture(fest.bandArt)
+				s.band1:SetVertexColor(1, 1, 1, 1); s.band2:SetVertexColor(1, 1, 1, 1)
+				s.band1:ClearAllPoints(); s.band1:SetPoint("TOPLEFT", 0, -3); s.band1:SetPoint("TOPRIGHT", 0, -3); s.band1:SetHeight(bh)
+				s.band2:ClearAllPoints(); s.band2:SetPoint("BOTTOMLEFT", 0, 3); s.band2:SetPoint("BOTTOMRIGHT", 0, 3); s.band2:SetHeight(bh)
+				s.band2:SetTexCoord(1, 0, 1, 0)
+				bandTop = bh + 2
+			end
 			-- A holiday book's picture right at the top of the spine, with the top band moved down
 			-- under it; the title moves down to make room.
 			local art = 0
@@ -665,7 +678,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				s.band1:SetPoint("TOPLEFT", 0, -(art + 3)); s.band1:SetPoint("TOPRIGHT", 0, -(art + 3)); s.band1:SetHeight(2)
 			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
-			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or 0) end
+			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or bandTop) end
 			s.label:Hide()
 		end
 		s:Show()
