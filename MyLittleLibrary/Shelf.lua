@@ -321,6 +321,10 @@ local function SpineTitle(s, title, w, ht, top)
 		fs:SetTextColor(1, 0.96, 0.85)
 		fs:SetSize(long, size + 2)
 		fs:SetText(l)
+		-- Shrink the box to the text itself: a turned line in a box wider than its text was drawn
+		-- toward the top of the spine instead of centred (Jon's screenshot, 21 Dec 2026).
+		local sw = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth() or long
+		fs:SetWidth(math.min(long, math.ceil(sw) + 2))
 		-- Line 1 is the leftmost (the text runs bottom to top); the block is centred on the spine.
 		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, -top / 2)
 		pcall(fs.SetRotation, fs, math.pi / 2)
