@@ -18,11 +18,14 @@ import csv, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
 # Quest-starting items kept: written ones by name, plus any listed in START_OK (Jon's picks from
-# /mnt/project-files/quest-items/items-to-approve.md). Work orders and vouchers are left out.
+# /mnt/project-files/quest-items/items-to-approve.md). Task briefings, vouchers and decks are left out.
+# The crafting orders ("Craftsman's Writ: Mageweave Bag") are in, at Jon's ask (21 Dec 2026): the shelf gives
+# them their own section, apart from the Argent Dawn writs ("Craftsman's Writ - Baked Salmon").
 WRITTEN = re.compile(r"\b(note|notes|notebook|letter|letters|missive|scroll|tablet|journal|diary|book|tome|page|map|orders|"
                      r"report|document|parchment|plans|log|codex|ledger|message|envelope|deed|contract|schedule|handbook|"
                      r"scrawlings|drawing|license|application|label|correspondence|riddle|history|summons|decree)\b", re.I)
-NOT_STARTER = re.compile(r"^craftsman's writ|task briefing|gift voucher| deck$", re.I)
+CRAFT_WRIT = re.compile(r"^Craftsman's Writ: ")
+NOT_STARTER = re.compile(r"task briefing|gift voucher| deck$", re.I)
 START_OK = set()
 MAGE_SCROLL = re.compile(r"^Scroll: [A-Z' ]+$")
 JUNK = re.compile(r"deprecated|\[ph\]|^test|\btest\b|^old |\(old\d*\)|^monster -|unused|zzold|^zz|placeholder|\bdnd\b|^qa ", re.I)
@@ -50,7 +53,7 @@ for r in csv.DictReader(open(f"{src}/ItemSparse.csv", encoding="utf-8")):
         cat = "quest" if isquest else "note"
     elif isquest and desc:
         cat = "quest"
-    elif sq and not NOT_STARTER.search(name) and (WRITTEN.search(name) or iid in START_OK):
+    elif sq and not NOT_STARTER.search(name) and (WRITTEN.search(name) or CRAFT_WRIT.match(name) or iid in START_OK):
         cat = "quest"
     elif MAGE_SCROLL.match(name):  # the scrolls a Mage deciphers with Comprehension ("Scroll: VOCE WELL")
         cat = "quest" if isquest else "note"

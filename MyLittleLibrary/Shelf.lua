@@ -676,7 +676,7 @@ local SCROLL_WOOD = { { 0.32, 0.18, 0.06 }, { 0.20, 0.11, 0.04 }, { 0.45, 0.30, 
 local LEATHER = { 0.50, 0.32, 0.18 } -- a rolled hide
 local SCROLL_TIE = { { 0.65, 0.12, 0.10 }, { 0.15, 0.42, 0.18 }, { 0.16, 0.24, 0.55 }, { 0.78, 0.60, 0.15 }, { 0.08, 0.08, 0.08 }, { 0.45, 0.18, 0.45 } }
 
-local writHead, fortHead, intelHead, mageHead
+local writHead, craftHead, fortHead, intelHead, mageHead
 -- Darkmoon fortunes: violet parchment, gold ties, dark knobs.
 local FORTUNE_PAPER = { { 0.66, 0.52, 0.78 }, { 0.58, 0.44, 0.72 }, { 0.72, 0.60, 0.82 }, { 0.52, 0.40, 0.66 } }
 -- Mage scrolls: pale arcane-blue parchment, silver ties, dark blue knobs.
@@ -693,7 +693,8 @@ local function IsMageScroll(e)
 end
 
 local function FillScrolls()
-	local writs = {}   -- Craftsman's Writs: a plain section of their own under the cubbies
+	local writs = {}   -- Argent Dawn writs ("Craftsman's Writ - Baked Salmon"): a section of slips under the cubbies
+	local crafts = {}  -- crafting orders ("Craftsman's Writ: Mageweave Bag"): their own section under those
 	local fort = {}    -- Darkmoon fortunes: their own purple cubbies between the scrolls and the writs
 	local intel = {}   -- Intelligence Reports: a section of slips above the writs
 	local mage = {}    -- Mage scrolls: their own blue cubbies between the scrolls and the fortunes
@@ -701,7 +702,8 @@ local function FillScrolls()
 	local list = {}
 	for _, e in ipairs(MLL.entries) do
 		if MLL.IsFound(e.k) and Shape(e) == "scroll" then
-			if e.n:find("^Craftsman's Writ") then writs[#writs + 1] = e
+			if e.n:find("^Craftsman's Writ:") then crafts[#crafts + 1] = e
+			elseif e.n:find("^Craftsman's Writ") then writs[#writs + 1] = e
 			elseif e.c == "fortune" then fort[#fort + 1] = e
 			elseif e.n:find("^Intelligence Report") then intel[#intel + 1] = e
 			elseif IsMageScroll(e) then mage[#mage + 1] = e
@@ -853,37 +855,56 @@ local function FillScrolls()
 	local intelH = #intel > 0 and (30 + math.ceil(#intel / per) * (SLIP_H + 6)) or 0
 	local top = itop - intelH
 	for j = 1, #intel do list[#list + 1] = intel[j] end -- so the writs take the spines after them
-	writHead:SetShown(#writs > 0)
-	writHead:ClearAllPoints(); writHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, top)
-	writHead:SetText(string.format("Craftsman's Writs (%d)", #writs))
-	table.sort(writs, function(a, b) return a.n < b.n end)
-	if #writs > 0 then SlipCase(need + 2, planks, PAD, top - 16, caseW, math.ceil(#writs / per), SLIP_H + 4) end
-	for j, e in ipairs(writs) do
-		local s = GetSpine(#list + j)
-		HideLines(s)
-		s.flat = nil
-		s.noRead = TooltipOnly(e)
-		s.entry = e
-		s:SetSize(SLIP_W, SLIP_H)
-		s:ClearAllPoints()
-		s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + ((j - 1) % per) * (SLIP_W + 6), top - 16 - math.floor((j - 1) / per) * (SLIP_H + 4))
-		s.bg:ClearAllPoints(); s.bg:SetAllPoints(); s.bg:SetVertexColor(1, 1, 1)
-		s.bg:SetColorTexture(0.50, 0.46, 0.38, 0.85)
-		s.band1:Hide(); s.band2:Hide()
-		s.icon:SetTexCoord(0, 1, 0, 1)
-		s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT"); s.icon:SetPoint("BOTTOMLEFT"); s.icon:SetWidth(3)
-		s.icon:SetColorTexture(0.32, 0.28, 0.22, 1); s.icon:Show()
-		PlainLabel(s.label, 7, 0.16, 0.14, 0.11, 1)
-		s.label:SetPoint("LEFT", 6, 0); s.label:SetPoint("RIGHT", -3, 0); s.label:SetHeight(SLIP_H)
-		s.label:SetJustifyH("LEFT")
-		s.label:SetText((e.n:gsub("^Craftsman's Writ%s*%-?%s*", "")))
-		s.label:Show()
-		s:Show()
+	-- Two sections of writ slips: the Argent Dawn's (silver-grey, a blue-green stripe), then the crafting
+	-- orders (muted brown), each under its own heading.
+	if not craftHead then craftHead = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") end
+	local slipGroups = {
+		{ items = writs, head = writHead, title = "Argent Dawn writs (%d)", paper = { 0.66, 0.68, 0.66, 0.90 },
+		  stripe = { 0.16, 0.42, 0.40, 1 }, ink = { 0.12, 0.14, 0.14 } },
+		{ items = crafts, head = craftHead, title = "Craftsman's Writs (%d)", paper = { 0.50, 0.46, 0.38, 0.85 },
+		  stripe = { 0.32, 0.28, 0.22, 1 }, ink = { 0.16, 0.14, 0.11 } },
+	}
+	local slipH, nSlips = 0, 0
+	for gi, g in ipairs(slipGroups) do
+		local items = g.items
+		g.head:SetShown(#items > 0)
+		if #items > 0 then
+			g.head:ClearAllPoints(); g.head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, top)
+			g.head:SetText(string.format(g.title, #items))
+			table.sort(items, function(a, b) return a.n < b.n end)
+			planks = SlipCase(need + 1 + gi, planks, PAD, top - 16, caseW, math.ceil(#items / per), SLIP_H + 4)
+			for j, e in ipairs(items) do
+				local s = GetSpine(#list + nSlips + j)
+				HideLines(s)
+				s.flat = nil
+				s.noRead = TooltipOnly(e)
+				s.entry = e
+				s:SetSize(SLIP_W, SLIP_H)
+				s:ClearAllPoints()
+				s:SetPoint("TOPLEFT", child, "TOPLEFT", PAD + ((j - 1) % per) * (SLIP_W + 6), top - 16 - math.floor((j - 1) / per) * (SLIP_H + 4))
+				s.bg:ClearAllPoints(); s.bg:SetAllPoints(); s.bg:SetVertexColor(1, 1, 1)
+				s.bg:SetColorTexture(unpack(g.paper))
+				s.band1:Hide(); s.band2:Hide()
+				s.icon:SetTexCoord(0, 1, 0, 1)
+				s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT"); s.icon:SetPoint("BOTTOMLEFT"); s.icon:SetWidth(3)
+				s.icon:SetColorTexture(unpack(g.stripe)); s.icon:Show()
+				PlainLabel(s.label, 7, g.ink[1], g.ink[2], g.ink[3], 1)
+				s.label:SetPoint("LEFT", 6, 0); s.label:SetPoint("RIGHT", -3, 0); s.label:SetHeight(SLIP_H)
+				s.label:SetJustifyH("LEFT")
+				s.label:SetText((e.n:gsub("^Craftsman's Writ%s*[%-:]?%s*", "")))
+				s.label:Show()
+				s:Show()
+			end
+			nSlips = nSlips + #items
+			local h = 32 + math.ceil(#items / per) * (SLIP_H + 4)
+			top = top - h
+			slipH = slipH + h
+		end
 	end
-	for i = #list + #writs + 1, #spines do spines[i]:Hide() end
-	local writRows = math.ceil(#writs / per)
-	child:SetHeight(cubsH + 12 + intelH + (#writs > 0 and (32 + writRows * (SLIP_H + 4)) or 0))
-	win.count:SetText(string.format("%d scrolls on the wall (%d Mage scrolls, %d fortunes, %d reports, %d writs)", #list + #writs, #mage, #fort, #intel, #writs))
+	for i = #list + nSlips + 1, #spines do spines[i]:Hide() end
+	child:SetHeight(cubsH + 12 + intelH + slipH)
+	win.count:SetText(string.format("%d scrolls on the wall (%d Mage scrolls, %d fortunes, %d reports, %d Argent Dawn writs, %d Craftsman's Writs)",
+		#list + nSlips, #mage, #fort, #intel, #writs, #crafts))
 end
 
 -------------------------------------------------------------------------------
@@ -1268,6 +1289,7 @@ end
 
 local function Refresh()
 	if writHead then writHead:Hide() end
+	if craftHead then craftHead:Hide() end
 	if fortHead then fortHead:Hide() end
 	if mageHead then mageHead:Hide() end
 	if intelHead then intelHead:Hide() end
