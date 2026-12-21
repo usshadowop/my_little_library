@@ -162,7 +162,8 @@ local PLACE = {
 	["Nar'thalas Almanac, Vol. 74"] = "book", ["Secrets of the Dreamers"] = "book", ["Venomous Journeys"] = "book",
 	["Runes of the Sorcerer-Kings"] = "book", ["The Lessons of Ta'zo"] = "book",
 	["Gnawed on Forearm"] = "trinket", ["Beasts Deck"] = "trinket", ["Elementals Deck"] = "trinket",
-	["Portals Deck"] = "trinket", ["Warlords Deck"] = "trinket", ["Explorers' League Cartographer's Kit"] = "trinket",
+	["Portals Deck"] = "trinket", ["Warlords Deck"] = "trinket", ["Wilds Deck"] = "trinket", ["Plagues Deck"] = "trinket",
+	["Dunes Deck"] = "trinket", ["Nightmares Deck"] = "trinket", ["Explorers' League Cartographer's Kit"] = "trinket",
 	["Parcel of Mail"] = "trinket", ["Waylaid Herbs"] = "trinket", ["Battered Zeppelin Parcel"] = "trinket",
 	["Stormwind Armor Marker"] = "trinket", ["Gnome Engineer Membership Card"] = "trinket",
 	["Goblin Engineer Membership Card"] = "trinket", ["Valory Family Crest"] = "trinket",
@@ -394,6 +395,14 @@ local function GetBoard(i)
 	return b
 end
 
+-- The Darkmoon Faire's card decks ("Beasts Deck"): a section of their own on the trinket shelf.
+local deckHead
+local DECKS = { ["Beasts Deck"] = true, ["Elementals Deck"] = true, ["Portals Deck"] = true, ["Warlords Deck"] = true,
+	["Wilds Deck"] = true, ["Plagues Deck"] = true, ["Dunes Deck"] = true, ["Nightmares Deck"] = true }
+local function IsDeck(e)
+	return DECKS[e.n] == true
+end
+
 local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "tablet" (stone hall)
 	local onlyTrinkets = only == "trinket"
 	local found = {}
@@ -408,9 +417,10 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local flatOf = {}
 	for _, e in ipairs(found) do flatOf[e] = (not onlyTrinkets) and Shape(e) == "book" and TooltipOnly(e) end
 	table.sort(found, function(a, b)
-		-- Deputization papers: a group of their own at the bottom of the trinket shelf
-		local da, db = a.n:find("^Deputization") ~= nil, b.n:find("^Deputization") ~= nil
-		if da ~= db then return db end
+		-- Darkmoon decks, then Deputization papers: groups of their own at the bottom of the trinket shelf
+		local function T(e) return e.n:find("^Deputization") and 2 or IsDeck(e) and 1 or 0 end
+		local da, db = T(a), T(b)
+		if da ~= db then return da < db end
 		-- Librams (spell items, not lore): together at the end of the bookshelf
 		-- then the library's own books (the "Library books" category) on rows of their own at the bottom
 		local function G(e) return e.c == "library" and 2 or e.n:find("^Libram") and 1 or 0 end
@@ -425,6 +435,8 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local rotate = nil
 	local pileX, pileN = nil, 0   -- the current stack of books lying on their side
 	local startedDeput = false
+	local deckRow, nDecks = nil, 0
+	for _, e in ipairs(found) do if onlyTrinkets and IsDeck(e) then nDecks = nDecks + 1 end end
 	local lastGroup = 0
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
@@ -465,6 +477,11 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		if onlyTrinkets and e.n:find("^Deputization") and not startedDeput then
 			startedDeput = true
 			if x > 0 then x, row = 0, row + 1 end
+		end
+		-- The Darkmoon decks start a shelf of their own too, under a small heading.
+		if onlyTrinkets and IsDeck(e) and not deckRow then
+			if x > 0 then x, row = 0, row + 1 end
+			deckRow = row
 		end
 		if not only then
 			-- the Librams, then the library books, each start a new shelf
@@ -620,6 +637,13 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
+	if not deckHead then deckHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
+	deckHead:SetShown(deckRow ~= nil)
+	if deckRow then
+		deckHead:ClearAllPoints(); deckHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, -(deckRow - 1) * SHELF_H - 6)
+		deckHead:SetTextColor(0.80, 0.62, 1.00)
+		deckHead:SetText(string.format("Darkmoon decks (%d)", nDecks))
+	end
 	-- One more empty shelf than needed, so there is always room to grow.
 	local rows = math.max(row + ((x > 0) and 1 or 0), 2)
 	for r = 1, rows do
@@ -676,7 +700,7 @@ local SCROLL_WOOD = { { 0.32, 0.18, 0.06 }, { 0.20, 0.11, 0.04 }, { 0.45, 0.30, 
 local LEATHER = { 0.50, 0.32, 0.18 } -- a rolled hide
 local SCROLL_TIE = { { 0.65, 0.12, 0.10 }, { 0.15, 0.42, 0.18 }, { 0.16, 0.24, 0.55 }, { 0.78, 0.60, 0.15 }, { 0.08, 0.08, 0.08 }, { 0.45, 0.18, 0.45 } }
 
-local writHead, craftHead, fortHead, intelHead, mageHead
+local writHead, craftHead, briefHead, fortHead, intelHead, mageHead
 -- Darkmoon fortunes: violet parchment, gold ties, dark knobs.
 local FORTUNE_PAPER = { { 0.66, 0.52, 0.78 }, { 0.58, 0.44, 0.72 }, { 0.72, 0.60, 0.82 }, { 0.52, 0.40, 0.66 } }
 -- Mage scrolls: pale arcane-blue parchment, silver ties, dark blue knobs.
@@ -695,6 +719,7 @@ end
 local function FillScrolls()
 	local writs = {}   -- Argent Dawn writs ("Craftsman's Writ - Baked Salmon"): a section of slips under the cubbies
 	local crafts = {}  -- crafting orders ("Craftsman's Writ: Mageweave Bag"): their own section under those
+	local briefs = {}  -- Ahn'Qiraj war effort Task Briefings: the last section of slips
 	local fort = {}    -- Darkmoon fortunes: their own purple cubbies between the scrolls and the writs
 	local intel = {}   -- Intelligence Reports: a section of slips above the writs
 	local mage = {}    -- Mage scrolls: their own blue cubbies between the scrolls and the fortunes
@@ -702,7 +727,8 @@ local function FillScrolls()
 	local list = {}
 	for _, e in ipairs(MLL.entries) do
 		if MLL.IsFound(e.k) and Shape(e) == "scroll" then
-			if e.n:find("^Craftsman's Writ:") then crafts[#crafts + 1] = e
+			if e.n:find("Task Briefing") then briefs[#briefs + 1] = e
+			elseif e.n:find("^Craftsman's Writ:") then crafts[#crafts + 1] = e
 			elseif e.n:find("^Craftsman's Writ") then writs[#writs + 1] = e
 			elseif e.c == "fortune" then fort[#fort + 1] = e
 			elseif e.n:find("^Intelligence Report") then intel[#intel + 1] = e
@@ -855,14 +881,18 @@ local function FillScrolls()
 	local intelH = #intel > 0 and (30 + math.ceil(#intel / per) * (SLIP_H + 6)) or 0
 	local top = itop - intelH
 	for j = 1, #intel do list[#list + 1] = intel[j] end -- so the writs take the spines after them
-	-- Two sections of writ slips: the Argent Dawn's (silver-grey, a blue-green stripe), then the crafting
-	-- orders (muted brown), each under its own heading.
+	-- Three sections of slips, each under its own heading: the Argent Dawn's writs (silver-grey, a blue-green
+	-- stripe), the crafting orders (muted brown) and the war effort's Task Briefings (sand, a red stripe).
 	if not craftHead then craftHead = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") end
+	if not briefHead then briefHead = child:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") end
 	local slipGroups = {
 		{ items = writs, head = writHead, title = "Argent Dawn writs (%d)", paper = { 0.66, 0.68, 0.66, 0.90 },
 		  stripe = { 0.16, 0.42, 0.40, 1 }, ink = { 0.12, 0.14, 0.14 } },
 		{ items = crafts, head = craftHead, title = "Craftsman's Writs (%d)", paper = { 0.50, 0.46, 0.38, 0.85 },
 		  stripe = { 0.32, 0.28, 0.22, 1 }, ink = { 0.16, 0.14, 0.11 } },
+		-- the war effort's orders: sand-coloured slips with a dark red stripe
+		{ items = briefs, head = briefHead, title = "Task Briefings (%d)", paper = { 0.78, 0.66, 0.44, 0.90 },
+		  stripe = { 0.45, 0.16, 0.10, 1 }, ink = { 0.20, 0.12, 0.06 } },
 	}
 	local slipH, nSlips = 0, 0
 	for gi, g in ipairs(slipGroups) do
@@ -903,8 +933,8 @@ local function FillScrolls()
 	end
 	for i = #list + nSlips + 1, #spines do spines[i]:Hide() end
 	child:SetHeight(cubsH + 12 + intelH + slipH)
-	win.count:SetText(string.format("%d scrolls on the wall (%d Mage scrolls, %d fortunes, %d reports, %d Argent Dawn writs, %d Craftsman's Writs)",
-		#list + nSlips, #mage, #fort, #intel, #writs, #crafts))
+	win.count:SetText(string.format("%d scrolls on the wall (%d Mage scrolls, %d fortunes, %d reports, %d Argent Dawn writs, %d Craftsman's Writs, %d Task Briefings)",
+		#list + nSlips, #mage, #fort, #intel, #writs, #crafts, #briefs))
 end
 
 -------------------------------------------------------------------------------
@@ -1289,7 +1319,9 @@ end
 
 local function Refresh()
 	if writHead then writHead:Hide() end
+	if deckHead then deckHead:Hide() end
 	if craftHead then craftHead:Hide() end
+	if briefHead then briefHead:Hide() end
 	if fortHead then fortHead:Hide() end
 	if mageHead then mageHead:Hide() end
 	if intelHead then intelHead:Hide() end

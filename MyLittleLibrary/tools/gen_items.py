@@ -18,14 +18,16 @@ import csv, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
 # Quest-starting items kept: written ones by name, plus any listed in START_OK (Jon's picks from
-# /mnt/project-files/quest-items/items-to-approve.md). Task briefings, vouchers and decks are left out.
+# /mnt/project-files/quest-items/items-to-approve.md). Gift vouchers are left out (Jon, 21 Dec 2026).
 # The crafting orders ("Craftsman's Writ: Mageweave Bag") are in, at Jon's ask (21 Dec 2026): the shelf gives
-# them their own section, apart from the Argent Dawn writs ("Craftsman's Writ - Baked Salmon").
+# them their own section, apart from the Argent Dawn writs ("Craftsman's Writ - Baked Salmon"). So are the
+# Ahn'Qiraj war effort's Task Briefings and the Darkmoon Faire's card decks (Jon, 21 Dec 2026), each shown
+# in a section of their own.
 WRITTEN = re.compile(r"\b(note|notes|notebook|letter|letters|missive|scroll|tablet|journal|diary|book|tome|page|map|orders|"
                      r"report|document|parchment|plans|log|codex|ledger|message|envelope|deed|contract|schedule|handbook|"
                      r"scrawlings|drawing|license|application|label|correspondence|riddle|history|summons|decree)\b", re.I)
-CRAFT_WRIT = re.compile(r"^Craftsman's Writ: ")
-NOT_STARTER = re.compile(r"task briefing|gift voucher| deck$", re.I)
+CRAFT_WRIT = re.compile(r"^Craftsman's Writ: |Task Briefing|^(Beasts|Elementals|Portals|Warlords|Wilds|Plagues|Dunes|Nightmares) Deck$")
+NOT_STARTER = re.compile(r"gift voucher", re.I)
 START_OK = set()
 MAGE_SCROLL = re.compile(r"^Scroll: [A-Z' ]+$")
 JUNK = re.compile(r"deprecated|\[ph\]|^test|\btest\b|^old |\(old\d*\)|^monster -|unused|zzold|^zz|placeholder|\bdnd\b|^qa ", re.I)
@@ -53,13 +55,13 @@ for r in csv.DictReader(open(f"{src}/ItemSparse.csv", encoding="utf-8")):
         cat = "quest" if isquest else "note"
     elif isquest and desc:
         cat = "quest"
-    elif sq and not NOT_STARTER.search(name) and (WRITTEN.search(name) or CRAFT_WRIT.match(name) or iid in START_OK):
+    elif sq and not NOT_STARTER.search(name) and (WRITTEN.search(name) or CRAFT_WRIT.search(name) or iid in START_OK):
         cat = "quest"
     elif MAGE_SCROLL.match(name):  # the scrolls a Mage deciphers with Comprehension ("Scroll: VOCE WELL")
         cat = "quest" if isquest else "note"
     else:
         continue
-    rows.append((name.lower(), iid, name, cat, page > 0, sq, bool(desc)))
+    rows.append((name.lower(), iid, name, cat, page > 0, sq, desc))
 
 rows.sort()
 
@@ -78,10 +80,11 @@ for fn in ("item_quests_classic.txt", "item_quests_forever.txt"):
 # A quest-starting item with no pages or flavour text that shares its name with another kept item
 # (a second Tome of Divinity, the starter copy of A Bloodstained Envelope) joins that item's entry:
 # its ID goes into a=, its quest into qs=. Other same-name items stay apart, as before.
-alias, merged, first = {}, set(), {}
+alias, merged, first, descof = {}, set(), {}, {}
 for row in rows:
-    _, iid, name, cat, readable, sq, hasdesc = row
-    if name.lower() in first and sq and not readable and not hasdesc:
+    _, iid, name, cat, readable, sq, desc = row
+    descof[iid] = desc
+    if name.lower() in first and sq and not readable and (not desc or desc == descof[first[name.lower()]]):
         alias.setdefault(first[name.lower()], []).append(iid)
         qlinks.setdefault(first[name.lower()], set()).update({sq} | qlinks.get(iid, set()))
         merged.add(iid)
