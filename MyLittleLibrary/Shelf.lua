@@ -383,10 +383,9 @@ local function SpineTitle(s, title, w, ht, top, bottom, margin)
 	-- (about 4 game units at Jon's UI scale of 1.25) right of where it was placed, the same for line 1,
 	-- line 2 and single lines. So every line is placed 4 units to the left of its mark.
 	local NUDGE = -4
-	-- [game] Jon's screenshot of 1.10.4 (21 Dec 2026): turned titles still sat about 10 screen px
-	-- (8 units at his UI scale) above the middle of the spine, short titles and long alike. So every
-	-- line is placed 8 units lower.
-	local NUDGE_Y = -8
+	-- [game] 21 Dec 2026: on 1.10.4 titles sat about 10 px high; with 8 units lower (1.11.4) they sat
+	-- about 8 px low, so the offset is back to none until /mll shelfdebug screenshots show the real one.
+	local NUDGE_Y = 0
 	for i, l in ipairs(lines) do
 		local fs = s.lines[i]
 		if not fs then
@@ -412,8 +411,10 @@ local function SpineTitle(s, title, w, ht, top, bottom, margin)
 		fs:Show()
 	end
 	for i = #lines + 1, #s.lines do s.lines[i]:Hide() end
-	-- Debug view (/mll shelfdebug): a red line down the spine's middle, a cyan line where each
-	-- text line is meant to be centred, and a yellow box round each line's text as the game reports it.
+	-- Debug view (/mll shelfdebug): a red line down the spine's middle and a cyan line where each text
+	-- line is meant to be centred (left to right); a green line across the middle of the room the title
+	-- has, and orange lines across its two ends (top to bottom). A screenshot shows how far each title
+	-- lands from the green line.
 	s.dbg = s.dbg or {}
 	local used = 0
 	local function Mark(r, g, b, a)
@@ -428,13 +429,11 @@ local function SpineTitle(s, title, w, ht, top, bottom, margin)
 		for i = 1, #lines do
 			local x = NUDGE + (i - (#lines + 1) / 2) * step
 			local l = Mark(0, 1, 1, 0.8); l:SetPoint("TOP", s, "TOP", x, -2); l:SetPoint("BOTTOM", s, "BOTTOM", x, 2); l:SetWidth(1)
-			local fs = s.lines[i]
-			local L, R, T, B = fs:GetLeft(), fs:GetRight(), fs:GetTop(), fs:GetBottom()
-			if L and s:GetLeft() then
-				local bx = Mark(1, 1, 0, 0.35)
-				bx:SetPoint("TOPLEFT", s, "BOTTOMLEFT", L - s:GetLeft(), T - s:GetBottom())
-				bx:SetSize(math.max(1, R - L), math.max(1, T - B))
-			end
+		end
+		local mid = -(top - bottom) / 2
+		local g = Mark(0, 1, 0, 0.9); g:SetPoint("LEFT", s, "LEFT", 0, mid); g:SetPoint("RIGHT", s, "RIGHT", 0, mid); g:SetHeight(1)
+		for _, y in ipairs({ mid + long / 2, mid - long / 2 }) do
+			local o = Mark(1, 0.5, 0, 0.9); o:SetPoint("LEFT", s, "LEFT", 0, y); o:SetPoint("RIGHT", s, "RIGHT", 0, y); o:SetHeight(1)
 		end
 	end
 	for i = used + 1, #s.dbg do s.dbg[i]:Hide() end
