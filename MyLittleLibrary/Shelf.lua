@@ -28,11 +28,70 @@ local MATERIAL_COLOR = {
 
 -- Holiday books get their own look on the shelf: a festive colour, gold bands and a small picture
 -- at the top of the spine (media\Holly, tools/make_holly.py).
+-- Special covers picked by Jon (21 Dec 2026) from the cover picker; art drawn by tools/make_covers.py.
+-- Each may give a colour, band colours, a picture at the top (art) and pictured bands (bandArt);
+-- what it leaves out stays the usual design.
+local COVER_0 = { color = { 0.10, 0.42, 0.23 }, bands = { 0.56, 0.88, 0.66 } }
+local COVER_1 = { color = { 0.12, 0.37, 0.53 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Rope]] }
+local COVER_2 = { color = { 0.36, 0.07, 0.06 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Scales]] }
+local COVER_3 = { color = { 0.43, 0.42, 0.39 }, art = [[Interface\AddOns\MyLittleLibrary\media\Cover_TitanRune]], bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_RuneStrip]] }
+local COVER_4 = { color = { 0.48, 0.16, 0.12 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Checker]] }
+local COVER_5 = { color = { 0.18, 0.42, 0.23 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Zigzag]] }
+local COVER_6 = { color = { 0.54, 0.42, 0.17 }, art = [[Interface\AddOns\MyLittleLibrary\media\Cover_Gear]], bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Cogs]] }
+local COVER_7 = { color = { 0.91, 0.85, 0.63 }, bands = { 0.78, 0.63, 0.25 } }
+local COVER_8 = { color = { 0.16, 0.16, 0.19 } }
+local COVER_9 = { art = 134075, artCrop = true }
+local COVER_10 = { color = { 0.11, 0.35, 0.44 }, art = [[Interface\AddOns\MyLittleLibrary\media\Cover_Anchor]] }
+local COVER_11 = { color = { 0.23, 0.12, 0.28 }, bands = { 0.56, 0.88, 0.35 } }
+local COVER_12 = { color = { 0.10, 0.16, 0.29 }, bands = { 0.62, 0.82, 1.00 } }
+local COVER_13 = { color = { 0.14, 0.27, 0.43 }, bands = { 0.81, 0.91, 1.00 } }
 local FESTIVE = {
 	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
 	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a thorny vine
 	-- and a leaf in place of the top and bottom bands
 	["greenhills:bound"] = { color = { 0.12, 0.36, 0.14 }, bands = { 0.62, 0.42, 0.20 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\ThornBand]] },
+	-- The Emerald Dream: emerald, pale green bands
+	["item:18364"] = COVER_0,
+	-- Nat Pagle's guide: sea blue, rope bands
+	["item:18229"] = COVER_1,
+	-- Dragon slaying: dark red, dragon-scale bands
+	["item:18401"] = COVER_2,
+	-- Mythology of the Titans: titan grey, gold rune bands and a titan rune
+	["item:5536"] = COVER_3,
+	-- Cookbooks: tablecloth bands
+	["item:5428"] = COVER_4,
+	["item:18358"] = COVER_4,
+	-- Troll lore: jungle green, zigzag bands
+	["item:3899"] = COVER_5,
+	["LIB:The Lessons of Ta'zo"] = COVER_5,
+	-- Gnome engineering: brass, cog bands and a gear
+	["LIB:Rumi of Gnomeregan: The Collected Works"] = COVER_6,
+	["item:227285"] = COVER_6,
+	["item:10789"] = COVER_6,
+	-- The eight Librams: bright holy gold
+	["item:11733"] = COVER_7,
+	["item:18333"] = COVER_7,
+	["item:18334"] = COVER_7,
+	["item:18332"] = COVER_7,
+	["item:11736"] = COVER_7,
+	["item:11732"] = COVER_7,
+	["item:11734"] = COVER_7,
+	["item:11737"] = COVER_7,
+	-- Undead studies: grave-dark cover, usual bands
+	["LIB:Necromancy 101"] = COVER_8,
+	["LIB:Scourge: Undead Menace or Misunderstood?"] = COVER_8,
+	["item:5861"] = COVER_8,
+	-- Demon books: usual cover and bands, the game's Soul Shard icon on top
+	["LIB:Demons and You"] = COVER_9,
+	["LIB:A Luddite's Guide to Caring for Your Demonic Pet"] = COVER_9,
+	-- Tidesages: sea teal, usual bands, an anchor
+	["LIB:Legends of the Tidesages"] = COVER_10,
+	-- Venomous Journeys: dark violet, venom-green bands
+	["LIB:Venomous Journeys"] = COVER_11,
+	-- Wisp Rituals and You: night blue, pale bands
+	["item:267307"] = COVER_12,
+	-- Frost Shock and You: icy blue, frost-white bands
+	["item:18363"] = COVER_13,
 }
 
 -- Green Hills of Stranglethorn (Jon, 21 Dec 2026): the chapters stand on the bookshelf one by one until
@@ -54,7 +113,7 @@ local function GreenHillsBound()
 end
 
 local function SpineColor(e)
-	if FESTIVE[e.k] then return FESTIVE[e.k].color end
+	if FESTIVE[e.k] and FESTIVE[e.k].color then return FESTIVE[e.k].color end
 	local t = MLL.db.texts[e.k]
 	local m = (t and t.material) or (MLL.MATERIAL and MLL.MATERIAL[e.k])
 	if m and MATERIAL_COLOR[m] then return MATERIAL_COLOR[m] end
@@ -657,7 +716,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			s.band1:SetPoint("TOPLEFT", 0, -10); s.band1:SetPoint("TOPRIGHT", 0, -10); s.band1:SetHeight(2)
 			s.band2:SetPoint("BOTTOMLEFT", 0, 10); s.band2:SetPoint("BOTTOMRIGHT", 0, 10); s.band2:SetHeight(2)
 			local fest = FESTIVE[e.k]
-			if fest then hi = fest.bands end
+			if fest and fest.bands then hi = fest.bands end
 			s.band1:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
 			s.band2:SetColorTexture(hi[1], hi[2], hi[3], 0.8)
 			s.band1:SetTexCoord(0, 1, 0, 1); s.band2:SetTexCoord(0, 1, 0, 1)
@@ -679,8 +738,16 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				art = math.min(20, w - 4)
 				s.icon:ClearAllPoints(); s.icon:SetPoint("TOP", 0, -2); s.icon:SetSize(art, art)
 				s.icon:SetTexture(fest.art); s.icon:SetVertexColor(1, 1, 1); s.icon:Show()
+				-- a game icon has a dark frame round its edge: cut it off
+				if fest.artCrop then s.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) else s.icon:SetTexCoord(0, 1, 0, 1) end
 				s.band1:ClearAllPoints()
-				s.band1:SetPoint("TOPLEFT", 0, -(art + 3)); s.band1:SetPoint("TOPRIGHT", 0, -(art + 3)); s.band1:SetHeight(2)
+				s.band1:SetPoint("TOPLEFT", 0, -(art + 3)); s.band1:SetPoint("TOPRIGHT", 0, -(art + 3))
+				if fest.bandArt then
+					-- picture and pictured bands together: the top band sits under the picture
+					s.band1:SetHeight(12); art = art + 14
+				else
+					s.band1:SetHeight(2)
+				end
 			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
 			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or bandTop) end
