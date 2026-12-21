@@ -266,8 +266,9 @@ end)
 -------------------------------------------------------------------------------
 -- Items that start a quest (Assassination Note, some letters and journals): using one opens the
 -- quest offer instead of the book window, so the offer's text is kept as the item's page.
--- [unverified] QUEST_DETAIL's first argument is the item that started the quest (0 or nil
--- otherwise); when it is missing, match the offered quest against the items' q= quest.
+-- QUEST_DETAIL's first argument should be the item that started the quest, but [game, 21 Dec 2026] the
+-- Damp Note's text was not kept, so it is not relied on: when it names no known item, the offered quest is
+-- matched against the items' q= quest (and a merged entry's copies' quests) with the item in the bags.
 -------------------------------------------------------------------------------
 
 local function EntryForItem(id)
@@ -282,7 +283,10 @@ local function QuestItemCaptureInner(startItem)
 	if type(startItem) == "number" and startItem > 0 then
 		id = startItem
 		e = EntryForItem(id)
-	elseif startItem == nil and GetQuestID then
+	end
+	-- QUEST_DETAIL's item argument can be 0 or missing even when a note in the bags started the quest
+	-- (the Damp Note, 21 Dec 2026): then match the offered quest against the items' quests instead.
+	if not e and GetQuestID then
 		local q = GetQuestID()
 		if Secret(q) or not q or q == 0 then return end
 		for _, x in ipairs(MLL.entries) do
@@ -383,6 +387,13 @@ MLL.On("QUEST_DETAIL", function(startItem)
 	local prev = session
 	local ok, gotItem = pcall(QuestItemCaptureInner, startItem)
 	if not ok then session = prev end
+	-- the offer's text may not be filled in yet when the event fires: try once more a moment later
+	if not gotItem and C_Timer then
+		C_Timer.After(0.3, function()
+			local before = session
+			if not pcall(QuestItemCaptureInner, startItem) then session = before end
+		end)
+	end
 	-- a quest started by an item is not a poster
 	if gotItem or (type(startItem) == "number" and startItem > 0) then return end
 	if not pcall(WantedCaptureInner) then session = prev end
