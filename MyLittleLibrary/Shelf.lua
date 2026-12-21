@@ -752,7 +752,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				s.band1:ClearAllPoints(); s.band1:SetPoint("TOPLEFT", 0, -3); s.band1:SetPoint("TOPRIGHT", 0, -3); s.band1:SetHeight(bh)
 				s.band2:ClearAllPoints(); s.band2:SetPoint("BOTTOMLEFT", 0, 3); s.band2:SetPoint("BOTTOMRIGHT", 0, 3); s.band2:SetHeight(bh)
 				s.band2:SetTexCoord(1, 0, 1, 0)
-				bandTop = bh + 2
+				bandTop = bh + 3
 			end
 			-- A holiday book's picture right at the top of the spine, with the top band moved down
 			-- under it; the title moves down to make room.
@@ -768,13 +768,17 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				s.band1:SetPoint("TOPLEFT", 0, -(art + 3)); s.band1:SetPoint("TOPRIGHT", 0, -(art + 3))
 				if fest.bandArt then
 					-- picture and pictured bands together: the top band sits under the picture
-					s.band1:SetHeight(10); art = art + 11
+					s.band1:SetHeight(10); art = art + 10
 				else
 					s.band1:SetHeight(2)
 				end
 			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
-			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or bandTop, bandTop, bandTop > 0 and 4 or 12) end
+			-- The title's room runs between the decorative bands (Jon, 21 Dec 2026): the plain bands end
+			-- 12 in from each end; a picture and its band, or a pictured band, take their own height.
+			local roomTop = (art > 0 and art + 5) or (bandTop > 0 and bandTop) or 12
+			local roomBottom = bandTop > 0 and bandTop or 12
+			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, roomTop, roomBottom, 2) end
 			s.label:Hide()
 		end
 		s:Show()
