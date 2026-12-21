@@ -175,6 +175,15 @@ local PLACE = {
 }
 
 local shapeCache, variantCache = {}, {}
+local CRAFT_CLASSES = { [5] = true, [7] = true } -- Enum.ItemClass.Reagent, Enum.ItemClass.Tradegoods
+local function IsCraftingItem(e)
+	local id = e.i or tonumber(e.k:match("^item:(%d+)$"))
+	local t = MLL.db and MLL.db.texts and MLL.db.texts[e.k]
+	id = id or (t and t.itemID)
+	if type(id) ~= "number" or not (C_Item and C_Item.GetItemInfoInstant) then return false end
+	local classID = select(6, C_Item.GetItemInfoInstant(id))
+	return classID ~= nil and CRAFT_CLASSES[classID] == true
+end
 local function Classify(e)
 	if e.c == "wanted" then shapeCache[e.k], variantCache[e.k] = "wanted", false; return end
 	local base = BaseShape(e)
@@ -201,6 +210,9 @@ local function Classify(e)
 	local placed = PLACE[n]
 	if placed == "page" then shape, variant = "letter", "page"
 	elseif placed then shape, variant = placed, (placed == "scroll" and variant == "leather") and "leather" or nil end
+	-- Crafting materials (Mild Spices, Cerulean Dye: the game's Trade Goods and Reagent classes) are
+	-- trinkets, whatever their name says (Jon, 21 Dec 2026). Readable ones keep their place.
+	if shape ~= "trinket" and not e.r and IsCraftingItem(e) then shape, variant = "trinket", nil end
 	shapeCache[e.k], variantCache[e.k] = shape, variant or false
 end
 local function Shape(e)
