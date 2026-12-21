@@ -379,6 +379,10 @@ local function SpineTitle(s, title, w, ht, top)
 	-- (about 4 game units at Jon's UI scale of 1.25) right of where it was placed, the same for line 1,
 	-- line 2 and single lines. So every line is placed 4 units to the left of its mark.
 	local NUDGE = -4
+	-- [game] Jon's screenshot of 1.10.4 (21 Dec 2026): turned titles still sat about 10 screen px
+	-- (8 units at his UI scale) above the middle of the spine, short titles and long alike. So every
+	-- line is placed 8 units lower.
+	local NUDGE_Y = -8
 	for i, l in ipairs(lines) do
 		local fs = s.lines[i]
 		if not fs then
@@ -396,7 +400,7 @@ local function SpineTitle(s, title, w, ht, top)
 		local sw = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth() or long
 		fs:SetWidth(math.min(long, math.ceil(sw) + 2))
 		-- Line 1 is the leftmost (the text runs bottom to top); the block is centred on the spine.
-		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, -top / 2)
+		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, NUDGE_Y - top / 2)
 		pcall(fs.SetRotation, fs, math.pi / 2)
 		fs:Show()
 	end
