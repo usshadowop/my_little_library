@@ -407,12 +407,26 @@ local function GetBoard(i)
 	return b
 end
 
--- The Darkmoon Faire's card decks ("Beasts Deck"): a section of their own on the trinket shelf.
-local deckHead
+-- Sections at the bottom of the trinket shelf, each starting a shelf of its own under a small heading
+-- (Jon, 21 Dec 2026): trophies taken from beasts and bosses, the capital cities' Midsummer flames, then the
+-- Darkmoon Faire's card decks. Deputization papers come last, without a heading.
 local DECKS = { ["Beasts Deck"] = true, ["Elementals Deck"] = true, ["Portals Deck"] = true, ["Warlords Deck"] = true,
 	["Wilds Deck"] = true, ["Plagues Deck"] = true, ["Dunes Deck"] = true, ["Nightmares Deck"] = true }
-local function IsDeck(e)
-	return DECKS[e.n] == true
+local TROPHIES = { ["Hoof of Lakota'mani"] = true, ["Owatanka's Tailspike"] = true, ["Washte Pawne's Feather"] = true,
+	["Harvester's Head"] = true, ["Head of Balnazzar"] = true, ["Ursangous's Paw"] = true, ["Shadumbra's Head"] = true,
+	["Sharptalon's Claw"] = true, ["Head of Ossirian the Unscarred"] = true, ["Eye of C'Thun"] = true,
+	["Heart of Hakkar"] = true, ["Croaky's Head"] = true, ["Elmpaw's Head"] = true, ["Head of Scaldaron"] = true,
+	["Halikor's Hoof"] = true, ["Fang of Githyiss"] = true, ["Abominable Head"] = true }
+local TRINKET_SECTIONS = {
+	{ title = "Trophies (%d)", color = { 0.90, 0.55, 0.40 }, test = function(e) return TROPHIES[e.n] == true end },
+	{ title = "Midsummer flames (%d)", color = { 1.00, 0.70, 0.25 }, test = function(e) return e.n:find("^Flame of ") ~= nil end },
+	{ title = "Darkmoon decks (%d)", color = { 0.80, 0.62, 1.00 }, test = function(e) return DECKS[e.n] == true end },
+}
+local trinketHeads = {}
+local function TrinketSection(e)
+	if e.n:find("^Deputization") then return #TRINKET_SECTIONS + 1 end
+	for i, sec in ipairs(TRINKET_SECTIONS) do if sec.test(e) then return i end end
+	return 0
 end
 
 local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "tablet" (stone hall)
@@ -429,9 +443,8 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local flatOf = {}
 	for _, e in ipairs(found) do flatOf[e] = (not onlyTrinkets) and Shape(e) == "book" and TooltipOnly(e) end
 	table.sort(found, function(a, b)
-		-- Darkmoon decks, then Deputization papers: groups of their own at the bottom of the trinket shelf
-		local function T(e) return e.n:find("^Deputization") and 2 or IsDeck(e) and 1 or 0 end
-		local da, db = T(a), T(b)
+		-- the trinket shelf's own sections (trophies, flames, decks, Deputization papers) at its bottom
+		local da, db = TrinketSection(a), TrinketSection(b)
 		if da ~= db then return da < db end
 		-- Librams (spell items, not lore): together at the end of the bookshelf
 		-- then the library's own books (the "Library books" category) on rows of their own at the bottom
@@ -447,8 +460,11 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local rotate = nil
 	local pileX, pileN = nil, 0   -- the current stack of books lying on their side
 	local startedDeput = false
-	local deckRow, nDecks = nil, 0
-	for _, e in ipairs(found) do if onlyTrinkets and IsDeck(e) then nDecks = nDecks + 1 end end
+	local secRow, secN = {}, {}
+	for _, e in ipairs(found) do
+		local k = onlyTrinkets and TrinketSection(e) or 0
+		if k > 0 then secN[k] = (secN[k] or 0) + 1 end
+	end
 	local lastGroup = 0
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
@@ -490,10 +506,11 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			startedDeput = true
 			if x > 0 then x, row = 0, row + 1 end
 		end
-		-- The Darkmoon decks start a shelf of their own too, under a small heading.
-		if onlyTrinkets and IsDeck(e) and not deckRow then
+		-- Each trinket section starts a shelf of its own too, under a small heading.
+		local sec = onlyTrinkets and TrinketSection(e) or 0
+		if sec > 0 and sec <= #TRINKET_SECTIONS and not secRow[sec] then
 			if x > 0 then x, row = 0, row + 1 end
-			deckRow = row
+			secRow[sec] = row
 		end
 		if not only then
 			-- the Librams, then the library books, each start a new shelf
@@ -649,12 +666,15 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
-	if not deckHead then deckHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") end
-	deckHead:SetShown(deckRow ~= nil)
-	if deckRow then
-		deckHead:ClearAllPoints(); deckHead:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, -(deckRow - 1) * SHELF_H - 6)
-		deckHead:SetTextColor(0.80, 0.62, 1.00)
-		deckHead:SetText(string.format("Darkmoon decks (%d)", nDecks))
+	for k, sec in ipairs(TRINKET_SECTIONS) do
+		local head = trinketHeads[k]
+		if not head then head = child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); trinketHeads[k] = head end
+		head:SetShown(secRow[k] ~= nil)
+		if secRow[k] then
+			head:ClearAllPoints(); head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD, -(secRow[k] - 1) * SHELF_H - 6)
+			head:SetTextColor(sec.color[1], sec.color[2], sec.color[3])
+			head:SetText(string.format(sec.title, secN[k] or 0))
+		end
 	end
 	-- One more empty shelf than needed, so there is always room to grow.
 	local rows = math.max(row + ((x > 0) and 1 or 0), 2)
@@ -1331,7 +1351,7 @@ end
 
 local function Refresh()
 	if writHead then writHead:Hide() end
-	if deckHead then deckHead:Hide() end
+	for _, head in pairs(trinketHeads) do head:Hide() end
 	if craftHead then craftHead:Hide() end
 	if briefHead then briefHead:Hide() end
 	if fortHead then fortHead:Hide() end
