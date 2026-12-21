@@ -287,6 +287,11 @@ local function QuestItemCaptureInner(startItem)
 		if Secret(q) or not q or q == 0 then return end
 		for _, x in ipairs(MLL.entries) do
 			if x.q == q and x.i then e, id = x, x.i; break end
+			-- an entry that stands for several copies (a=) also starts the copies' quests, kept in qs
+			if x.a and x.i and x.qs then
+				for _, sq in ipairs(x.qs) do if sq == q then e, id = x, x.i end end
+				if e then break end
+			end
 		end
 		-- only when the item is in the bags: the same quest can also be offered by a person
 		if e and not ItemInBags(e.n) then e = nil end

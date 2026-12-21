@@ -153,6 +153,8 @@ local function BuildIndex()
 		else
 			MLL.byItem[e.i] = AddEntry(e)
 		end
+		-- other copies of the same item (a second Tome of Divinity) share the entry
+		for _, a in ipairs(e.a or {}) do MLL.byItem[a] = MLL.byItem[e.i] end
 	end
 	for _, e in pairs(MLL.db.extra) do
 		local got = AddEntry(e)
