@@ -399,12 +399,40 @@ MLL.On("QUEST_DETAIL", function(startItem)
 	if not pcall(WantedCaptureInner) then session = prev end
 end)
 
+-- A library book handed in: it counts as found at once, also when its pickup was missed. The quest is
+-- known by its ID (qs in Data.lua), else by its title, which is the book's own name.
+local function LibraryBookHandedIn(questID)
+	local book
+	for _, e in ipairs(MLL.entries) do
+		if e.c == "library" then
+			for _, q in ipairs(e.qs or {}) do if q == questID then book = e end end
+		end
+	end
+	if not book then
+		local title = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)
+		if Secret(title) or type(title) ~= "string" or title == "" then return end
+		for _, e in ipairs(MLL.byName[MLL.Norm(title)] or {}) do
+			if e.c == "library" then book = e end
+		end
+	end
+	if not book then return end
+	local isNew, newForMe = MLL.MarkFound(book.k, "handed in", PlayerPlace())
+	if isNew and MLL.db.settings.announce then
+		local f, total = MLL.Count(MLL.entries)
+		MLL.Print(string.format("Handed in |cffffffff%s|r: added to your library (%s). %d / %d found.",
+			book.n, MLL.CAT.library.name, f, total))
+	elseif newForMe then
+		SayAlreadyHave(book.n, "Handed in")
+	end
+	if isNew or newForMe then MLL.Changed(book.k) end
+end
+
 -- A wanted quest turned in: the poster gets its skull and crossbones. A poster not clicked yet
 -- (the quest came from a person or a shared quest) counts as found, the way the look-back does it.
 MLL.On("QUEST_TURNED_IN", function(questID)
 	if Secret(questID) or type(questID) ~= "number" then return end
 	local e = MLL.byKey["wanted:" .. questID]
-	if not e then return end
+	if not e then LibraryBookHandedIn(questID); return end
 	MLL.RecordWantedDone(questID, time())
 	MLL.MarkFound(e.k, "quest done", PlayerPlace())
 	if MLL.db.settings.announce then

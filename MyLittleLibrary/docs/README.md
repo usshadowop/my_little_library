@@ -12,7 +12,7 @@ shows on the world map what you have and have not found.
   only, zone counts, or exact spots.
 - **Quest items:** quest items and readable items with lore are kept when they enter your bags: the tooltip's flavour text, and the pages once you open them. `/mll quest` turns this off; `/mll flavor` also keeps every other item that has flavour text.
 - **When and where:** every find is logged per character with the date, time, zone, coordinates and how (read, picked up, in the bank). It shows at the top of the text and in the map tooltip.
-- **Found before installing:** at each login the addon looks through the character's completed quests. Library books are handed in through quests with the book's own name, so those count as found (`/mll lookback` runs it now). The bags are checked at login and the bank tabs when the bank opens.
+- **Found before installing:** at each login the addon looks through the character's completed quests. Library books are handed in through quests with the book's own name, so those count as found (`/mll lookback` runs it now). Since 1.11.13 most are known by the quest's ID (`qs` in `Data.lua`), and a book you hand in counts at that moment. The bags are checked at login and the bank tabs when the bank opens.
 - **Wanted posters:** click a wanted poster or bounty board and the quest it offers (its text and objectives) goes into
   its own "Wanted posters" section of the library, one entry per quest. The bookshelf window's "Wanted" tab pins them
   to a wanted board, each on the game's own art for that poster (the texture of the poster's model) where it is known,
