@@ -28,7 +28,17 @@ WRITTEN = re.compile(r"\b(note|notes|notebook|letter|letters|missive|scroll|tabl
                      r"scrawlings|drawing|license|application|label|correspondence|riddle|history|summons|decree)\b", re.I)
 CRAFT_WRIT = re.compile(r"^Craftsman's Writ: |Task Briefing|^(Beasts|Elementals|Portals|Warlords|Wilds|Plagues|Dunes|Nightmares) Deck$")
 NOT_STARTER = re.compile(r"gift voucher", re.I)
-START_OK = set()
+# Group A, quest-starting objects (heads, pendants, black boxes...), approved by Jon on 21 Dec 2026.
+START_OK = {
+    4613, 4614, 4854, 4903, 4926, 5099, 5102, 5103, 5138, 5179, 5877, 6172, 6196, 7666, 8623, 8704, 8705,
+    9326, 10000, 10441, 10590, 11463, 11668, 11818, 12558, 12771, 12780, 13250, 13920, 16303, 16304, 16305,
+    16408, 16782, 17409, 18513, 18706, 18969, 18972, 19016, 19018, 19802, 20310, 20741, 20742, 21220, 21221,
+    21230, 22520, 22727, 23179, 23180, 23181, 23182, 23183, 23184, 221345, 221976, 228695, 239092, 241655,
+    241656, 243203, 246888, 247826, 247862, 249698, 253711, 254695, 255155, 257215, 259461, 259893, 260247,
+    266889, 267137, 267138, 268535, 268548, 268579, 268812, 268825, 271612, 271613, 271870, 274776, 275521,
+    275722, 275723, 275985, 277154, 277190, 277661, 278049, 278744, 279275, 280390, 280438, 280459, 281142,
+    281143, 281145, 281147, 281331, 285963,
+}
 MAGE_SCROLL = re.compile(r"^Scroll: [A-Z' ]+$")
 JUNK = re.compile(r"deprecated|\[ph\]|^test|\btest\b|^old |\(old\d*\)|^monster -|unused|zzold|^zz|placeholder|\bdnd\b|^qa ", re.I)
 
