@@ -387,14 +387,57 @@ def fel_band(new):
     return [((30, 30, 30), b), ((90, 220, 50), f)]
 
 
+def lich_helm(new):
+    """The Lich King's spiked helm with glowing eyes (The Birth of the Lich King)."""
+    h, d1 = new(); e, d2 = new(); g, d3 = new()
+    # crown spikes
+    for x, top in ((110, 60), (178, 30), (256, 10), (334, 30), (402, 60)):
+        d1.polygon([(x - 34, 250), (x, top), (x + 34, 250)], fill=255)
+    # helm face: wide brow narrowing to a pointed chin
+    d1.polygon([(90, 220), (422, 220), (400, 340), (330, 420), (256, 500), (182, 420), (112, 340)], fill=255)
+    # dark face slot
+    d2.polygon([(150, 290), (362, 290), (330, 360), (256, 440), (182, 360)], fill=255)
+    # glowing eyes
+    d3.polygon([(170, 300), (240, 318), (226, 340), (180, 326)], fill=255)
+    d3.polygon([(342, 300), (272, 318), (286, 340), (332, 326)], fill=255)
+    return [((120, 140, 160), h), ((14, 18, 26), e), ((130, 220, 255), g)]
+
+
+def frostmourne(new):
+    """Frostmourne, point down, with frost-blue runes on the blade."""
+    b, d1 = new(); hilt, d2 = new(); r, d3 = new()
+    d1.polygon([(206, 150), (306, 150), (290, 440), (256, 505), (222, 440)], fill=255)
+    d2.polygon([(110, 120), (402, 120), (360, 170), (152, 170)], fill=255)   # cross-guard
+    d2.polygon([(120, 120), (90, 60), (170, 110)], fill=255); d2.polygon([(392, 120), (422, 60), (342, 110)], fill=255)
+    d2.rectangle((236, 40, 276, 120), fill=255)                              # grip
+    d2.ellipse((222, 6, 290, 66), fill=255)                                  # pommel
+    for y in range(200, 420, 48):
+        d3.line([(256, y), (256, y + 26)], fill=255, width=12)
+        d3.line([(240, y + 6), (272, y + 20)], fill=255, width=9)
+    return [((170, 190, 210), b), ((70, 80, 96), hilt), ((120, 220, 255), r)]
+
+
+def frost_runes(new):
+    """A dark saronite strip with glowing frost runes."""
+    s, d1 = new(); g, d2 = new()
+    d1.rectangle((-10, 92, 1034, 164), fill=255)
+    for i, x in enumerate(range(24, 1024, 64)):
+        k = i % 4
+        if k == 0: d2.polygon([(x, 104), (x + 16, 128), (x, 152), (x - 16, 128)], outline=255, width=7)
+        elif k == 1: d2.line([(x - 14, 108), (x + 14, 148)], fill=255, width=8); d2.line([(x + 14, 108), (x - 14, 148)], fill=255, width=8)
+        elif k == 2: d2.line([(x, 104), (x, 152)], fill=255, width=8); d2.line([(x - 14, 116), (x + 14, 116)], fill=255, width=7)
+        else: d2.line([(x - 12, 104), (x + 12, 128), (x - 12, 152)], fill=255, width=8)
+    return [((40, 48, 60), s), ((130, 220, 255), g)]
+
+
 ICONS = {"EmeraldEye": emerald_eye, "FishHook": fish_hook, "DragonClaw": dragon_claw, "TitanRune": titan_rune,
          "CookPot": cook_pot, "Bomb": bomb, "PotatoSkull": potato_skull, "Tusks": tusks, "ReptileEye": reptile_eye,
          "Gear": gear, "Deathstone": skull((80, 230, 90)), "Sunburst": sunburst, "Skull": skull((30, 20, 20)),
          "FelFlame": fel_flame, "LavaDrop": lava_drop, "Anchor": anchor, "Spider": spider, "Artichoke": artichoke,
-         "Wisp": wisp, "Snowflake": snowflake}
+         "Wisp": wisp, "Snowflake": snowflake, "LichHelm": lich_helm, "Frostmourne": frostmourne}
 BANDS = {"Rope": rope, "Scales": scales, "RuneStrip": rune_strip, "Checker": checker, "Zigzag": zigzag,
          "StoneCrack": stone_crack, "Cogs": cogs, "Bones": bones, "Lava": lava, "Waves": waves, "Linen": linen,
-         "Icicles": icicles, "FelBand": fel_band}
+         "Icicles": icicles, "FelBand": fel_band, "FrostRunes": frost_runes}
 only = set(sys.argv[3:])
 for k, f in ICONS.items():
     if not only or k in only: icon("Cover_" + k, f)
