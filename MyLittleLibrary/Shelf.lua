@@ -752,7 +752,8 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			-- under it; the title moves down to make room.
 			local art = 0
 			if fest and fest.art then
-				art = math.min(20, w - 4)
+				-- 14 high (was 20): smaller, to give the title and bands more room (Jon, 21 Dec 2026)
+				art = math.min(14, w - 6)
 				s.icon:ClearAllPoints(); s.icon:SetPoint("TOP", 0, -2); s.icon:SetSize(art, art)
 				s.icon:SetTexture(fest.art); s.icon:SetVertexColor(1, 1, 1); s.icon:Show()
 				-- a game icon has a dark frame round its edge: cut it off
