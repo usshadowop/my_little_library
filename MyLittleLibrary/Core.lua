@@ -558,7 +558,7 @@ local function Help()
 	print("  /mll map  - turn the world map markers on or off")
 	print("  /mll detail 1|2|3  - map detail: 1 continent counts, 2 zone counts, 3 exact spots")
 	print("  /mll found | missing  - show or hide found / missing pieces on the map")
-	print("  /mll percharacter  - count finds per character instead of for the whole account")
+	print("  /mll percharacter  - show only books found on this character, or those of all your characters")
 	print("  /mll pages  - turn automatic page turning on or off")
 	print("  /mll names  - hide or show the pieces you have not found")
 	print("  /mll quest  - keep quest items and readable items with lore (on by default)")
@@ -598,7 +598,7 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 		end
 	elseif cmd == "found" then Toggle(s.map, "showFound", "Found pieces on the map")
 	elseif cmd == "missing" then Toggle(s.map, "showMissing", "Missing lore items on the map", true)
-	elseif cmd == "percharacter" then Toggle(s, "perCharacter", "Count finds per character")
+	elseif cmd == "percharacter" then Toggle(s, "perCharacter", "Show only books on this character")
 	elseif cmd == "pages" then Toggle(s, "autoPages", "Automatic page turning")
 	elseif cmd == "quest" then Toggle(s, "questItems", "Keep quest items and readable items"); if MLL.Rescan then MLL.Rescan() end
 	elseif cmd == "flavor" or cmd == "flavour" then Toggle(s, "allFlavor", "Keep every item with flavour text"); if MLL.Rescan then MLL.Rescan() end

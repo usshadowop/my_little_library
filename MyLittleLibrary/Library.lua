@@ -115,7 +115,7 @@ end
 -------------------------------------------------------------------------------
 
 -- A piece counts as read once you open it in the bookshelf reader or the library window.
--- Kept per character, and counted like finds: "Count finds per character" applies here too.
+-- Kept per character, and counted like finds: "Show only books on this character" applies here too.
 -- The mark is the game's gold check mark tinted red ([unverified] that the art is in Forever).
 MLL.READ_CHECK = "|TInterface\\Buttons\\UI-CheckBox-Check:%d:%d:0:0:32:32:0:32:0:32:255:30:30|t"
 

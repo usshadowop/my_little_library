@@ -22,7 +22,7 @@ shows on the world map what you have and have not found.
   Quests done before the addon are picked up at login (their date is not known).
 - **Page backgrounds:** found pieces show on the background the game uses for them, the same stone, marble, bronze, silver or parchment art as the game's book window. Turn this off with the "Page backgrounds from the game" box.
 - **Settings:** the cog next to the library window's X, `/mll settings`, or Game Menu > Options > AddOns > My Little Library. Both places show the same settings.
-- **Other commands:** `/mll found`, `/mll missing`, `/mll names` (hide names of missing pieces), `/mll percharacter`,
+- **Other commands:** `/mll found`, `/mll missing`, `/mll names` (hide names of missing pieces), `/mll percharacter` (show only books found on this character),
   `/mll pages`, `/mll minimap`, `/mll stats`.
 
 ## Data
