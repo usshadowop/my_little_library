@@ -358,10 +358,12 @@ local function SplitTitle(title, size, long)
 end
 
 -- top: room kept clear at the top of the spine (for a holiday picture); the title sits below it.
-local function SpineTitle(s, title, w, ht, top)
-	top = top or 0
+local function SpineTitle(s, title, w, ht, top, bottom)
+	-- top / bottom: room taken at the top and bottom of the spine (a picture, pictured bands);
+	-- the title is centred in the room left between them.
+	top, bottom = top or 0, bottom or 0
 	if not measure then measure = child:CreateFontString(nil, "BACKGROUND"); measure:Hide() end
-	local long, deep = ht - 12 - top, w - 4
+	local long, deep = ht - 12 - top - bottom, w - 4
 	local lines, size
 	for _, fsz in ipairs({ 9, 8, 7 }) do
 		size = fsz
@@ -400,7 +402,7 @@ local function SpineTitle(s, title, w, ht, top)
 		local sw = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth() or long
 		fs:SetWidth(math.min(long, math.ceil(sw) + 2))
 		-- Line 1 is the leftmost (the text runs bottom to top); the block is centred on the spine.
-		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, NUDGE_Y - top / 2)
+		fs:ClearAllPoints(); fs:SetPoint("CENTER", s, "CENTER", NUDGE + (i - (#lines + 1) / 2) * step, NUDGE_Y - (top - bottom) / 2)
 		pcall(fs.SetRotation, fs, math.pi / 2)
 		fs:Show()
 	end
@@ -765,7 +767,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 				end
 			end
 			-- The title down the spine (bottom to top), white with an outline so it reads on any colour.
-			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or bandTop) end
+			if rotate then SpineTitle(s, e.n:gsub("^The ", ""), w, ht, art > 0 and art + 1 or bandTop, bandTop) end
 			s.label:Hide()
 		end
 		s:Show()
