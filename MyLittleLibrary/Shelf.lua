@@ -46,13 +46,13 @@ local COVER_11 = { color = { 0.23, 0.12, 0.28 }, bands = { 0.56, 0.88, 0.35 } }
 local COVER_12 = { color = { 0.10, 0.16, 0.29 }, bands = { 0.62, 0.82, 1.00 } }
 local COVER_13 = { color = { 0.14, 0.27, 0.43 }, bands = { 0.81, 0.91, 1.00 } }
 -- (bandArtTop: a different picture for the top band; bandH: taller bands)
-local COVER_LICH = { color = { 0.12, 0.24, 0.36 }, bandH = 16, bandArtTop = [[Interface\AddOns\MyLittleLibrary\media\Band_Frostmourne]], bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Icicles]] }
+local COVER_LICH = { color = { 0.12, 0.24, 0.36 }, bandH = 16, bandArt = [[Interface\AddOns\MyLittleLibrary\media\Band_Frostmourne]] }
 local FESTIVE = {
 	["item:17735"] = { color = { 0.62, 0.06, 0.07 }, bands = { 0.95, 0.78, 0.32 }, art = [[Interface\AddOns\MyLittleLibrary\media\Holly]] }, -- The Feast of Winter Veil
 	-- the four Green Hills of Stranglethorn chapters bound together (below): green, with a thorny vine
 	-- and a leaf in place of the top and bottom bands
 	["greenhills:bound"] = { color = { 0.12, 0.36, 0.14 }, bands = { 0.62, 0.42, 0.20 }, bandArt = [[Interface\AddOns\MyLittleLibrary\media\ThornBand]] },
-	-- The Birth of the Lich King: frost blue, Frostmourne on top, icicle bands
+	-- The Birth of the Lich King: frost blue, Frostmourne with icicles as both bands
 	["The Birth of the Lich King"] = COVER_LICH,
 	-- The Emerald Dream: emerald, pale green bands
 	["item:18364"] = COVER_0,
