@@ -3,7 +3,7 @@
 -- Wowhead WoW Forever library book guide with community corrections, Method.gg library book guide.
 -- s = spots { uiMapID, x, y }, z = zones where it is known to be but the exact spot is not,
 -- c = category, h = hint, qs = the quest a library book is handed in for,
--- o = game objects, q (and qs) with o = the quests the object offers. Unverified in game: spots marked by the player's own finds override these.
+-- o = game objects, q (and qs) with o = the quests the object offers, race = the only race whose done quest counts. Unverified in game: spots marked by the player's own finds override these.
 local _, ns = ...
 ns.DATA = {
 	{k="A Treatise on Military Ranks", n="A Treatise on Military Ranks", c="lore", s={{1453,74.8,67.5}}, o={179706}},
@@ -232,7 +232,7 @@ ns.DATA = {
 	{k="Note from the Master of Vessels", n="Note from the Master of Vessels", c="note", s={{2482,49.4,69.2}}, o={660996}},
 	{k="Mysterious Letter", n="Mysterious Letter", c="note", s={{2482,51.4,72.4}}, o={660999}},
 	{k="Letter from Dragha", n="Letter from Dragha", c="note", s={{2548,26.2,44.2}}, o={677339}},
-	{k="Lost Journal", n="Lost Journal", c="lore", q=96630, s={{1438,59.1,39.4}}, h="Offers a quest: the offer's text is kept.", o={654846}},
+	{k="Lost Journal", n="Lost Journal", c="lore", race="NightElf", q=96630, s={{1438,59.1,39.4}}, h="Offers a quest: the offer's text is kept.", o={654846}},
 	{k="Tattered Spellbook", n="Tattered Spellbook", c="lore", q=98223, s={{1437,53.4,54.4}}, h="Offers a quest: the offer's text is kept.", o={671518}},
 	{k="Unmarked Grave", n="Unmarked Grave", c="stone", q=90702, s={{2482,22.4,48.8}}, h="Offers a quest: the offer's text is kept.", o={651262}},
 	{k="Painted Hide", n="Painted Hide", c="note", q=95260, s={{2548,72.3,61.8}}, h="Offers a quest: the offer's text is kept.", o={629761}},

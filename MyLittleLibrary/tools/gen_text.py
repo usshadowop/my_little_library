@@ -198,6 +198,12 @@ if os.path.exists(_wp):
         for oid in re.findall(r"\d+", (re.search(r"o=\{([^}]*)\}", line) or [None, ""])[1]):
             if ("object" + oid) in wh: texts[key] = wh["object" + oid]; break
 
+# Text read off the player's own screenshots, where Wowhead has none.
+OWN = {"Lost Journal": ["The Adventurer\n\n<The journal appears to be quite plain, detailing the life and adventures of "
+                        "someone you've never heard of.\n\nThere are multiple entries mentioning camping. It seems to be "
+                        "quite... fun.>\n\nQuest Objectives\nBring the journal to Lyreena Duskblade near Dolanaar."]}
+for key, pages in OWN.items(): texts.setdefault(key, pages)
+
 # Shelf shapes from each item's icon (optional inputs).
 shape = {}
 if len(sys.argv) > 5:

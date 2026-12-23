@@ -80,11 +80,36 @@ end)
 
 -- Items that start a quest (letters, orders, journals): if that quest is done, the item was
 -- carried once. Cheap: one IsQuestFlaggedCompleted per item.
+-- A piece only one race can pick up (race in Data.lua: the Lost Journal, night elves) counts from its quest
+-- for a character of that race alone: everyone else can do the quest without it (Jon, 23 Dec 2026).
+local function RaceFits(e)
+	return not e.race or select(2, UnitRace("player")) == e.race
+end
+
+-- 1.12.0 counted such a piece for any race. Those finds are taken back once, for every character (their race
+-- is not known here); a character of the right race gets it back at its next login. One read in game stays.
+local function UndoWrongRace()
+	local db = MLL.db
+	if db.raceFindsFixed then return end
+	db.raceFindsFixed = true
+	for _, e in ipairs(MLL.entries) do
+		local log, t = e.race and db.finds[e.k], db.texts[e.k]
+		if log and not (t and t.pages and next(t.pages)) then
+			for char, f in pairs(log) do
+				if f.retro then
+					log[char] = nil
+					if db.found[e.k] then db.found[e.k][char] = nil end
+				end
+			end
+		end
+	end
+end
+
 local function LookBackItems()
 	if not (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) then return 0 end
 	local me, n = MLL.CharKey(), 0
 	for _, e in ipairs(MLL.entries) do
-		if (e.q or e.qs) and not (MLL.db.finds[e.k] and MLL.db.finds[e.k][me]) then
+		if (e.q or e.qs) and RaceFits(e) and not (MLL.db.finds[e.k] and MLL.db.finds[e.k][me]) then
 			local why
 			if e.q and C_QuestLog.IsQuestFlaggedCompleted(e.q) then
 				local title = MLL.db.questTitles[e.q] or C_QuestLog.GetTitleForQuestID(e.q)
@@ -110,6 +135,7 @@ function MLL.LookBack(announce)
 		return
 	end
 	if not (C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs) then return end
+	UndoWrongRace()
 	local items = LookBackItems()
 	if items > 0 then
 		MLL.Print(string.format("%d lore piece%s from quests you have done: added to your library as found.",
