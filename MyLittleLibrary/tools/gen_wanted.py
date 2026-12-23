@@ -24,6 +24,7 @@ OBJECTS = {
     3972: (15, [(895, "WANTED: Baron Longshore"), (92706, "WANTED: Bruuz")], {1413: [(62.6, 37.4)]}),
     142122: (17, [(2781, "WANTED: Caliph Scorpidsting"), (2875, "WANTED: Andre Firebeard")], {1446: [(66.8, 22.3)]}),
     150075: (2491, [(2781, "WANTED: Caliph Scorpidsting"), (2875, "WANTED: Andre Firebeard")], {1446: [(51.9, 27.0)]}),
+    164868: (2870, [(4082, "KILL ON SIGHT: High Ranking Dark Iron Officials")], {1418: [(3.4, 46.6), (4.0, 46.8)]}),
     164867: (2491, [(4081, "KILL ON SIGHT: Dark Iron Dwarves")], {1418: [(3.8, 47.5)]}),
     175320: (2491, [(4740, "WANTED: Murkdeep!"), (98025, "WANTED: Jai'vhanel")], {1439: [(37.2, 44.5)]}),
     176115: (4371, [(5147, "WANTED: Arnak Grimtotem")], {1441: [(46.0, 50.8)]}),
@@ -48,6 +49,7 @@ ART = {
     15: (199423, (0.020, 0.789, 0.215, 1.0)),        # orc wantedposterscroll01: the ring
     202: (199427, (0.098, 0.844, 0.342, 0.885)),     # orc wantedposterwood01: four faces
     2491: (199474, (0.080, 0.430, 0.050, 0.480)),    # newwantedposter02 (an atlas): the red one [unverified which]
+    2870: (199474, (0.518, 0.746, 0.504, 0.992)),    # newwantedposter02: the large blue one (the model's own corners)
     3053: (199474, (0.500, 0.745, 0.510, 0.980)),    # newwantedposter02: the blue one [unverified which]
     4371: (191095, (0.262, 0.742, 0.320, 0.938)),    # helpwantedposter01: the Horde hide under a skull
     129371: (8172931, (0.230, 0.730, 0.150, 0.620)), # Forever's new framed poster

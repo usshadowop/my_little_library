@@ -236,7 +236,7 @@ local function Build()
 	end
 
 	for _, e in ipairs(MLL.entries) do
-		if Matches(e) then
+		if Matches(e) and not MLL.Doubtful(e) then
 			if groupBy == "category" then
 				local c = MLL.CAT[e.c] or MLL.CAT.other
 				local g = G("c:" .. c.key, c.name, 0)
@@ -447,7 +447,7 @@ local function ShowSelected()
 		local hint = "|cffff8040Not found yet.|r\n\n"
 		if e.h and not hidePlace then hint = hint .. e.h .. "\n\n" end
 		if e.i then
-			hint = hint .. (e.r and "A readable item" or "A quest item with lore on its tooltip")
+			hint = hint .. (e.r and "A readable item" or e.c == "quest" and "A quest item with lore on its tooltip" or "An item with lore on its tooltip")
 				.. string.format(" (item %d). The game files do not say where it comes from; it is added when it reaches your bags.\n\n", e.i)
 		end
 		local p = hidePlace and {} or MLL.Places(e)

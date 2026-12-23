@@ -1,0 +1,168 @@
+# Items Wowhead marks "unconfirmed" for WoW Forever and shows no source for (checked 23 Dec 2026). They may be
+# leftovers in the client files, so the addon leaves them out of the lists and counts until found. id|name
+190307|Unlit Torch
+190308|Burning Torch
+190309|Wooden Figurine
+191607|Book of Deathstones: Skeletal Artifact
+191613|Book of Deathstones: Rune of Fortune
+202641|Mud-covered notebook
+203723|Cutty's Note
+205184|Acolyte's Note
+205864|Charred Note
+207098|Note from Ba'so
+208205|Blackrat's Note
+208224|Acolyte's Note
+209029|Message from Emily
+210763|Bough of Altek
+210765|Orb of Des
+211777|Naga Manuscript
+211809|Comprehension Primer
+213554|Vial of Crystal Water
+213558|Elemental Salve
+215443|Shattered Orb Fragment
+216635|Spent Voidcore
+216636|Charged Voidcore
+216880|Deciphered Troll Scroll
+217017|Fishing Tournament!
+219404|Shadowscythe
+219405|Ogre Magi Text
+219406|Unhatched Green Dragon Egg
+219447|Dream-Touched Dragon Egg
+219448|Dreamengine
+219449|Azsharan Prophecy
+219488|Star-Touched Dragonegg
+219490|Elunar Relic
+219491|Dreampearl
+219518|Harpy Screed
+219519|Mad Keeper's Notes
+219759|Charla's Field Report
+219770|Gemeron's Field Report
+219771|Thandros' Field Report
+219772|Fallia's Field Report
+219776|Intelligence Report: Vul'gol Ogre Mound
+219778|Intelligence Report: Rotting Orchard
+219803|Intelligence Report: Yorgen Farmstead
+219924|Intelligence Report: Forest Song
+219925|Intelligence Report: Satyrnaar
+219926|Intelligence Report: Warsong Lumber Camp
+219927|Emerald Chip
+219928|Intelligence Report: Agol'watha
+219937|Intelligence Report: Shaol'watha
+219938|Intelligence Report: Skulk Rock
+219957|Intelligence Report: Oneiros
+219958|Intelligence Report: Twin Colossals
+219959|Intelligence Report: Ruins of Ravenwind
+219963|Deputization Authorization: Duskwood Mission I
+219965|Deputization Authorization: Duskwood Mission II
+219983|Deputization Authorization: Duskwood Mission III
+219984|Deputization Authorization: Duskwood Mission IV
+219985|Deputization Authorization: Duskwood Mission V
+219986|Deputization Authorization: Duskwood Mission VI
+219987|Deputization Authorization: Duskwood Mission VII
+219988|Deputization Authorization: Duskwood Mission VIII
+219989|Deputization Authorization: Duskwood Mission IX
+219990|Deputization Authorization: Duskwood Mission X
+219991|Deputization Authorization: Duskwood Mission XI
+219992|Deputization Authorization: Duskwood Mission XII
+219993|Deputization Authorization: Duskwood Mission XIII
+219994|Deputization Authorization: Duskwood Mission XIV
+219995|Deputization Authorization: Duskwood Mission XV
+219996|Deputization Authorization: Duskwood Mission XVI
+219997|Deputization Authorization: Duskwood Mission XVII
+219998|Deputization Authorization: Duskwood Mission XVIII
+220053|Deputization Authorization: Ashenvale Mission I
+220054|Deputization Authorization: Ashenvale Mission II
+220055|Deputization Authorization: Ashenvale Mission III
+220056|Deputization Authorization: Ashenvale Mission IV
+220057|Deputization Authorization: Ashenvale Mission V
+220058|Deputization Authorization: Ashenvale Mission VI
+220059|Deputization Authorization: Ashenvale Mission VII
+220060|Deputization Authorization: Ashenvale Mission VIII
+220061|Deputization Authorization: Ashenvale Mission IX
+220062|Deputization Authorization: Ashenvale Mission X
+220063|Deputization Authorization: Ashenvale Mission XI
+220064|Deputization Authorization: Ashenvale Mission XII
+220065|Deputization Authorization: Ashenvale Mission XIII
+220066|Deputization Authorization: Ashenvale Mission XIV
+220067|Deputization Authorization: Ashenvale Mission XV
+220068|Deputization Authorization: Ashenvale Mission XVI
+220069|Deputization Authorization: Ashenvale Mission XVII
+220070|Deputization Authorization: Ashenvale Mission XVIII
+220071|Deputization Authorization: Hinterlands Mission I
+220072|Deputization Authorization: Hinterlands Mission II
+220073|Deputization Authorization: Hinterlands Mission III
+220074|Deputization Authorization: Hinterlands Mission IV
+220075|Deputization Authorization: Hinterlands Mission V
+220076|Deputization Authorization: Hinterlands Mission VI
+220077|Deputization Authorization: Hinterlands Mission VII
+220078|Deputization Authorization: Hinterlands Mission VIII
+220079|Deputization Authorization: Hinterlands Mission IX
+220080|Deputization Authorization: Hinterlands Mission X
+220081|Deputization Authorization: Hinterlands Mission XI
+220082|Deputization Authorization: Hinterlands Mission XII
+220083|Deputization Authorization: Hinterlands Mission XIII
+220084|Deputization Authorization: Hinterlands Mission XIV
+220085|Deputization Authorization: Hinterlands Mission XV
+220086|Deputization Authorization: Hinterlands Mission XVI
+220087|Deputization Authorization: Hinterlands Mission XVII
+220088|Deputization Authorization: Hinterlands Mission XVIII
+220089|Deputization Authorization: Feralas Mission I
+220090|Deputization Authorization: Feralas Mission II
+220091|Deputization Authorization: Feralas Mission III
+220092|Deputization Authorization: Feralas Mission IV
+220093|Deputization Authorization: Feralas Mission V
+220094|Deputization Authorization: Feralas Mission VI
+220095|Deputization Authorization: Feralas Mission VII
+220096|Deputization Authorization: Feralas Mission VIII
+220097|Deputization Authorization: Feralas Mission IX
+220098|Deputization Authorization: Feralas Mission X
+220099|Deputization Authorization: Feralas Mission XI
+220100|Deputization Authorization: Feralas Mission XII
+220101|Deputization Authorization: Feralas Mission XIII
+220102|Deputization Authorization: Feralas Mission XIV
+220103|Deputization Authorization: Feralas Mission XV
+220104|Deputization Authorization: Feralas Mission XVI
+220105|Deputization Authorization: Feralas Mission XVII
+220106|Deputization Authorization: Feralas Mission XVIII
+220168|Triple-Brewed Molten Lager
+220775|Engineering Exchange Ticket
+221017|Keldara's Log
+221280|Plagues Deck
+221289|Dunes Deck
+221299|Nightmares Deck
+221345|Corrupted Blood of Eranikus
+226201|Squire Cuthbert's Blade
+226526|Busted Gizmo
+227549|Scrap of Parchment
+227748|Survivor Journal
+228105|Everburning Flame Core
+228144|Strange Note
+228324|Gold Slaughter Coin
+228659|Ancient Rune Etched Stave
+228697|Treated Ancient Blade
+228749|Splinter of Nordrassil
+229965|The Eye of Az'olgothal
+230903|Scroll: Essence of Fire
+230946|Scroll: SEENECS FO ROFTS
+230947|Scroll: Essence of Frost
+231304|Scroll: SERELS PATALIS GNEMIND
+231386|Flawless Black Dragonscale
+231732|Suspicious Supplies
+231841|Blood of the Lightbringer
+231903|Scrap of Torn Cloth
+235788|Enthusiastic Wisp
+236002|List of Components
+238794|Unappetizing Leftovers
+238830|Apple Scope
+238831|Apple Rope
+238899|Assorted Fish
+238985|Heavy Crate
+239092|Preposterously Prosed Postage
+239218|Stoneshaper's Notes
+239223|House Prop
+239246|Fizzlefuse's Shopping List
+239292|Forgewright's Notes
+239764|Crimson Bladeleaf
+240846|Magnetic Scrap
+242018|Plaguelands Bleeding Heart
+242224|Basket of Hearts

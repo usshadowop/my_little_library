@@ -125,8 +125,48 @@ MLL.AddEntry = AddEntry
 
 MLL.byItem = {}
 
+MLL.byObject = {}      -- game object ID -> its entry (world pieces only, not wanted posters)
+MLL.byObjectQuest = {} -- quest ID -> the world object that offers it (a journal, a grave, a statue)
+
+-- What was kept under another key belongs to entry e now: a merged copy of an item, or a piece the player
+-- read before the bundled list knew it. Copied, never moved, so an older version of the addon still finds it.
+local function Adopt(old, e)
+	if old == e.k then return end
+	local db = MLL.db
+	for _, name in ipairs({ "found", "finds", "read" }) do
+		local from = db[name][old]
+		if from then
+			local into = db[name][e.k] or {}
+			db[name][e.k] = into
+			for char, v in pairs(from) do if into[char] == nil then into[char] = v end end
+		end
+	end
+	for _, name in ipairs({ "texts", "notes" }) do
+		if db[name][e.k] == nil then db[name][e.k] = db[name][old] end
+	end
+end
+
+-- A piece the player read before the bundled list knew it ("found:<title>@<map>"): the listed entry with
+-- the same title, when there is just one and it is on that map (or its place is not known).
+local function NowListed(x)
+	local list = x.k:find("^found:") and MLL.byName[MLL.Norm(x.n)]
+	if not list or #list ~= 1 or not list[1].o then return nil end
+	local e, map = list[1], x.k:match("@(%d+)$")
+	if not (e.s or e.z) then return e end
+	for _, s in ipairs(e.s or {}) do if tostring(s[1]) == map then return e end end
+	for _, m in ipairs(e.z or {}) do if tostring(m) == map then return e end end
+	return nil
+end
+
 local function BuildIndex()
-	for _, e in ipairs(MLL.DATA) do AddEntry(e) end
+	for _, e in ipairs(MLL.DATA) do
+		AddEntry(e)
+		for _, o in ipairs(e.o or {}) do MLL.byObject[o] = e end
+		if e.o then
+			if e.q then MLL.byObjectQuest[e.q] = e end
+			for _, q in ipairs(e.qs or {}) do MLL.byObjectQuest[q] = e end
+		end
+	end
 	-- Wanted posters (DataWanted.lua): one entry per quest a poster offers.
 	MLL.WANTED_BY_OBJECT = {}
 	local perObject = {}
@@ -154,10 +194,16 @@ local function BuildIndex()
 			MLL.byItem[e.i] = AddEntry(e)
 		end
 		-- other copies of the same item (a second Tome of Divinity) share the entry
-		for _, a in ipairs(e.a or {}) do MLL.byItem[a] = MLL.byItem[e.i] end
+		for _, a in ipairs(e.a or {}) do
+			MLL.byItem[a] = MLL.byItem[e.i]
+			Adopt("item:" .. a, MLL.byItem[e.i])
+		end
+		for _, o in ipairs(e.o or {}) do MLL.byObject[o] = MLL.byItem[e.i] end
 	end
 	for _, e in pairs(MLL.db.extra) do
-		local got = AddEntry(e)
+		local listed = NowListed(e)
+		if listed then Adopt(e.k, listed) end
+		local got = listed or AddEntry(e)
 		if got.i == nil and e.k:find("^item:") then got.i = tonumber(e.k:match("^item:(%d+)")) end
 		if got.i and not MLL.byItem[got.i] then MLL.byItem[got.i] = got end
 	end
@@ -346,11 +392,19 @@ function MLL.FindLines(key)
 end
 
 -- found, total for a list of entries
+-- An item Wowhead has not seen in Forever (u in DataItems.lua) may not exist in the game: it is left out of
+-- the lists and the counts until it is found (Jon, 23 Dec 2026).
+function MLL.Doubtful(e)
+	return e.u == true and not MLL.IsFound(e.k)
+end
+
 function MLL.Count(list)
 	local found, total = 0, 0
 	for _, e in ipairs(list) do
-		total = total + 1
-		if MLL.IsFound(e.k) then found = found + 1 end
+		if not MLL.Doubtful(e) then
+			total = total + 1
+			if MLL.IsFound(e.k) then found = found + 1 end
+		end
 	end
 	return found, total
 end

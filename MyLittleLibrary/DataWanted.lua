@@ -7,6 +7,7 @@ ns.DATA_WANTED = {
 	{k="wanted:567", n="Dangerous!", c="wanted", q=567, s={{1424,62.4,19.4},{1424,62.5,19.7}}, o={2008,556669}, tex=199427, tc={0.098,0.844,0.342,0.885}},
 	{k="wanted:7729", n="JOB OPPORTUNITY: Culling the Competition", c="wanted", q=7729, s={{1427,37.3,27.2},{1427,37.5,26.5}}, o={179827}, tex=199474, tc={0.080,0.430,0.050,0.480}},
 	{k="wanted:4081", n="KILL ON SIGHT: Dark Iron Dwarves", c="wanted", q=4081, s={{1418,3.8,47.5}}, o={164867}, tex=199474, tc={0.080,0.430,0.050,0.480}},
+	{k="wanted:4082", n="KILL ON SIGHT: High Ranking Dark Iron Officials", c="wanted", q=4082, s={{1418,3.4,46.6},{1418,4.0,46.8}}, o={164868}, tex=199474, tc={0.518,0.746,0.504,0.992}},
 	{k="wanted:7728", n="STOLEN: Smithing Tuyere and Lookout's Spyglass", c="wanted", q=7728, s={{1427,37.3,27.2},{1427,37.5,26.5}}, o={179827}, tex=199474, tc={0.080,0.430,0.050,0.480}},
 	{k="wanted:176", n="WANTED: \"Hogger\"", c="wanted", q=176, s={{1429,24.4,74.7},{1429,24.4,78.2}}, o={68,156561}, tex=199422, tc={0.098,0.832,0.385,0.889}},
 	{k="wanted:2875", n="WANTED: Andre Firebeard", c="wanted", q=2875, s={{1446,66.8,22.3},{1446,51.9,27.0}}, o={142122,150075}, tex=199422, tc={0.098,0.832,0.385,0.889}},

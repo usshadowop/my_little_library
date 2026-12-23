@@ -41,6 +41,20 @@ local function ItemInBags(title)
 	return nil
 end
 
+-- The world object whose window is open, as its entry in the bundled list, or nil.
+-- [unverified] UnitGUID("npc") names the object while a book, gossip or quest window is open; it may be secret.
+local function OpenObject()
+	for _, unit in ipairs({ "questnpc", "npc" }) do
+		local guid = UnitGUID(unit)
+		if guid ~= nil and not (issecretvalue and issecretvalue(guid)) and not (canaccessvalue and not canaccessvalue(guid))
+			and type(guid) == "string" then
+			local id = tonumber(guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)"))
+			if id then return MLL.byObject[id], id end
+		end
+	end
+	return nil
+end
+
 local function PlayerPlace()
 	local map = C_Map.GetBestMapForUnit("player")
 	if not map then return nil end
@@ -112,7 +126,7 @@ local function Commit()
 	local e = s.entry
 	if not e and type(s.itemID) == "number" then e = MLL.byItem[s.itemID] end
 	if not e then
-		e = Match(s.title, s.place, s.fromItem, s.pages[1])
+		e = Match(s.title, s.place, s.fromItem, s.pages[1]) or s.object
 		if not e then
 			-- Something Data.lua does not know: add it, at the place it was read.
 			local key = "found:" .. MLL.Norm(s.title) .. ((s.place and not s.fromItem) and ("@" .. s.place.map) or "")
@@ -179,6 +193,7 @@ MLL.On("ITEM_TEXT_BEGIN", function()
 		place = PlayerPlace(),
 		fromItem = itemID and true or false,
 		itemID = itemID,
+		object = not itemID and OpenObject() or nil, -- for a piece whose window has another title than its entry
 		pages = {},
 		maxPage = 0,
 	}
@@ -245,7 +260,7 @@ local function GossipCaptureInner(getText)
 	local text = getText()
 	if Secret(text) or type(text) ~= "string" or text == "" then return end
 	local prev = session
-	session = { title = name, place = PlayerPlace(), fromItem = false, pages = { [1] = text }, maxPage = 1 }
+	session = { title = name, object = OpenObject(), place = PlayerPlace(), fromItem = false, pages = { [1] = text }, maxPage = 1 }
 	Commit()
 	session = prev
 end
@@ -291,9 +306,9 @@ local function QuestItemCaptureInner(startItem)
 		if Secret(q) or not q or q == 0 then return end
 		for _, x in ipairs(MLL.entries) do
 			if x.q == q and x.i then e, id = x, x.i; break end
-			-- an entry that stands for several copies (a=) also starts the copies' quests, kept in qs
-			if x.a and x.i and x.qs then
-				for _, sq in ipairs(x.qs) do if sq == q then e, id = x, x.i end end
+			-- an entry that stands for several copies (a=) also starts the copies' quests
+			if x.aq and x.i then
+				for _, sq in ipairs(x.aq) do if sq == q then e, id = x, x.i end end
 				if e then break end
 			end
 		end
@@ -383,6 +398,32 @@ local function WantedCaptureInner()
 	return true
 end
 
+-- World objects in the bundled list that offer a quest (the Lost Journal, a grave, a statue): the offer's
+-- text is kept as the object's page. The same quest offered by a person is not the object.
+local function ObjectQuestCaptureInner()
+	local q = GetQuestID and GetQuestID()
+	if Secret(q) then q = nil end
+	local e, objectID = OpenObject()
+	if not e then
+		if objectID or not q then return end -- another object
+		local guid = UnitGUID("questnpc") or UnitGUID("npc")
+		if guid ~= nil and not Secret(guid) then return end -- a person (or an item)
+		e = MLL.byObjectQuest[q]
+	end
+	if not e then return end
+	local title, body, goal = GetTitleText and GetTitleText(), GetQuestText and GetQuestText(), GetObjectiveText and GetObjectiveText()
+	if Secret(title) or Secret(body) or Secret(goal) then return end
+	if type(body) ~= "string" or body == "" then return end
+	local text = body
+	if type(title) == "string" and title ~= "" then text = title .. "\n\n" .. text end
+	if type(goal) == "string" and goal ~= "" then text = text .. "\n\n" .. (QUEST_OBJECTIVES or "Quest Objectives") .. "\n" .. goal end
+	local prev = session
+	session = { title = e.n, entry = e, place = PlayerPlace(), fromItem = false, pages = { [1] = text }, maxPage = 1 }
+	Commit()
+	session = prev
+	return true
+end
+
 MLL.On("QUEST_DETAIL", function(startItem)
 	local prev = session
 	local ok, gotItem = pcall(QuestItemCaptureInner, startItem)
@@ -396,6 +437,9 @@ MLL.On("QUEST_DETAIL", function(startItem)
 	end
 	-- a quest started by an item is not a poster
 	if gotItem or (type(startItem) == "number" and startItem > 0) then return end
+	local fine, gotObject = pcall(ObjectQuestCaptureInner)
+	if not fine then session = prev end
+	if gotObject then return end
 	if not pcall(WantedCaptureInner) then session = prev end
 end)
 
@@ -505,6 +549,12 @@ local function KeepItem(bag, slot, info, name, how)
 	if not s.questItems and not s.allFlavor and not MLL.byItem[id] then return true end
 	MLL.db.items = MLL.db.items or {}
 	local seen = MLL.db.items[id]                 -- false: looked at, not lore; a key: kept as that entry
+	local listed = MLL.byItem[id]
+	if seen == false and listed then seen = nil end -- looked at before the list knew it (a wish coin): look again
+	if type(seen) == "string" and listed and not MLL.byKey[seen] then -- a copy that is merged into another entry now
+		seen = listed.k
+		MLL.db.items[id] = seen
+	end
 	if seen == false then return true end
 	if type(seen) == "string" then
 		if MLL.byKey[seen] then

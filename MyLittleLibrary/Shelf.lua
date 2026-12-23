@@ -248,7 +248,15 @@ local OBJECT_ICON = {
 	["Fossilized Egg"] = "INV_Egg_01", ["Saurial Egg"] = "INV_Egg_01", ["Pet Fish"] = "INV_Misc_Fish_02",
 	["Highborne Astrolabe"] = "INV_Misc_Spyglass_02", ["Uldaman Relics"] = "INV_Misc_Idol_02",
 	["Horde Catapult"] = "INV_Misc_Wrench_01", ["Sparkle"] = "INV_Misc_Gem_Pearl_04",
+	["Skeletal Remains of Telmius Dreamseeker"] = "INV_Misc_Bone_01",
 }
+-- The audio crystals of Zephras Isle and Un'Goro's crystal pylons.
+for _, n in ipairs({ "On the Shal'nan", "The Shal'nan's Abdication", "The Sky-Touched Mystery", "On the Windlord",
+	"The Rebellion In Eldre'Thalas, Part 1", "The Rebellion In Eldre'Thalas, Part 2",
+	"The Rebellion In Eldre'Thalas, Part 3", "The Rebellion In Eldre'Thalas, Part 4",
+	"Northern Crystal Pylon", "Eastern Crystal Pylon", "Western Crystal Pylon" }) do
+	OBJECT_ICON[n] = "INV_Misc_Gem_Crystal_02"
+end
 
 -- A pass over every tab (14 Dec): pieces whose icon put them on the wrong shelf. "page" is a loose
 -- page in the letter box.
@@ -269,6 +277,13 @@ local PLACE = {
 	["Jaina's Autograph"] = "page", ["Engineering Exchange Ticket"] = "page", ["Seed Voucher"] = "page",
 	["iCoke Gift Box Voucher"] = "page", ["Deciphered Warlock Notes"] = "page",
 	["Savage Coast Report Bundle"] = "scroll", ["Gordo's Report"] = "trinket", ["Delivery to Mathias"] = "letter",
+	["On the Shal'nan"] = "trinket", ["The Shal'nan's Abdication"] = "trinket", ["The Sky-Touched Mystery"] = "trinket",
+	["On the Windlord"] = "trinket", ["The Rebellion In Eldre'Thalas, Part 1"] = "trinket",
+	["The Rebellion In Eldre'Thalas, Part 2"] = "trinket", ["The Rebellion In Eldre'Thalas, Part 3"] = "trinket",
+	["The Rebellion In Eldre'Thalas, Part 4"] = "trinket", ["Northern Crystal Pylon"] = "trinket",
+	["Eastern Crystal Pylon"] = "trinket", ["Western Crystal Pylon"] = "trinket",
+	["Skeletal Remains of Telmius Dreamseeker"] = "trinket", ["James' Journal"] = "book",
+	["Partially Digested Journal"] = "book",
 	["Tablet of Kurniya"] = "tablet", ["Tablet of Theka"] = "tablet", ["Stone of Remembrance"] = "tablet",
 }
 
@@ -307,6 +322,7 @@ local function Classify(e)
 	local placed = PLACE[n]
 	if placed == "page" then shape, variant = "letter", "page"
 	elseif placed then shape, variant = placed, (placed == "scroll" and variant == "leather") and "leather" or nil end
+	if e.coin then shape, variant = "trinket", nil end -- a wish that speaks of a map is still a coin
 	-- Crafting materials (Mild Spices, Cerulean Dye: the game's Trade Goods and Reagent classes) are
 	-- trinkets, whatever their name says (Jon, 21 Dec 2026). Readable ones keep their place.
 	if shape ~= "trinket" and not e.r and IsCraftingItem(e) then shape, variant = "trinket", nil end
@@ -523,7 +539,7 @@ end
 
 -- Sections at the bottom of the trinket shelf, each starting a shelf of its own under a small heading
 -- (Jon, 21 Dec 2026): trophies taken from beasts and bosses, the capital cities' Midsummer flames, then the
--- Darkmoon Faire's card decks. Deputization papers come last, without a heading.
+-- Darkmoon Faire's card decks and the wish coins fished up in Dalaran. Deputization papers come last, without a heading.
 local DECKS = { ["Beasts Deck"] = true, ["Elementals Deck"] = true, ["Portals Deck"] = true, ["Warlords Deck"] = true,
 	["Wilds Deck"] = true, ["Plagues Deck"] = true, ["Dunes Deck"] = true, ["Nightmares Deck"] = true }
 local TROPHIES = { ["Hoof of Lakota'mani"] = true, ["Owatanka's Tailspike"] = true, ["Washte Pawne's Feather"] = true,
@@ -535,6 +551,7 @@ local TRINKET_SECTIONS = {
 	{ title = "Trophies (%d)", color = { 0.90, 0.55, 0.40 }, test = function(e) return TROPHIES[e.n] == true end },
 	{ title = "Midsummer flames (%d)", color = { 1.00, 0.70, 0.25 }, test = function(e) return e.n:find("^Flame of ") ~= nil end },
 	{ title = "Darkmoon decks (%d)", color = { 0.80, 0.62, 1.00 }, test = function(e) return DECKS[e.n] == true end },
+	{ title = "Dalaran wish coins (%d)", color = { 1.00, 0.85, 0.40 }, test = function(e) return e.coin == true end },
 }
 local trinketHeads = {}
 local function TrinketSection(e)
