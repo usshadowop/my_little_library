@@ -28,6 +28,7 @@ MLL.CATEGORIES = {
 	{ key = "quest",   name = "Quest items & relics", short = "quest",  icon = "Interface\\Icons\\INV_Misc_Note_02",        color = { 1.00, 0.65, 0.30 } },
 	{ key = "fortune",name = "Darkmoon fortunes",   short = "fortunes",icon = "Interface\\Icons\\INV_Misc_Ticket_Tarot_Madness", color = { 0.80, 0.55, 1.00 } },
 	{ key = "wanted",  name = "Wanted posters",      short = "wanted",  icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01", color = { 0.85, 0.35, 0.25 } },
+	{ key = "mail",    name = "Mailbox letters",     short = "mail",    icon = "Interface\\Icons\\INV_Letter_15",           color = { 0.95, 0.70, 0.70 } },
 	{ key = "other",   name = "Other writings",      short = "other",   icon = "Interface\\Icons\\INV_Scroll_03",           color = { 0.70, 0.90, 0.70 } },
 }
 -- What each category holds (the "?" tooltip on its heading).
@@ -40,8 +41,10 @@ MLL.CAT_HELP = {
 	fortune = "Darkmoon Faire fortunes from Sayge and the fortune cards.",
 	wanted  = "Wanted posters and bounty boards: the quest each one offers, kept when you click the poster. " ..
 		"The wanted board in the bookshelf window pins them up, each on its own poster art where it is known.",
+	mail    = "Letters that people of Azeroth and holiday events send you, kept when you open them at a mailbox. " ..
+		"Mail from other players is never kept.",
 	other   = "Anything else you read that does not fit the groups above: readable items you pick up, " ..
-		"letters you get in the mail, and items kept for their flavour text when \"Keep every item with flavour text\" is on.",
+		"and items kept for their flavour text when \"Keep every item with flavour text\" is on.",
 }
 MLL.CAT = {}
 for i, c in ipairs(MLL.CATEGORIES) do c.order = i; MLL.CAT[c.key] = c end
@@ -50,6 +53,7 @@ local DEFAULTS = {
 	perCharacter = false,   -- false: a piece any of your characters read counts as found
 	autoPages = true,       -- turn through every page when a text opens, so all of it is kept
 	skipLetters = true,     -- don't keep player-written letters (mail)
+	keepMail = true,        -- keep letters from people of Azeroth and events when opened at a mailbox (Mail.lua)
 	announce = true,        -- chat line (your own chat window only) when something new goes into the library
 	ownTextOnly = false,    -- hide the bundled page text and flavour lines from outside databases
 	spoilerFree = true,     -- one switch over every spoiler: hides unfound names, places and map markers
@@ -174,6 +178,8 @@ local function BuildIndex()
 		AddEntry(e)
 		for _, o in ipairs(e.o or {}) do perObject[o] = (perObject[o] or 0) + 1; MLL.WANTED_BY_OBJECT[o] = e.k end
 	end
+	-- Letters sent by people and events (DataMail.lua).
+	for _, e in ipairs(MLL.DATA_MAIL or {}) do AddEntry(e) end
 	MLL.WANTED_ART_BY_OBJECT = {}
 	for _, e in ipairs(MLL.DATA_WANTED or {}) do
 		if e.tex then for _, o in ipairs(e.o or {}) do MLL.WANTED_ART_BY_OBJECT[o] = e end end
@@ -518,6 +524,7 @@ function MLL.PlaceText(e)
 	local p = MLL.Places(e)[1]
 	if not p then
 		if e.c == "fortune" then return "Darkmoon Faire" end
+		if e.c == "mail" then return "Mailbox" end
 		if e.c == "quest" or e.k:find("^item:") then return "Item" end
 		return "Location unknown"
 	end

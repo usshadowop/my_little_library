@@ -182,6 +182,7 @@ local function PlaceGroup(e)
 	local p = MLL.Places(e)[1]
 	if not p then
 		if e.c == "fortune" then return "Darkmoon Faire", "Darkmoon Faire" end
+		if e.c == "mail" then return "Mailbox", "Mailbox" end
 		if e.c == "quest" or e.k:find("^item:") then return "Carried items", "Carried items" end
 		return "Unknown", "Location unknown"
 	end
@@ -386,7 +387,8 @@ local function ShowSelected()
 	local killed = e.c == "wanted" and MLL.WantedKilledLine(e)
 	if killed then meta = meta .. "\n" .. killed end
 	if t and t.bundled then
-		local from = (MLL.TEXT_CLASSIC and MLL.TEXT_CLASSIC[e.k]) and "the classic game database" or "Wowhead's WoW Forever pages"
+		local from = (MLL.TEXT_CLASSIC and MLL.TEXT_CLASSIC[e.k]) and "the classic game database"
+			or e.c == "mail" and "the game's own list of letters" or "Wowhead's WoW Forever pages"
 		meta = meta .. "\n|cff999999Text from " .. from .. "; read it in game to keep your own copy.|r"
 	end
 	r.way:SetShown(not hidePlace)

@@ -64,6 +64,10 @@ local OPTIONS = {
 	  tip = "Quest items with lore on their tooltip, and every item you can read.",
 	  get = function() return S().questItems end,
 	  set = function(v) S().questItems = v; if MLL.Rescan then MLL.Rescan() end end },
+	{ key = "keepMail", label = "Keep letters from the mailbox",
+	  tip = "Letters that people of Azeroth and holiday events send you, such as Greatfather Winter, are kept when you open them at a mailbox. Mail from other players and the auction house is never kept.",
+	  get = function() return S().keepMail end,
+	  set = function(v) S().keepMail = v end },
 	{ key = "allFlavor", label = "Keep every item with flavour text",
 	  tip = "Also keep other items with a quoted flavour line. Many vendor and junk items have one.",
 	  get = function() return S().allFlavor end,
@@ -104,7 +108,7 @@ local OPTIONS = {
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, readMarks = false, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true,
+local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, readMarks = false, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true, keepMail = true,
 	allFlavor = false, perCharacter = false, hideMissingNames = false, hideMissingPlaces = false, mapEnabled = true, mapFound = true,
 	mapMissing = false, minimap = true }
 

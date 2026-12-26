@@ -160,7 +160,7 @@ local function Commit()
 	end
 	t.numPages = math.max(t.numPages or 0, s.maxPage or 0)
 
-	local isNew, newForMe = MLL.MarkFound(e.k, s.fromItem and "read (from the bags)" or "read", s.place)
+	local isNew, newForMe = MLL.MarkFound(e.k, s.how or (s.fromItem and "read (from the bags)" or "read"), s.place)
 	if not isNew and not s.announced and (not hadText and next(t.pages)) then
 		-- Already in the library (picked up earlier, or found by another character), but this is
 		-- the first time its text was kept.
@@ -182,6 +182,16 @@ local function Commit()
 		pcall(PlaySound, SOUNDKIT.IG_QUEST_LOG_OPEN or 875, "Master")
 	end
 	MLL.Changed(e.k)
+end
+
+-- Keep a text that opens in some other window (a letter in the mail window, Mail.lua) as entry e's one page.
+-- fromItem: where it was read says nothing about where it belongs, so it gets no spot on the map.
+function MLL.KeepText(e, text, how)
+	local prev = session
+	session = { title = e.n, entry = e, place = PlayerPlace(), fromItem = true, how = how, pages = { [1] = text }, maxPage = 1 }
+	local ok, err = pcall(Commit)
+	session = prev
+	if not ok then error(err, 0) end
 end
 
 MLL.On("ITEM_TEXT_BEGIN", function()

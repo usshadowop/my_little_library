@@ -298,6 +298,7 @@ local function IsCraftingItem(e)
 end
 local function Classify(e)
 	if e.c == "wanted" then shapeCache[e.k], variantCache[e.k] = "wanted", false; return end
+	if e.c == "mail" then shapeCache[e.k], variantCache[e.k] = "letter", false; return end
 	local base = BaseShape(e)
 	local n, fl = e.n, Flavor(e)
 	local shape, variant = base, nil
@@ -1168,10 +1169,11 @@ local function FillLetters()
 		if MLL.IsFound(e.k) and Shape(e) == "letter" then list[#list + 1] = e end
 	end
 	-- Groups: the letters, then the Green Hills of Stranglethorn pages in page order, then the
-	-- Nightmare Incursions mission orders in a tray of their own. Each group starts a new tray.
+	-- Nightmare Incursions mission orders in a tray of their own, then the letters that came by mail. Each group starts a new tray.
 	local function Group(e)
 		if e.n:find("^Green Hills of Stranglethorn") then return 2 end
 		if e.n:find("^Nightmare Incursions") then return 3 end
+		if e.c == "mail" then return 4 end
 		return 1
 	end
 	local function PageNo(e)
@@ -1218,7 +1220,7 @@ local function FillLetters()
 			local fs = letterHeads[g] or child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 			letterHeads[g] = fs
 			fs:ClearAllPoints(); fs:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD, -tray * TRAY_H - 4)
-			fs:SetText(g == 2 and "Green Hills of Stranglethorn" or "Nightmare Incursions: mission orders")
+			fs:SetText(g == 2 and "Green Hills of Stranglethorn" or g == 4 and "From the mailbox" or "Nightmare Incursions: mission orders")
 			fs:Show()
 		end
 		local h = Hash(e.k)
@@ -1249,6 +1251,7 @@ local function FillLetters()
 		s.label:SetPoint("BOTTOMLEFT", 8, 4); s.label:SetPoint("BOTTOMRIGHT", -8, 4); s.label:SetHeight(20)
 		local label = e.n:gsub("^The ", "")
 		if g == 3 then label = label:gsub("^Nightmare Incursions:%s*", "") end
+		if g == 4 then label = label:gsub("^Letter from ", "") end -- the envelope says who it is from
 		if g == 2 then label = label:gsub("^Green Hills of Stranglethorn%s*%-?%s*", ""); if label == "" then label = "Green Hills of Stranglethorn" end end
 		s.label:SetText(label)
 		s.label:Show()

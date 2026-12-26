@@ -109,7 +109,8 @@ local function LookBackItems()
 	if not (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) then return 0 end
 	local me, n = MLL.CharKey(), 0
 	for _, e in ipairs(MLL.entries) do
-		if (e.q or e.qs) and RaceFits(e) and not (MLL.db.finds[e.k] and MLL.db.finds[e.k][me]) then
+		-- letters come by mail some time after their quest: LookBackLetters (Mail.lua)
+		if (e.q or e.qs) and e.c ~= "mail" and RaceFits(e) and not (MLL.db.finds[e.k] and MLL.db.finds[e.k][me]) then
 			local why
 			if e.q and C_QuestLog.IsQuestFlaggedCompleted(e.q) then
 				local title = MLL.db.questTitles[e.q] or C_QuestLog.GetTitleForQuestID(e.q)
@@ -136,7 +137,7 @@ function MLL.LookBack(announce)
 	end
 	if not (C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs) then return end
 	UndoWrongRace()
-	local items = LookBackItems()
+	local items = LookBackItems() + (MLL.LookBackLetters and MLL.LookBackLetters() or 0)
 	if items > 0 then
 		MLL.Print(string.format("%d lore piece%s from quests you have done: added to your library as found.",
 			items, items == 1 and "" or "s"))
