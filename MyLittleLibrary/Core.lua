@@ -565,11 +565,12 @@ MLL.eventFrame = ev
 local handlers = {}
 MLL.handlers = handlers
 ev:SetScript("OnEvent", function(_, event, ...)
-	local h = handlers[event]
-	if h then h(...) end
+	for _, h in ipairs(handlers[event] or {}) do h(...) end
 end)
+-- Several files (or parts of one) may listen to the same event: each is called, in the order they asked.
 function MLL.On(event, fn)
-	handlers[event] = fn
+	handlers[event] = handlers[event] or {}
+	table.insert(handlers[event], fn)
 	ev:RegisterEvent(event)
 end
 
