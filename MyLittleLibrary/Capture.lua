@@ -209,6 +209,34 @@ MLL.On("ITEM_TEXT_BEGIN", function()
 	}
 end)
 
+local TurnSoon
+
+-- Automatic page turning is off by default; the first text with several pages asks, once, whether to turn it on.
+StaticPopupDialogs["MYLITTLELIBRARY_AUTOPAGES"] = {
+	text = "My Little Library\n\nDo you want to turn auto page turning on?\n\nIt flips through every page when you open a book, so the whole text is kept. You can change this later in the settings.",
+	button1 = YES or "Yes",
+	button2 = NO or "No",
+	OnAccept = function()
+		MLL.db.settings.autoPages = true
+		local s = session
+		if s and s.maxPage > 0 and ItemTextHasNextPage() then -- the book is still open: keep the rest of it now
+			s.turning = "forward"
+			TurnSoon(s)
+		end
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+}
+
+local function AskAutoPages(s)
+	local set = MLL.db.settings
+	if set.autoPagesAsked or s.creator then return end
+	if set.autoPages then set.autoPagesAsked = true; return end -- already turned on by hand
+	if ItemTextHasNextPage() and StaticPopup_Show("MYLITTLELIBRARY_AUTOPAGES") then set.autoPagesAsked = true end
+end
+
 -- Automatic page turning: forward to the end once, then back to page one, one turn per frame.
 -- [game, 1.60.1.71619] Never turn a page inside the ITEM_TEXT_READY handler: READY for the new page fires
 -- inside the call, so the turns nest and a long text (Belamoore's Research Journal, 19 pages) crashes the client.
@@ -228,7 +256,7 @@ local function TurnPage(s)
 	end
 end
 
-local function TurnSoon(s)
+function TurnSoon(s)
 	if s.turnWaiting or s.turning == "done" or not MLL.db.settings.autoPages or s.creator then return end
 	s.turnWaiting = true
 	C_Timer.After(0, function()
@@ -249,6 +277,7 @@ MLL.On("ITEM_TEXT_READY", function()
 	end
 	Commit()
 
+	AskAutoPages(s)
 	TurnSoon(s)
 end)
 

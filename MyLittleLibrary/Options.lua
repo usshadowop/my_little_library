@@ -40,7 +40,7 @@ local OPTIONS = {
 	  get = function() return S().readMarks end,
 	  set = function(v) S().readMarks = v; if MLL.RefreshReadMarks then MLL.RefreshReadMarks() end end },
 	{ key = "autoPages", label = "Turn pages automatically",
-	  tip = "When you open a book, turn through every page so the whole text is kept.",
+	  tip = "When you open a book, turn through every page so the whole text is kept. When this is off, only the pages you turn to yourself are kept.",
 	  get = function() return S().autoPages end,
 	  set = function(v) S().autoPages = v end },
 	{ key = "skipLetters", label = "Skip letters from players",
@@ -108,7 +108,7 @@ local OPTIONS = {
 	  set = function(v) S().minimap.hide = not v; if MLL.UpdateMinimap then MLL.UpdateMinimap() end end },
 }
 
-local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, readMarks = false, autoPages = true, skipLetters = true, announce = true, popup = false, questItems = true, keepMail = true,
+local DEFAULT_OF = { scale = 1, shelfDefault = false, spoilerFree = true, ownTextOnly = false, useMaterials = true, paginate = false, readerAnim = true, readMarks = false, autoPages = false, skipLetters = true, announce = true, popup = false, questItems = true, keepMail = true,
 	allFlavor = false, perCharacter = false, hideMissingNames = false, hideMissingPlaces = false, mapEnabled = true, mapFound = true,
 	mapMissing = false, minimap = true }
 

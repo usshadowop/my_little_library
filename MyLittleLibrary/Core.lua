@@ -51,7 +51,7 @@ for i, c in ipairs(MLL.CATEGORIES) do c.order = i; MLL.CAT[c.key] = c end
 
 local DEFAULTS = {
 	perCharacter = false,   -- false: a piece any of your characters read counts as found
-	autoPages = true,       -- turn through every page when a text opens, so all of it is kept
+	autoPages = false,      -- turn through every page when a text opens, so all of it is kept (off since 1.14; asked once, Capture.lua)
 	skipLetters = true,     -- don't keep player-written letters (mail)
 	keepMail = true,        -- keep letters from people of Azeroth and events when opened at a mailbox (Mail.lua)
 	announce = true,        -- chat line (your own chat window only) when something new goes into the library
@@ -597,6 +597,9 @@ MLL.On("ADDON_LOADED", function(name)
 	db.settings.hideNamesDefaultOn = true
 	-- 1.1.2: the red read checks became off by default (Jon, 19 Dec); switch them off once for existing installs too.
 	if not db.settings.readMarksDefaultOff then db.settings.readMarks = false; db.settings.readMarksDefaultOff = true end
+	-- 1.14: automatic page turning became off by default (Jon, 29 Dec); switch it off once for existing installs too.
+	-- The first book with several pages asks whether to turn it on (Capture.lua).
+	if not db.settings.autoPagesDefaultOff then db.settings.autoPages = false; db.settings.autoPagesDefaultOff = true end
 	MLL.db = db
 	MLL.ApplyOwnTextOnly()
 	BuildIndex()
