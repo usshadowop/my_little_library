@@ -209,6 +209,34 @@ MLL.On("ITEM_TEXT_BEGIN", function()
 	}
 end)
 
+-- Automatic page turning: forward to the end once, then back to page one, one turn per frame.
+-- [game, 1.60.1.71619] Never turn a page inside the ITEM_TEXT_READY handler: READY for the new page fires
+-- inside the call, so the turns nest and a long text (Belamoore's Research Journal, 19 pages) crashes the client.
+local function TurnPage(s)
+	if session ~= s or not MLL.db.settings.autoPages or s.creator then return end -- closed, or another text
+	local page = ItemTextGetPage and ItemTextGetPage() or 1
+	if s.turning == nil and page == 1 and ItemTextHasNextPage() then s.turning = "forward" end
+	if s.turning == "forward" then
+		if ItemTextHasNextPage() then
+			ItemTextNextPage()
+			return
+		end
+		s.turning = (page > 1) and "back" or "done"
+	end
+	if s.turning == "back" then
+		if page > 1 then ItemTextPrevPage() else s.turning = "done" end
+	end
+end
+
+local function TurnSoon(s)
+	if s.turnWaiting or s.turning == "done" or not MLL.db.settings.autoPages or s.creator then return end
+	s.turnWaiting = true
+	C_Timer.After(0, function()
+		s.turnWaiting = nil
+		TurnPage(s)
+	end)
+end
+
 MLL.On("ITEM_TEXT_READY", function()
 	local s = session
 	if not s then return end
@@ -221,19 +249,7 @@ MLL.On("ITEM_TEXT_READY", function()
 	end
 	Commit()
 
-	if not MLL.db.settings.autoPages or s.creator then return end
-	-- Turn forward to the end once, then back to page one.
-	if s.turning == nil and page == 1 and ItemTextHasNextPage() then s.turning = "forward" end
-	if s.turning == "forward" then
-		if ItemTextHasNextPage() then
-			ItemTextNextPage()
-		else
-			s.turning = (page > 1) and "back" or "done"
-		end
-	end
-	if s.turning == "back" then
-		if page > 1 then ItemTextPrevPage() else s.turning = "done" end
-	end
+	TurnSoon(s)
 end)
 
 MLL.On("ITEM_TEXT_CLOSED", function()
