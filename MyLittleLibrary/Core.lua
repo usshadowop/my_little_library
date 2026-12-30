@@ -602,6 +602,17 @@ MLL.On("ADDON_LOADED", function(name)
 	if not db.settings.autoPagesDefaultOff then db.settings.autoPages = false; db.settings.autoPagesDefaultOff = true end
 	MLL.db = db
 	MLL.ApplyOwnTextOnly()
+	-- 1.15: opening a blank page used to mark the piece as read. Take those marks off, once: pieces with
+	-- nothing to read, and the ones that were blank until their quest's words were added (DataQuestText.lua).
+	if not db.blankReadsCleared then
+		for k in pairs(db.read or {}) do
+			local t = db.texts[k]
+			local own = t and ((t.pages and next(t.pages)) or t.flavor)
+			local bundled = MLL.ALL_FLAVOR[k] or (MLL.ALL_TEXT[k] and not (MLL.QUEST_TEXT and MLL.QUEST_TEXT[k]))
+			if not own and not bundled then db.read[k] = nil end
+		end
+		db.blankReadsCleared = true
+	end
 	BuildIndex()
 	if MLL.OnLoaded then MLL.OnLoaded() end
 	if MLL.SetupOptions then MLL.SetupOptions() end

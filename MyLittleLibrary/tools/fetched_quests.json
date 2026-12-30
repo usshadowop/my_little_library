@@ -1,0 +1,458 @@
+{
+"1": {
+"t": "The \"Chow\" Quest (123)aa",
+"g": "Kill Kobold Vermin, 2 of em.",
+"d": "$Tpunk;!  Kill Kobold Vermin, 2 of em. NEW TEST AGAIN",
+"items": []
+},
+"2": {
+"t": "Sharptalon's Claw",
+"g": "Bring Sharptalon's Claw to Senani Thunderheart at Splintertree Post, Ashenvale.",
+"d": "The mighty hippogryph Sharptalon has been slain, with the claw of the felled beast serving as a testament to your victory.  Senani Thunderheart at the Splintertree Post will no doubt be interested in seeing this trophy as proof of your deeds.",
+"items": [
+16305
+]
+},
+"23": {
+"t": "Ursangous's Paw",
+"g": "Bring Ursangous's Paw to Senani Thunderheart at Splintertree Post, Ashenvale.",
+"d": "<The paw of the mighty bear Ursangous is your trophy for this part of the Ashenvale Hunt.  On the paw is a small quarter-crescent emblem; the significance of the emblem remains a mystery.\n\nThe paw should be brought to Senani Thunderheart in Splintertree Post to prove that you have bested the mighty creature and completed this portion of the hunt.>",
+"items": [
+16303
+]
+},
+"24": {
+"t": "Shadumbra's Head",
+"g": "Bring Shadumbra's Head to Senani Thunderheart at Splintertree Post, Ashenvale.",
+"d": "The once swift Shadumbra now lies still as you claim victory over it.  The head of the slain nightsaber is a fitting trophy for this fight of the Ashenvale Hunt.  Senani Thunderheart at Splintertree Post will want to see such a trophy to award you credit for this part of the Ashenvale Hunt.",
+"items": [
+16304
+]
+},
+"123": {
+"t": "The Collector",
+"g": "Go to Marshal Dughan in Goldshire and give him The Collector's Schedule",
+"d": "This note is a schedule with a list of days and times when a person -- described only as \"The Collector\" -- will receive a shipment of gold from the mines in Elwynn Forest.\n\nFrom the schedule, it looks as if the Collector resides near the Brackwell Pumpkin Patch in eastern Elwynn.\n\nThis sounds important.  You should report it to Marshal Dughan in Goldshire.",
+"items": [
+1307,
+2223
+]
+},
+"184": {
+"t": "Furlbrow's Deed",
+"g": "Bring Furlbrow's Deed to Farmer Furlbrow.",
+"d": "This is the deed to an expanse of farmlands within Westfall.  It is signed by a Theodore Furlbrow and cosigned by his wife, Verna.  And on the back of the deed are hastily scrawled words:\n\n\"We leaned on Furlbrow and got his deed.  Thought it might be handy if you wanted to forge one of these for your own place.\n\nThe Furlbrows won't give us trouble.  Last I saw them they were on their way out of Westfall, stuck with a broken wagon.\"\n\nYou think the Furlbrows might want their deed back...",
+"items": [
+1972,
+1971,
+5057,
+4656
+]
+},
+"337": {
+"t": "An Old History Book",
+"g": "Return the book: The History of Stormwind, to the Stormwind Library.",
+"d": "Although the cover of this book is marred by scratches and caked with mud, the words \"The History of Stormwind\" can still be read along its spine.  Upon opening the book, the seal of the Stormwind Library is clearly stamped on the book's first page.\n\nIt looks like someone checked out this book, and never returned it...",
+"items": [
+2794
+]
+},
+"351": {
+"t": "Find OOX-17/TN!",
+"g": "Bring the distress beacon to Oglethorpe's homing robot.",
+"d": "You have uncovered some sort of strange, egg-shaped device made from metal.  Fiddling with one of its knobs springs the egg to life, as it opens up into some sort of gnomish robotic contraption!  A voice from inside the robotic egg crackles to life.\n\n\"The name's Oglethorpe, and my homing robot has gone missing!  I will reward you for its recovery!  Please take this beacon to the robot.  Excellent, I now have computed the coordinates for you!  It crashed near the Gaping Chasm in Tanaris!\"",
+"items": [
+10398,
+8623
+]
+},
+"361": {
+"t": "A Letter Undelivered",
+"g": "Find Yvette Farthing, and deliver to her the letter from Thurman Agamand.",
+"d": "This is a letter written by Thurman, the eldest son of Gregor Agamand.  It is addressed to an Yvette Farthing, though it does not appear to have reached her...",
+"items": [
+2839,
+2837
+]
+},
+"485": {
+"t": "Find OOX-09/HL!",
+"g": "Take the distress beacon to Oglethorpe's homing robot at the head of the river in the Hinterlands, near Skulk Rock.",
+"d": "You have uncovered some sort of strange, egg-shaped device made from metal.  Fiddling with one of its knobs springs the egg to life, as it opens up into some sort of gnomish robotic contraption!  A voice from inside the robotic egg crackles to life.\n\n\"My name's Oglethorpe Obnoticus, and my homing robot has crashed!  I will reward you for its recovery; please take this beacon to the robot!\"\n\n\"I now have computed the coordinates of the robot for you; it crashed at the head of the river near Skulk Rock!\"",
+"items": [
+10398,
+8704
+]
+},
+"522": {
+"t": "Assassin's Contract",
+"g": "Bring the Assassin's Contract to Magistrate Maleb in Southshore.",
+"d": "This is a contract for the assassination of Magistrate Henry Maleb.  It was sealed and stamped in red wax, using a distinctive signet ring.",
+"items": [
+3668
+]
+},
+"594": {
+"t": "Message in a Bottle",
+"g": "Find the author of the message in a bottle.",
+"d": "The note reads, in fairly good handwriting:\n\nTo any that can aid me-\n\nPlease, my need for help is dire. A great Skymane holds me captive on an island in the South Seas.\n\nThe stars at night are foreign to me and obscured by the jungle trees, but on the clearest days I see Wild Shore to the northwest, and what seem to be large sailing ships to the southwest.\n\nI beg of you, my would-be savior, please help me.",
+"items": [
+4098
+]
+},
+"624": {
+"t": "Cortello's Riddle",
+"g": "Solve the riddle!",
+"d": "There is an ornate, well-traveled bridge\nEast of Deadwind and south of Redridge\nUnderneath there waits something for you\nSome call it a hint, others a clue\nThere it will lie for endless tomorrows\nBiding its time in the Swamp of Sorrows",
+"items": [
+11324
+]
+},
+"635": {
+"t": "Crystal in the Mountains",
+"g": "Find the crystal from your vision.",
+"d": "This shard pulses as you hold it...\n\nYou feel a sense of pleading coming from the shard, as if someone is trying to communicate, someone who desperately needs your help.\n\nA vision appears in your mind - of the northern mountains of Arathi, and of a brilliant crystal jutting from the earth there.\n\nYou feel drawn to that place.",
+"items": [
+4614
+]
+},
+"637": {
+"t": "Sully Balloo's Letter",
+"g": "Deliver Sully Balloo's Letter to Sara Balloo.",
+"d": "The waterlogged and war-torn envelope dissolves in your hands, leaving you with a few pages of a letter in your grasp, written with painstaking care.\n\nThe letter is addressed to a Mrs. Sara Balloo of Ironforge and begins, \"My dear Sara....\"",
+"items": [
+4432
+]
+},
+"708": {
+"t": "The Black Box",
+"g": "Take the Corroded Black Box to the Hall of Arms in Ironforge.",
+"d": "The surface of this metallic black box is heavily pitted, as if it had been immersed in acid - it must have been sitting in the giant condor's stomach for a long time.\n\nTurning the box over, a symbol is found stamped on its bottom.  Below the symbol are the words:\n\n\"Engine #19 - Ironforge Siege Brigade\"",
+"items": [
+4613
+]
+},
+"770": {
+"t": "The Demon Scarred Cloak",
+"g": "Find someone who knows of Ghost Howl.",
+"d": "The ragged hide of Ghost Howl still bears a terrible wound, gained from the wolf's battles against the Burning Legion.\n\nPerhaps someone in Bloodhoof Village should know of Ghost Howl's demise....",
+"items": [
+4854,
+4971,
+3079
+]
+},
+"781": {
+"t": "Attack on Camp Narache",
+"g": "Bring the Bristleback Attack Plans to Chief Hawkwind in Camp Narache.",
+"d": "After carefully evaluating the map, you realize that what you discovered are the plans made by the Bristleback warchief for an extended siege on Camp Narache.\n\nSurely Chief Hawkwind could use this information!",
+"items": [
+4911,
+4850
+]
+},
+"819": {
+"t": "Chen's Empty Keg",
+"g": "Find someone who knows about Chen's Empty Keg.",
+"d": "A small placard on one of the ends of the keg says,\n\n\"Chen Stormstout-\n\nMay your spirit be raised and always raise your spirits.\"",
+"items": [
+4926,
+4952
+]
+},
+"830": {
+"t": "The Admiral's Orders",
+"g": "Take Admiral Proudmoore's Orders to Gar'Thok in Razor Hill.",
+"d": "You open the aged and weathered envelope and discover an official looking document. You recognize the seal of Admiral Proudmoore.\n\nThis looks important. Perhaps Gar'Thok, the commander of Razor Hill, would be interested in having this information.",
+"items": [
+4883
+]
+},
+"832": {
+"t": "Burning Shadows",
+"g": "Take this eye to Neeru Fireblade.",
+"d": "<Words emanate from the pendant and into your mind.>\n\nGazz'uz?\n\nGazz'uz...report!\n\nThere is word of your discovery in Skull Rock.  You must prepare for an attack!\n\nGazz'uz, I order you to speak!  Speak or I will make sure Neeru Fireblade knows of your presence, and he will descend on you with swift brutality.\n\nDo not test your skills against Neeru...\n\n...Gazz'uz, are you there...?",
+"items": [
+4903
+]
+},
+"883": {
+"t": "Lakota'mani",
+"g": "Bring the Hoof of Lakota'mani to Jorn at Camp Taurajo.",
+"d": "The Hoof of Lakota'mani is a symbol of the strength of the great kodo.",
+"items": [
+5099
+]
+},
+"884": {
+"t": "Owatanka",
+"g": "Bring Owatanka's Tailspike to Jorn at Camp Taurajo.",
+"d": "When touched, sparks fly from the tailspike of Owatanka.",
+"items": [
+5102
+]
+},
+"885": {
+"t": "Washte Pawne",
+"g": "Bring Washte Pawne's Feather to Jorn Skyseer at Camp Taurajo.",
+"d": "The feather of Washte Pawne is painful to the touch.",
+"items": [
+5103
+]
+},
+"897": {
+"t": "The Harvester",
+"g": "Bring the Harvester's Head to Jorn Skyseer.",
+"d": "This strange, insect-like creature looks outside of the natural order, as though it does not belong in the Barrens.",
+"items": [
+5138
+]
+},
+"927": {
+"t": "The Moss-twined Heart",
+"g": "Bring the Moss-twined Heart to Denalan at Lake Al'Ameth.",
+"d": "The heart of Blackmoss the Fetid is covered with a dark, oily moss.  In fact, the only way to tell this is a heart is from its slow, rhythmic beat... A beat that continues even now.\n\nPerhaps Denalan will want to see this heart.",
+"items": [
+5179
+]
+},
+"939": {
+"t": "Flute of Xavaric",
+"g": "Bring the Flute of Xavaric and 5 Jadefire Felbind samples to Eridan Bluewind in southern Felwood.",
+"d": "You study the simple wooden flute you picked up after defeating Xavaric.\n\nThe knotted wood feels solid, but it seems as if the spirals and patterns in the surface begin to spin and move as you turn it over in your hands. Suddenly, you feel a sense of dread...\n\nYou shake your head, sure that your mind is playing tricks on you.\n\nIt's possible that other satyrs carry clues as to what you have found. Bring your findings to the druid, Eridan Bluewind, that lives in southern Felwood.",
+"items": [
+11668,
+11674
+]
+},
+"968": {
+"t": "The Powers Below",
+"g": "Bring the Book: The Powers Below to Gerrig Bonegrip in the Forlorn Cavern, Ironforge.",
+"d": "Although terribly worn and scratched, the title of this book can still be read upon its cover:\n\nThe Powers Below\n\nInside the book is a listing of unpronounceable names with foreboding titles, methods of worship, and preferred sacrifices...many of which include living, humanoid creatures.\n\nOn the inside cover of the book are the words: \"Bonegrip's Runes and Dooms, The Forlorn Cavern, Ironforge.  Proprietor: Gerrig Bonegrip.\"\n\nIf Bonegrip sells books like this, perhaps he'll buy this one back.",
+"items": [
+5352
+]
+},
+"1100": {
+"t": "Lonebrow's Journal",
+"g": "Read Henrig Lonebrow's Journal.",
+"d": "You slowly open the weathered journal of Henrig Lonebrow....",
+"items": [
+5791,
+5790
+]
+},
+"1148": {
+"t": "Parts of the Swarm",
+"g": "Bring 1 Silithid Heart, 5 Silithid Talons, and 3 Intact Silithid Carapaces, to Korran at the Crossroads.",
+"d": "You inspect the carapace carefully. As you turn it over in your hands you realize that the chitinous plating is interlaced in such a way that makes it incredibly strong. It's unlike anything you've ever seen. You inspect the rest of the corpse further and realize that these creatures are very powerful and highly evolved.\n\nLooking down at the carapace again, you think that Korran would enjoy studying more of these creatures. It could help him figure out what these creatures are, and where they come from.",
+"items": [
+5855,
+5854,
+5853,
+5877
+]
+},
+"1155": {
+"t": "<NYI> <TXT> bug crystal side quest",
+"g": "x",
+"d": "x",
+"items": []
+},
+"1392": {
+"t": "Noboru the Cudgel",
+"g": "Bring Noboru's Cudgel to the leader of The Harborage in the Swamp of Sorrows.",
+"d": "Noboru has plagued the Draenei of the Harborage for months, and his cudgel is a symbol of the brutality they have suffered at the hands of the lost ones.",
+"items": [
+6196
+]
+},
+"1423": {
+"t": "The Lost Supplies",
+"g": "Bring the Lost Supplies to Quartermaster Lungertz.",
+"d": "This barrel is small yet sturdy.  Its seams are sealed with a yellow, pungent wax.  Stamped on the bottom of the barrel are the words:\n\nQUARTERMASTER LUNGERTZ\n\nNETHERGARDE KEEP",
+"items": [
+6172,
+8839,
+6827
+]
+},
+"1480": {
+"t": "The Corrupter",
+"g": "Bring the Flayed Demon Skin to Maurin Bonesplitter in Desolace.",
+"d": "The torn skin smells rotten, and is remarkably pliable for something that appears to be dry and fragile.\n\nAs you unroll it, you can clearly see the red markings of some kind of language on one side. At the bottom of the skin is a very clear symbol that you guess is a signature of some kind.\n\nPerhaps it is something Maurin could tell you more about?",
+"items": [
+20310
+]
+},
+"1642": {
+"t": "The Tome of Divinity",
+"g": "Speak to Duthorian Rall in Stormwind.",
+"d": "In all things, a paladin must reflect the Light which supplements our strength. To strive to be divine for one of our kind does not mean we strive for godhood--we strive to be good in all actions.\n\nAlthough called upon to smite evil in these harsh times, you must always remember that it's aiding others that will truly set you apart from the citizens of Azeroth. Compassion, patience, bravery--these things mean as much to a paladin as strength in battle.\n\nKnow this well, and never forget it.",
+"items": []
+},
+"1649": {
+"t": "The Tome of Valor",
+"g": "Speak to Duthorian Rall in Stormwind.",
+"d": "Valor, and all the virtues that go along with it, are like rare minerals: you must cherish them when you find them because of their value, but you must also take time to harvest them... refine them. When mixed together properly, a strong alloy is formed, sometimes unbreakable by even the most powerful blows.\n\nThis strength, your faith, your bravery, must be tested. You must learn to never lose faith and realize that with the power of the Light, you can overcome things that most others cannot.",
+"items": []
+},
+"1918": {
+"t": "The Befouled Element",
+"g": "Bring the Befouled Water Globe to Mastok Wrilehiss at Splintertree Post, Ashenvale.",
+"d": "The slain elemental has produced an intensely glowing globe of water.  The contents of the globe are, at best, disgusting.  It would be safe to assume that whatever has befouled the water of Mystral Lake is most likely present in the water of the globe.\n\nIt's not exactly common knowledge who might be interested in such a find; perhaps the person who originally sent you out to the lake, Mastok Wrilehiss at Splintertree Post, might have an idea.",
+"items": [
+16408
+]
+},
+"2198": {
+"t": "The Shattered Necklace",
+"g": "Search for the original creator of the shattered necklace to learn of its potential value.",
+"d": "You have found a tarnished necklace, though the tarnish belies intricate and magical craftsmanship.  The necklace has been shattered, as its setting appears to be missing three gems.  On the underside of the necklace is the faint imprint of the city seal for Ironforge.  Below the seal are three tiny, engraved letters: \"TdK\".\n\nIf there is anything to be gleaned from the necklace, you will need to learn about its origins.  Perhaps the seal and the initials are a start...",
+"items": [
+7666
+]
+},
+"2766": {
+"t": "Find OOX-22/FE!",
+"g": "Take the distress beacon to Oglethorpe's homing robot in a cave near Feral Scar Vale.",
+"d": "You have uncovered some sort of strange, egg-shaped device made from metal.  Fiddling with one of its knobs springs the egg to life, as it opens up into some sort of gnomish robotic contraption!  A voice from inside the robotic egg crackles to life.\n\n\"My name's Oglethorpe Obnoticus, and my homing robot has crashed!  I will reward you for its recovery; please take this beacon to the robot!\"\n\n\"I now have computed the coordinates of the robot for you; it is in a cave near Feral Scar Vale!\"",
+"items": [
+10398,
+8705
+]
+},
+"2876": {
+"t": "Ship Schedules",
+"g": "Report the Ship Schedules to an authority in Steamwheedle Port.",
+"d": "This scroll contains the schedules of shipments between Steamwheedle Port and Booty Bay. Both past and future shipments are included, along with ship names, with large 'X's next to some ships' journeys, and annotations like \"GREAT LOOT\" and \"HARD FIGHT\" next to others.\n\nSomeone at Steamwheedle Port would want to see this document.",
+"items": [
+9250
+]
+},
+"2882": {
+"t": "Cuergo's Gold",
+"g": "Find Cuergo's gold!",
+"d": "This map shows a stretch of beach with a southern face.  Below the map are words, elegantly written...\n\n\nSouth of Wheedle\nSouth of home\nFind a mast and flag and bones\nDig you there, if you be bold\nDig and claim Cuergo's gold!\nA key you'll need and a key you'll see\nThe men you face take blood as fee.",
+"items": [
+9360,
+9964,
+10997,
+16847,
+4398,
+9276,
+9252,
+9253,
+9251,
+9254,
+9265,
+9275,
+1982,
+14549,
+9359
+]
+},
+"2945": {
+"t": "Grime-Encrusted Ring",
+"g": "Figure out a way to remove the grime from the Grime-Encrusted Ring.",
+"d": "You have uncovered what appears to be a ring from the corpse of one of the Dark Iron dwarves.  It is difficult to tell what kind of ring it is, however; dirt and hardened residue cake the item completely, making wearing it impossible.  You think you can make out the slight luster of precious metal and maybe even the glint of a gem under the residue.\n\nIf you are going to make use of this ring, you are going to need to find something to get the hardened residue off of it.",
+"items": [
+9538,
+9326
+]
+},
+"2978": {
+"t": "The Gordunni Scroll",
+"g": "Bring the Gordunni Scroll to Rok Orhan in Camp Mojache.",
+"d": "Picking up the soiled scroll, you notice that it seems to be depicting some sort of meeting or ceremony. Rok Orhan would be interested in this scroll, and what it might mean to the Gordunni.",
+"items": [
+9370
+]
+},
+"3181": {
+"t": "The Horn of the Beast",
+"g": "Take Margol's Gigantic Horn to Mountaineer Pebblebitty.",
+"d": "The gigantic horn has numerous scratches and cracks. An unusual metal object is lodged into the rough surface.\n\nUpon further examination, you notice that the metal is actually a broken axe head. On the metal, the following words are etched:\n\nProperty of Mountaineer Pebblebitty.\n\nWhen you try and dislodge the broken axe head, it shatters into a million pieces.\n\nWoops!",
+"items": [
+10005
+]
+},
+"3482": {
+"t": "<NYI> <TXT> The Pocked Black Box",
+"g": "Take this box to Kravel.",
+"d": "This is the horde version of the black box quest.",
+"items": [
+10590
+]
+},
+"3513": {
+"t": "The Runed Scroll",
+"g": "Take the Runed Scroll to the northern guard tower in the Barrens.",
+"d": "The official-looking scroll is wrapped tightly with a silvery ribbon. You're sure someone would be interested in seeing this, but who?\n\nThere is an outpost close to the Ashenvale border to the north, and if the information on this scroll involves the night elves, this would be the place to take it.",
+"items": [
+10621
+]
+},
+"4264": {
+"t": "A Crumpled Up Note",
+"g": "You may have just stumbled on to something that Marshal Windsor would be interested in seeing. There may be hope, after all.",
+"d": "The note has stains covering its surface. The text is barely legible, but you make out the following:\n\n...sweet irony...\n\n...the fall of the broken Alliance...\n\n...if it were not for General Angerforge's diligence, we may have never discovered the pattern to the encryption...\n\n...Argelmach is almost done with the decryption of Windsor's notes.\n\nOur lord will rise from the depths and crush any that remain...\n\n-Emperor Dagran Thaurissan.",
+"items": [
+11446
+]
+},
+"4281": {
+"t": "Thalanaar Delivery",
+"g": "Bring the Undelivered Parcel to Falfindel Waywarder in Thalanaar.",
+"d": "This parcel of goods you found in the Woodpaw gnoll camps was supposed to be delivered to the small way-station of Thalanaar in southeastern Feralas.  Regardless of the missing courier's fate, the task of delivering the parcel remains unfinished.\n\nExamining the parcel in detail reveals a hand written name of \"Falfindel Waywarder\" on the outside of the packaging.  Perhaps this is the parcel's ultimate recipient.",
+"items": [
+11463
+]
+},
+"4451": {
+"t": "The Key to Freedom",
+"g": "Search Searing Gorge and find a use for the Grimesilt Outhouse Key you have found.",
+"d": "The small brass key looks simple enough.. The only thing that seems to make it stand out are some words scratched into the head of it:\n\n\"Dark Iron Outhouse - Do Not Duplicate.\"\n\nYou have no idea what it means or what it will lead to.",
+"items": [
+11818
+]
+},
+"4881": {
+"t": "Assassination Plot",
+"g": "Warn Kanati Greycloud at Whitereach Post of the plot to kill him.",
+"d": "The Tauren, Kanati Greycloud is bold to set up a hunting camp in Thousand Needles. We must kill him to rid this hunting camp and all who may follow him. We will converge at the small post Southwest of the Great Lift.",
+"items": []
+},
+"4882": {
+"t": "Guarding Secrets",
+"g": "Take the Blue-feathered Necklace to Trull Failbane at Bloodvenom Post.",
+"d": "You are unsure of the significance of the necklace that fell from the neck of the recently-slain wildkin. It glows brightly, slowly fading in and out.\n\nTrull Failbane might be able to tell you more, since his knowledge of the wildkin seems extensive. Perhaps you should ask him about it.",
+"items": [
+12558
+]
+},
+"5083": {
+"t": "Winterfall Firewater",
+"g": "Bring the Empty Firewater Flask to Donova Snowden in Winterspring.",
+"d": "This vial that you picked up from the Winterfall furbolg is empty, but you can detect a few drops of a strange green liquid inside; it almost glows.\n\nIs it something important?\n\nDonova Snowden would probably be able to tell you more, since she has been camped by the hot springs in Winterspring for some time now.",
+"items": [
+12771
+]
+},
+"5089": {
+"t": "General Drakkisath's Command",
+"g": "Take General Drakkisath's Command to Marshal Maxwell in Burning Steppes.",
+"d": "From the corpse of the defeated serpent you uncover what appears to be a note of some importance: A letter from his superior, General Drakkisath, concerning protocol.\n\nYour instinct tells you that you should take it to Marshal Maxwell.",
+"items": [
+12780
+]
+},
+"5123": {
+"t": "The Final Piece",
+"g": "Bring the Crudely-written Log to Donova Snowden in Winterspring.",
+"d": "The log you found on the high chief looks extensive, but after looking through a couple of the pages, you find that you cannot read the text. The markings are so crude and poorly-formed that you are not sure if anyone would be able to read them.\n\nBut perhaps Donova will be able to tell you what it says...",
+"items": [
+12842
+]
+}
+}

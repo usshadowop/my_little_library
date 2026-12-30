@@ -53,6 +53,25 @@ local function PlainText(s)
 	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+-- Does a piece have anything to read: pages or a tooltip line, the player's own or bundled?
+function MLL.HasText(e)
+	if e.parts then
+		for _, p in ipairs(e.parts) do if MLL.HasText(p) then return true end end
+		return false
+	end
+	local t = MLL.db.texts[e.k]
+	if t and ((t.pages and next(t.pages)) or t.flavor) then return true end
+	return (MLL.TEXT and MLL.TEXT[e.k] or MLL.FLAVOR and MLL.FLAVOR[e.k]) and true or false
+end
+
+-- What a blank piece says. An item that only starts a quest can't be "read" again once the quest is done.
+function MLL.NoTextLine(e)
+	if e.q or e.aq then
+		return "(No text for this piece yet. It only starts a quest: the quest's words are kept when you use it.)"
+	end
+	return "(No text kept for this piece yet: read it in game to keep it.)"
+end
+
 -- The pages of a piece in order (for the book reader, which always turns page by page);
 -- the flavour line goes at the top of page 1.
 function MLL.ReadablePages(e)
@@ -79,7 +98,7 @@ function MLL.ReadablePages(e)
 		local fl = "|cff7a4a00\"" .. flavor:gsub("^\"", ""):gsub("\"$", "") .. "\"|r"
 		out[1] = out[1] and (fl .. "\n\n" .. out[1]) or fl
 	end
-	if #out == 0 then out[1] = "(No text kept for this piece yet: read it in game to keep it.)" end
+	if #out == 0 then out[1] = MLL.NoTextLine(e) end
 	return out
 end
 
@@ -105,7 +124,7 @@ function MLL.ReadableText(e)
 			if pages[p] then parts[#parts + 1] = PlainText(pages[p]) end
 		end
 	end
-	if #parts == 0 then return "(No text kept for this piece yet: read it in game to keep it.)" end
+	if #parts == 0 then return MLL.NoTextLine(e) end
 	-- A scroll or letter is one sheet: its pages run on without dividers.
 	return table.concat(parts, IsRolled(e) and "\n\n" or "\n\n~   ~   ~\n\n")
 end
@@ -138,6 +157,7 @@ function MLL.MarkRead(e)
 		return any
 	end
 	if not (e and MLL.RealFound(e.k)) then return false end
+	if not MLL.HasText(e) then return false end -- a blank page is not reading it
 	local was = MLL.IsRead(e.k)
 	MLL.db.read[e.k] = MLL.db.read[e.k] or {}
 	local me = MLL.CharKey()
@@ -397,7 +417,7 @@ local function ShowSelected()
 	if #fl > 0 then findText = "|cff6b5a3a" .. table.concat(fl, "\n") .. "|r\n\n" end
 	if found and not t then
 		r.meta:SetText(meta)
-		r.text:SetText(findText .. "|cff999999(Its text is not in your library yet: read it again to keep it.)|r")
+		r.text:SetText(findText .. "|cff999999" .. MLL.NoTextLine(e) .. "|r")
 		r.pageText:SetText(""); r.prev:Hide(); r.next:Hide()
 	elseif found then
 		r.meta:SetText(meta)

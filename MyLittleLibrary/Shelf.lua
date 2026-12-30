@@ -160,6 +160,10 @@ local function TooltipOnly(e)
 	if e.parts then return false end
 	return TextLength(e) == 0 and Flavor(e) ~= nil
 end
+-- No pages to open: only a tooltip line, or no text at all yet.
+local function NothingToOpen(e)
+	return not e.parts and TextLength(e) == 0
+end
 
 -- Book, scroll (notes, letters, fortunes), stone tablet (plaques, stones, carved markers) or trinket
 -- (an odd object such as an apple, a pendant or a relic). Items take their shape from their icon
@@ -505,6 +509,7 @@ local function GetSpine(i)
 		local fl = Flavor(self.entry)
 		if fl then GameTooltip:AddLine("\"" .. fl:gsub("^\"", ""):gsub("\"$", "") .. "\"", 1, 0.82, 0, true) end
 		if self.noRead then
+			if not fl and self.entry.c ~= "wanted" then GameTooltip:AddLine("No text for this piece yet", 0.6, 0.6, 0.6) end
 			GameTooltip:AddLine("Shift-click to open in the library", 0.5, 0.8, 1)
 		else
 			GameTooltip:AddLine("Click to read", 0.5, 0.8, 1); GameTooltip:AddLine("Shift-click to open in the library", 0.5, 0.8, 1)
@@ -680,7 +685,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		s.entry = e
 		s.flat = flat
 		s.lean = lean and leanL or nil
-		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
+		s.noRead = NothingToOpen(e) -- only a tooltip line, or no text yet: nothing to open
 		s:SetSize(w, ht)
 		s:ClearAllPoints()
 		s:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD + (flat and (pileX + (h % 5)) or x), -(row * SHELF_H) + BOARD_H + lift)
@@ -1008,7 +1013,7 @@ local function FillScrolls()
 		local s = GetSpine(i)
 		HideLines(s)
 		s.flat = nil
-		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
+		s.noRead = NothingToOpen(e) -- only a tooltip line, or no text yet: nothing to open
 		s.band1:Show(); s.band2:Show(); s.bg:SetVertexColor(1, 1, 1)
 		s.entry = e
 		s:SetSize(w, ht)
@@ -1072,7 +1077,7 @@ local function FillScrolls()
 		local s = GetSpine(base + j)
 		HideLines(s)
 		s.flat = nil
-		s.noRead = TooltipOnly(e)
+		s.noRead = NothingToOpen(e)
 		s.entry = e
 		s:SetSize(SLIP_W, SLIP_H + 2)
 		s:ClearAllPoints()
@@ -1122,7 +1127,7 @@ local function FillScrolls()
 				local s = GetSpine(#list + nSlips + j)
 				HideLines(s)
 				s.flat = nil
-				s.noRead = TooltipOnly(e)
+				s.noRead = NothingToOpen(e)
 				s.entry = e
 				s:SetSize(SLIP_W, SLIP_H)
 				s:ClearAllPoints()
@@ -1227,7 +1232,7 @@ local function FillLetters()
 		local s = GetSpine(i)
 		HideLines(s)
 		s.flat = nil
-		s.noRead = TooltipOnly(e) -- only a tooltip line: hover shows it, nothing to open
+		s.noRead = NothingToOpen(e) -- only a tooltip line, or no text yet: nothing to open
 		s.entry = e
 		s:SetSize(ENV_W, ENV_H)
 		s:ClearAllPoints()
@@ -1289,7 +1294,7 @@ local function FillMaps()
 		local s = GetSpine(i)
 		HideLines(s)
 		s.flat = nil
-		s.noRead = TooltipOnly(e)
+		s.noRead = NothingToOpen(e)
 		s.entry = e
 		s:SetSize(MAP_W, MAP_H + 16)
 		s:ClearAllPoints()
