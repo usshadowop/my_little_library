@@ -758,7 +758,7 @@
 "79358": {
 "t": "Storm, Earth, and Fire",
 "g": "Collect 5 Twisted Fire Totems, 5 Twisted Earth Totems, 5 Twisted Air Totems, and 5 Twisted Water Totems for Veyric Thunderhame in Arathi Highlands.",
-"d": "Floodin' the Thousand Needles is no small feat, <name>. If I hadn't felt the elements' outrage meself, I'd have never believed it. But here we are. The quilboar aren't the first tae weaponize the elements irresponsibly, and they won't be the last. If we want to prepare our own counter-ritual, we'll need a better understanding of these twisted elements. Take this book. It details the many denizens of Azeroth and how they practice shamanism. If you can learn from them, maybe we can find a solution."
+"d": "Floodin' the Thousand Needles is no small feat, <name>. If I hadn't felt the elements' outrage meself, I'd have never believed it. But here we are.\n\nThe quilboar aren't the first tae weaponize the elements irresponsibly, and they won't be the last. If we want to prepare our own counter-ritual, we'll need a better understanding of these twisted elements. Take this book. It details the many denizens of Azeroth and how they practice shamanism.\n\nIf you can learn from them, maybe we can find a solution."
 },
 "79362": {
 "t": "Grant's Shield",
@@ -793,7 +793,7 @@
 "89340": {
 "t": "Preposterously Prosed Postage",
 "g": "Finish the delivery.",
-"d": "To the Esteemed Head Chef of New Avalon: Carrie Hearthfire, I trust this letter finds you in good spirits! Your departure from Hearthglen has left a hole in our hearts, and in our stomachs. Not a day passes by without a complaint of the morning gruel, yearning for the next delightful meal. To that end we are planning a banquet; one which we intend to serve only the finest dishes in Lordaeron: yours. An escorted caravan will arrive in a fortnight. You and your meals ought best be prepared."
+"d": "To the Esteemed Head Chef of New Avalon: Carrie Hearthfire,\n\nI trust this letter finds you in good spirits! Your departure from Hearthglen has left a hole in our hearts, and in our stomachs. Not a day passes by without a complaint of the morning gruel, yearning for the next delightful meal.\n\nTo that end we are planning a banquet; one which we intend to serve only the finest dishes in Lordaeron: yours.\n\nAn escorted caravan will arrive in a fortnight. You and your meals ought best be prepared."
 },
 "91740": {
 "t": "Croaky's Head",
@@ -888,6 +888,111 @@
 "95356": {
 "t": "Letter of Recommendation: Alchemy",
 "g": "Find a master alchemist willing to teach you how to craft this legendary ritual component.",
-"d": "To Whom it May Concern, The bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master alchemist. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist. Please consider aiding them in acquiring a \"Vessel of Transmutation\", the details of which will be discussed between you two."
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master alchemist. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Transmutation\", the details of which will be discussed between you two."
+},
+"95357": {
+"t": "Letter of Recommendation: Blacksmithing",
+"g": "Find a master blacksmith willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master blacksmith. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Binding\", the details of which will be discussed between you two."
+},
+"95358": {
+"t": "Letter of Recommendation: Enchanting",
+"g": "Find a master enchanter willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master enchanter. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Resonance\", the details of which will be discussed between you two."
+},
+"95359": {
+"t": "Letter of Recommendation: Engineering",
+"g": "Find a master engineer willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master engineer. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Convergence\", the details of which will be discussed between you two."
+},
+"95360": {
+"t": "Letter of Recommendation: Leatherworking",
+"g": "Find a master leatherworker willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master leatherworker. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Renewal\", the details of which will be discussed between you two."
+},
+"95361": {
+"t": "Letter of Recommendation: Tailoring",
+"g": "Find a master tailor willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern,\n\nThe bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master tailor. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist.\n\nPlease consider aiding them in acquiring a \"Vessel of Veiling\", the details of which will be discussed between you two."
+},
+"95534": {
+"t": "Strahnbrad Mystery",
+"g": "Solve the mystery of Strahnbrad and report your findings in town in Hillsbrad.",
+"d": "<The note is singed in places, but is still readable.>\n\nRumor has it those old bellows have a mind of their own, springing to life when no one is watching. I don't care if it's a ghost story, you'd better get to the bottom of it before I return.\n\nThere's great power in Strahnbrad, I know it.\n\n< The rest of the note is singed and torn, as if burnt by fire magic. >"
+},
+"95884": {
+"t": "The Offering Stone",
+"g": "Find the Offering Stone in Beren's Peril in Silverpine Forest.",
+"d": "<The scrap of note is mostly illegible. What is still readable, however, are notes about preparations for an offering. An offering stone is mentioned, as well as a ritual. Perhaps you can find this offering stone nearby.>"
+},
+"95935": {
+"t": "Hail the Dragonslayer",
+"g": "Take the Head of Scaldaron to Cedric Dalton at the Southern Watch.",
+"d": "The dragon's head is all teeth, scale, and ash--a grisly prize taken from a grisly creature. Holding it, you feel the heat of its last fiery breath still radiating from its mouth. While the threat Scaldaron once posed is no more, the sentries at the Southern Watch ought to know about what happened here."
+},
+"96137": {
+"t": "Ira's Dagger",
+"g": "Defeat 10 Young Black Ravagers and 7 Black Ravagers then return to Sirra Von'Indi in Darkshire for more information.",
+"d": "A small dagger belonging to the self-appointed ranger, Ira, who kept the forests safe by preventing the beasts within from attacking travelers. With Ira's spirit still wandering the woods, perhaps her unfinished business was to clear out the worg that continue to claim victims throughout the forest."
+},
+"96138": {
+"t": "Merrick's Bow",
+"g": "Defeat 8 Splinter Fist Warriors and 4 Splinter Fist Taskmasters then return to Sirra Von'Indi in Darkshire for more information.",
+"d": "A bow left by the spirit of Merrick Valor, famed Watcher who prided himself on keeping the roads safe from encroaching enemies. With Merrick's spirit still wandering the roads, perhaps his unfinished business was to clear out invaders near his home in Raven Hill. The ogres south of town may be what's troubling his spirit."
+},
+"96265": {
+"t": "Secret of the Barrow Deeps",
+"g": "Take the Corrupted Gemstone to Thera Duskwhisper in Winterspring.",
+"d": "<The corrupted shards combine into a gem seething with tainted power. The Watchers will want to see this.>"
+},
+"96876": {
+"t": "Ukor's Lost Pack",
+"g": "Return the pack to Ukor in southern Durotar.",
+"d": "The pack has the name \"Ukor\" crudely stitched along the flap."
+},
+"96877": {
+"t": "Halikor's Hoof",
+"g": "Deliver Halikor's Hoof to Orgrimmar.",
+"d": "The enormous hoof serves as proof of your victory over the mighty lizard."
+},
+"97236": {
+"t": "Fang of Githyiss",
+"g": "Deliver the Fang of Githyiss to someone interested in the study of spiders in Aldrassil.",
+"d": "A fresh specimen from a beast of this size is quite a find. Perhaps someone in Aldrassil familiar with the study of spiders would be interested in the fang."
+},
+"97281": {
+"t": "A Simmering Storm",
+"g": "Bring the Dull Stormy Orb to Rezlak near Drygulch Ravine.",
+"d": "<Before you is a strange orb with a dull surface. When picked up a small electrical current seems to vibrate from within. Upon closer inspection, it looks as if a dark mist swirls within and every so often a small electrical spark can be seen. It is clear the harpy was using it for some purpose. Perhaps Rezlak would be interested in this object?>"
+},
+"97288": {
+"t": "Unending Torment",
+"g": "Deliver the Abominable Head to Master Apothecary Faranell within the Undercity.",
+"d": "<As the creature falls, its head comes toppling off. It seems as if it has been reattached several times, and the connection gets weaker with each reconnection. Someone in the Undercity would know more about this unique abomination.>"
+},
+"97821": {
+"t": "Mirage Mirror",
+"g": "Find someone in the Badlands that would be interested in this discovery.",
+"d": "<Upon the elemental's demise, a relic fell from its core that glimmered in the sand. As it was tilted in your hands, the reflection of the surrounding environment obscured it from your own view. Only once you saw a cracked surface that warped the reflection was it clearly visible again. Perhaps someone would be interested in this discovery.>"
+},
+"98028": {
+"t": "Baron Marinous",
+"g": "Bring the Clouded Water Globe to Onu at the Grove of the Ancients in Darkshore.",
+"d": "All that remains of the powerful elemental is a globe of what seems to be pure water, clouded by some unknown substance. The edges of the sphere seem to be clear until you turn it--as if the cloud actively prevents you from peering within. Whatever happened to it--and to the ruins it was guarding--is still active in some way. Only Onu, the Ancient of Lore at the Grove of the Ancients to the far south, would have a chance at knowing more."
+},
+"98247": {
+"t": "Shipping Label",
+"g": "Deliver the Shipping Label to someone at the Azeroth Commerce Authority trade hub in Redridge Mountains.",
+"d": "<A torn shipping label can be found on the side of the now fully stocked crate. Though the intended recipient is torn off, details of its origin still remain. \"Property of the Azeroth Commerce Authority. Please return empty crates or unfulfilled shipments to our local trade hub at the Three Corners crossroads in Redridge Mountains. Couriers will be compensated for their time and travel.\" Beside the text is a crudely drawn map of the area near the aforementioned destination.>"
+},
+"98424": {
+"t": "Fizsprocket's Notes",
+"g": "Collect the rest of Supervisor Fizsprocket's pages inside The Venture Co. Mine and bring them to Morin Cloudstalker near Bloodhoof Village.",
+"d": "Some particularly worn papers are held separately, folded in Fizsprocket's inside breast pocket. They seem to detail important information that could be used against the Venture Co. and its operations in the region. It would be prudent to look for more before returning to Morin Cloudstalker."
+},
+"98471": {
+"t": "Message from the Supreme Magister",
+"g": "Meet Elaadrin Evengale at the cliffs overlooking The Uplands in Alterac Mountains.",
+"d": "Greetings, <name>. \n\nI have an assignment for you that is of the utmost priority. Please meet me in the mountains called Alterac, northwest of the village known as Strahnbrad. I will meet you at the cliff overlooking the Uplands valley.\n\nCome alone, and tell no one."
 }
 }

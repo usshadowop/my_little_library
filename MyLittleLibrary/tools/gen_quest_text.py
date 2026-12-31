@@ -13,7 +13,10 @@ addon = sys.argv[1]
 def read(name): return open(os.path.join(addon, name), encoding="utf-8").read()
 quests = json.loads(read("tools/fetched_quests.json"))
 # Developers' placeholders, not the words the game shows: 1 "The Chow Quest", 1155 and 3482 "<NYI>",
-# 95331 "REUSE ME". Wowhead has no page at all for 82070 and 92908.
+# 95331 "REUSE ME". Wowhead has no page at all for 82070, 92908, 98468, 98472 and 99043.
+# Paragraph breaks: the newer quest pages use line feeds, not <br>, and the first fetch dropped them. 98471, 89340,
+# 79358 and 95534 were fetched again with them; 95356 to 95361 follow 95357's page; the other quests over 10000
+# still read as one paragraph.
 PLACEHOLDER = {1, 1155, 3482, 95331}
 
 text = read("DataText.lua")
