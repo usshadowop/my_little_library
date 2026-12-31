@@ -577,9 +577,12 @@ local FLAVOR_TYPE = Enum.TooltipDataLineType and Enum.TooltipDataLineType.Flavor
 
 -- Reads an item's tooltip: flavour text, whether it can be read, whether it is a quest item.
 -- Returns nil when the tooltip is not ready yet (the item's data has not reached the client).
+-- bag "worn": slot is an equipment slot instead.
 local function TooltipFacts(bag, slot, itemID)
 	if not (C_TooltipInfo and C_TooltipInfo.GetBagItem) then return nil end
-	local ok, data = pcall(C_TooltipInfo.GetBagItem, bag, slot)
+	local ok, data
+	if bag == "worn" then ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", slot)
+	else ok, data = pcall(C_TooltipInfo.GetBagItem, bag, slot) end
 	if not ok or not data or not data.lines or #data.lines == 0 then return nil end
 	local facts = { flavor = {}, readable = false, quest = false }
 	for i, line in ipairs(data.lines) do
@@ -724,10 +727,23 @@ local function ScanContainers(containers, how)
 	return retry
 end
 
+-- Gear being worn never shows in the bags: the listed pieces among it (DataGear.lua) count as well.
+local function ScanWorn()
+	if not (C_TooltipInfo and C_TooltipInfo.GetInventoryItem) then return false end
+	local retry = false
+	for slot = 1, 19 do -- head to tabard
+		local id = GetInventoryItemID("player", slot)
+		local e = id and MLL.byItem[id]
+		if e and not KeepItem("worn", slot, { itemID = id }, e.n, "worn") then retry = true end
+	end
+	return retry
+end
+
 ScanBags = function()
 	bagTimer = nil
 	if not MLL.db then return end
 	local retry = ScanContainers(BagList(), "picked up")
+	if ScanWorn() then retry = true end
 	if retry and not bagTimer and retries < 5 then
 		retries = retries + 1
 		bagTimer = C_Timer.NewTimer(2, ScanBags)

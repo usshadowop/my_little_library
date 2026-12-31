@@ -303,6 +303,7 @@ end
 local function Classify(e)
 	if e.c == "wanted" then shapeCache[e.k], variantCache[e.k] = "wanted", false; return end
 	if e.c == "mail" then shapeCache[e.k], variantCache[e.k] = "letter", false; return end
+	if e.g then shapeCache[e.k], variantCache[e.k] = "trinket", false; return end -- kept in a container (CASES)
 	local base = BaseShape(e)
 	local n, fl = e.n, Flavor(e)
 	local shape, variant = base, nil
@@ -560,7 +561,63 @@ local TRINKET_SECTIONS = {
 	{ title = "Dalaran wish coins (%d)", color = { 1.00, 0.85, 0.40 }, test = function(e) return e.coin == true end },
 }
 local trinketHeads = {}
+
+-- Three containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens one, and what it
+-- holds stands on the boards right under it, sorted into sections; a second click shuts it. One is open at a
+-- time. The gear in them comes from DataGear.lua (g = container, gs = section). Art: tools/make_cases.py.
+local CASES = {
+	{ key = "jewels", name = "Jewelry box", art = "Case_Jewels", color = { 1.00, 0.60, 0.75 },
+	  sections = { "Rings (%d)", "Necklaces (%d)", "Seals, gems and charms (%d)" } },
+	{ key = "arms", name = "Weapon rack", art = "Case_Arms", color = { 0.75, 0.85, 1.00 },
+	  sections = { "Swords and daggers (%d)", "Axes, maces and hammers (%d)", "Staves and spears (%d)", "Guns, wands and shields (%d)" } },
+	{ key = "tools", name = "Tool box", art = "Case_Tools", color = { 1.00, 0.75, 0.45 },
+	  sections = { "Fishing poles (%d)", "Tools and instruments (%d)", "Gadgets (%d)" } },
+}
+local CASE_W, CASE_H = 160, 80
+local caseButtons, openCase = {}, nil
+local Refresh -- below
+
+local function ShowCases(counts)
+	local gap = (W - 2 * PAD - #CASES * CASE_W) / (#CASES - 1)
+	for i, c in ipairs(CASES) do
+		local b = caseButtons[i]
+		if not b then
+			b = CreateFrame("Button", nil, child)
+			b:SetSize(CASE_W, CASE_H + 16)
+			b:SetPoint("BOTTOMLEFT", child, "TOPLEFT", PAD + (i - 1) * (CASE_W + gap), -SHELF_H + BOARD_H)
+			b.art = b:CreateTexture(nil, "ARTWORK")
+			b.art:SetPoint("BOTTOM"); b.art:SetSize(CASE_W, CASE_H)
+			b.text = b:CreateFontString(nil, "OVERLAY")
+			b.text:SetFont(STANDARD_TEXT_FONT, 11, "OUTLINE")
+			b.text:SetPoint("TOP", 0, -1)
+			b.text:SetTextColor(c.color[1], c.color[2], c.color[3])
+			b:SetScript("OnEnter", function(self)
+				self.art:SetVertexColor(1.25, 1.25, 1.25)
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				GameTooltip:SetText(c.name, 1, 0.82, 0)
+				if self.count == 0 then GameTooltip:AddLine("Nothing in it yet. Gear with a flavor line goes in here when you find it.", 0.8, 0.8, 0.8, true)
+				else GameTooltip:AddLine(openCase == c.key and "Click to close" or "Click to open", 0.5, 0.8, 1) end
+				GameTooltip:Show()
+			end)
+			b:SetScript("OnLeave", function(self) self.art:SetVertexColor(1, 1, 1); GameTooltip:Hide() end)
+			b:SetScript("OnClick", function(self)
+				if openCase == c.key then openCase = nil elseif self.count > 0 then openCase = c.key else return end
+				if SOUNDKIT and SOUNDKIT.IG_BACKPACK_OPEN then PlaySound(openCase and SOUNDKIT.IG_BACKPACK_OPEN or SOUNDKIT.IG_BACKPACK_CLOSE) end
+				Refresh()
+				if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
+			end)
+			caseButtons[i] = b
+		end
+		b.count = counts[c.key] or 0
+		b.art:SetTexture("Interface\\AddOns\\MyLittleLibrary\\media\\" .. c.art .. (openCase == c.key and "Open" or ""))
+		b.text:SetText(string.format("%s (%d)", c.name, b.count))
+		b:Show()
+	end
+end
+
+-- Sections of an open container are numbered below 0, so they come before the open shelves (0).
 local function TrinketSection(e)
+	if e.g then return (e.gs or 1) - 100 end
 	if e.n:find("^Deputization") then return #TRINKET_SECTIONS + 1 end
 	for i, sec in ipairs(TRINKET_SECTIONS) do if sec.test(e) then return i end end
 	return 0
@@ -575,6 +632,16 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			found[#found + 1] = e
 		end
 	end
+	-- The containers: count what each holds, and keep only the open one's pieces for the boards.
+	local total = #found
+	if onlyTrinkets then
+		local counts, keep = {}, {}
+		for _, e in ipairs(found) do if e.g then counts[e.g] = (counts[e.g] or 0) + 1 end end
+		if openCase and not counts[openCase] then openCase = nil end
+		for _, e in ipairs(found) do if not e.g or e.g == openCase then keep[#keep + 1] = e end end
+		found = keep
+		ShowCases(counts)
+	end
 	-- all four Green Hills chapters found: one bound book in their place (and the finished book's)
 	local bound = not only and GreenHillsBound()
 	if bound then
@@ -584,6 +651,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		for _, e in ipairs(found) do if not drop[e.k] then keep[#keep + 1] = e end end
 		keep[#keep + 1] = bound
 		found = keep
+		total = #found
 	end
 	for _, cb in ipairs(cubbies) do cb.back:Hide(); cb.frame:Hide() end
 	-- Grouped by category, then by name, like books sorted on a real shelf.
@@ -603,16 +671,16 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		return a.n < b.n
 	end)
 	local usable = W - 2 * PAD
-	local x, row = 0, 1
+	local x, row = 0, onlyTrinkets and 2 or 1 -- the containers have the trinket shelf's first board
 	local rotate = nil
 	local pileX, pileN = nil, 0   -- the current stack of books lying on their side
 	local startedDeput = false
 	local secRow, secN = {}, {}
 	for _, e in ipairs(found) do
 		local k = onlyTrinkets and TrinketSection(e) or 0
-		if k > 0 then secN[k] = (secN[k] or 0) + 1 end
+		if k ~= 0 then secN[k] = (secN[k] or 0) + 1 end
 	end
-	local lastGroup = 0
+	local lastGroup, lastSec = 0, 0
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
 		local shape, len = Shape(e), TextLength(e)
@@ -656,10 +724,13 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 		-- Each trinket section starts a shelf of its own too, under a small heading.
 		local sec = onlyTrinkets and TrinketSection(e) or 0
-		if sec > 0 and sec <= #TRINKET_SECTIONS and not secRow[sec] then
+		if sec ~= 0 and sec <= #TRINKET_SECTIONS and not secRow[sec] then
 			if x > 0 then x, row = 0, row + 1 end
 			secRow[sec] = row
+		elseif sec == 0 and lastSec < 0 and x > 0 then
+			x, row = 0, row + 1 -- the open shelves start on a new board under an open container
 		end
+		lastSec = sec
 		if not only then
 			-- the Librams, then the library books, each start a new shelf
 			local g = e.c == "library" and 2 or e.n:find("^Libram") and 1 or 0
@@ -840,7 +911,15 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
-	for k, sec in ipairs(TRINKET_SECTIONS) do
+	for _, head in pairs(trinketHeads) do head:Hide() end
+	local heads = {}
+	for k, sec in ipairs(TRINKET_SECTIONS) do heads[k] = sec end
+	for _, c in ipairs(CASES) do
+		if onlyTrinkets and c.key == openCase then
+			for k, title in ipairs(c.sections) do heads[k - 100] = { title = title, color = c.color } end
+		end
+	end
+	for k, sec in pairs(heads) do
 		-- A heading that stands out on the dark wood: large outlined type on a dark plate with a coloured
 		-- edge in the section's colour (Jon, 21 Dec 2026: the small headings were hard to see).
 		local head = trinketHeads[k]
@@ -876,7 +955,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	end
 	for r = rows + 1, #boards do boards[r].back:Hide(); boards[r].plank:Hide(); boards[r].lip:Hide() end
 	child:SetHeight(rows * SHELF_H + 4)
-	win.count:SetText(string.format(only == "trinket" and "%d trinkets on the shelves" or only == "tablet" and "%d stones and plaques in the hall" or "%d books on the shelves", #found))
+	win.count:SetText(string.format(only == "trinket" and "%d trinkets on the shelves" or only == "tablet" and "%d stones and plaques in the hall" or "%d books on the shelves", total))
 end
 
 -------------------------------------------------------------------------------
@@ -1544,7 +1623,8 @@ function MLL.RefreshShelfReadMarks()
 	for _, sp in ipairs(spines) do ReadMark(sp) end
 end
 
-local function Refresh()
+function Refresh()
+	for _, b in ipairs(caseButtons) do b:Hide() end
 	if writHead then writHead:Hide() end
 	for _, head in pairs(trinketHeads) do head:Hide() end
 	if craftHead then craftHead:Hide() end

@@ -1,0 +1,120 @@
+# Gear with a flavour line that is neither readable nor a quest item (Jon, 31 Dec 2026), for tools/gen_gear.py.
+# item ID (then the IDs of copies that share the entry) | name | container | section in it (see CASES in Shelf.lua)
+# Container: arms (weapon rack), jewels (jewelry box), tools (tool box); empty: stands on the open shelf.
+# Found with Wowhead's Forever item lists ("has a flavor text"), since the client's ItemSparse table on wago.tools
+# leaves out many items. The lines themselves are not kept here: the addon copies them from the item's tooltip.
+279845|Solid Gold Band|jewels|1
+3235|Ring of Scorn|jewels|1
+8350|The 1 Ring|jewels|1
+12344|Seal of Ascension|jewels|1
+20006|Circle of Hope|jewels|1
+21196,21197,21198,21199,21200,21201,21202,21203,21204,21205,21206,21207,21208,21209,21210,234016,234017,234018,234019,234020,234021,234022,234023,234024,234025,234026,234027,234028,234029,234030,234031,234032,234033,234034,234035,234198,234199,234200,234201,234202,234436,234437,234438,234439,234440,234964,234965,234966,234967,234968|Signet Ring of the Bronze Dragonflight|jewels|1
+22707|Ramaladni's Icy Grasp|jewels|1
+264908|Ancient Heirloom|jewels|1
+272001|Gold Ring|jewels|1
+274754|Suspicious Spare Part|jewels|1
+284282|Queen Guard's Royal Seal|jewels|1
+7337|The Rock|jewels|1
+7338|Mood Ring|jewels|1
+7339|Miniscule Diamond Ring|jewels|1
+7340|Flawless Diamond Solitaire|jewels|1
+7341|Cubic Zirconia Ring|jewels|1
+7342|Silver Piffeny Band|jewels|1
+16309|Drakefire Amulet|jewels|2
+20037|Arcane Crystal Pendant|jewels|2
+272014|Silver Necklace|jewels|2
+274068|Thermaplugg Medal of Honor|jewels|2
+279870|Tarnished Locket|jewels|2
+279893|Nama's Cherished Necklace|jewels|2
+281290|Replica Crescent Necklace|jewels|2
+281657|Corrupted Riverglades Pendant|jewels|2
+284067|Rusted Family Memento|jewels|2
+284097|Everstaring Abomination Eye|jewels|2
+10418|Glimmering Mithril Insignia|jewels|3
+10645|Gnomish Death Ray|tools|3
+13544|Spectral Essence||
+17904|Stormpike Insignia Rank 6|jewels|3
+17909|Frostwolf Insignia Rank 6|jewels|3
+18465,18466,18467,18468,18469,18470,18471,18472,18473|Royal Seal of Eldre'Thalas|jewels|3
+19990|Blessed Prayer Beads|jewels|3
+20036|Fire Ruby|jewels|3
+20130|Diamond Flask||
+20534|Abyss Shard|jewels|3
+260308|Hyjal Postal Clasp|jewels|3
+260802|EZ-Thro Bronze Mortar|tools|3
+260806|Emergency Field Cloak|tools|3
+260821|EZ and SAF Field Transporter: Mt. Hyjal|tools|3
+273298|Lookie's Spyglass|tools|2
+278975|Inverted Stopwatch|tools|2
+280766|Satchel of Potions||
+284231|Sayaad Charm|jewels|3
+5028|Lord Sakrasis' Scepter||
+13261|Globe of D'sak||
+22253|Tome of the Lost||
+275671|Field Agent Beverage||
+279898|Dwarven Tome||
+282706|Rotting Meat||
+284228|Vial of Vile Liquid||
+285362|Red Wine Glass||
+9509|Petrolspill Leggings||
+9648|Chainlink Towel||
+191481|Tabard of Mastery||
+208424|Sun Shades||
+260167|Adventurer's Lost Boots||
+260810|SAF-T Disposable Parachute|tools|3
+260828|SAF-T Nitro Boosts|tools|3
+260829|EZ-Thro Magnetic Displacer|tools|3
+271718|Linken's Boots of Iron||
+279882|Rusted Troll War Belt||
+282074|Ogre Sorcerer Belt||
+282557|Broken Tooth's Flayed Hide||
+284086|Scarlet Executioner's Guise||
+285351|Foreman's Enforcers||
+286590|Silithid Queen's Husk||
+286986|Abandoned Leggings||
+647|Destiny|arms|1
+2000|Archeus|arms|1
+3567|Dwarven Fishing Pole|tools|1
+10696|Enchanted Azsharite Felbane Sword|arms|1
+10697|Enchanted Azsharite Felbane Dagger|arms|1
+10698|Enchanted Azsharite Felbane Staff|arms|3
+18348,289302|Quel'Serrar|arms|1
+19022|Nat Pagle's Extreme Angler FC-5000|tools|1
+19970|Arcanite Fishing Pole|tools|1
+20035|Glacial Spike|arms|1
+20082|Woestave|arms|4
+21242|Blessed Qiraji War Axe|arms|2
+21244|Blessed Qiraji Pugio|arms|1
+21268|Blessed Qiraji War Hammer|arms|2
+21269|Blessed Qiraji Bulwark|arms|4
+21272|Blessed Qiraji Musket|arms|4
+21273|Blessed Qiraji Acolyte Staff|arms|3
+21275|Blessed Qiraji Augur Staff|arms|3
+22322|The Jaw Breaker|arms|2
+208222|Old Guard Retaliator|arms|2
+215373|Silver Hand Training Hammer|arms|2
+215374|Ancestral Sword|arms|1
+215375|Tactician's Staff|arms|3
+215376|Crusader's Mace|arms|2
+228166|Key to the Kingdom|arms|3
+264501|Ancient Skyborne Blade|arms|1
+274419|Bear Poking Stick|arms|3
+274753|Jhordy's Misplaced Screwdriver|tools|2
+276188|Eluvi'ana|arms|1
+278661|Hexcalibur|arms|1
+279480|Bigger Rock on Bigger Stick|arms|2
+279852|Rock on Stick|arms|2
+279853|Stick No Rock|arms|3
+279896|Deepblaze|arms|4
+280805|Serrated Raptor Claw|arms|1
+282064|Tim's Lost Rib|arms|1
+282085|Dragonblood Greatsword|arms|1
+282639|Emogg's "Crusher"|arms|2
+284702|Slimy Sword|arms|1
+285094|Ravaged Fishing Pole|tools|1
+285279|Cracked Blacksmith Hammer|tools|2
+286613|King Mosh's Tooth|arms|1
+286650|Pyromancer's Baton|arms|2
+287034|Grove Subjugator's Blade|arms|1
+260307|Hyjal Postal Satchel||
+262801|Barkskin Satchel||
