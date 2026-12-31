@@ -491,7 +491,6 @@ ns.TEXT = {
 }
 -- Tooltip flavour text (the yellow quoted line) from the Forever client's item table.
 ns.FLAVOR = {
-	["Draconic for Dummies"] = "Chapter I",
 	["LIB:A Luddite's Guide to Caring for Your Demonic Pet"] = "Contains useful tips for keeping pet imps out of your reagents. A fine addition to any library's collection.",
 	["LIB:A Mind of Metal"] = "Dwarven techniques for applying magic to metallurgy, strip-mining and heavy industry.  An informative, if bleak, addition to any library's collection.",
 	["LIB:A Study of the Light"] = "Teachings of the Light with notes from the perspective of a famous mage. A fine addition to any library's collection.",
@@ -532,7 +531,6 @@ ns.FLAVOR = {
 	["LIB:The Liminal and the Arcane"] = "The words swim on the page, defying attempts to read them. A puzzling addition to any library's collection.",
 	["LIB:Undead Potatoes"] = "Notes on the impact of the scourge on farming. A fine addition to any library's collection.",
 	["LIB:Venomous Journeys"] = "Notes on the mind-altering properties of various toxins and venoms.  A fine addition to any library's collection.",
-	["Pet Fish"] = "Teaches you how to summon this companion.",
 	["Sayge's Fortune #1"] = "Never eat beef with a tauren.",
 	["Sayge's Fortune #10"] = "Rest is a good thing, but boredom is its brother.",
 	["Sayge's Fortune #11"] = "Those with simple tastes are always satisfied with the best.",

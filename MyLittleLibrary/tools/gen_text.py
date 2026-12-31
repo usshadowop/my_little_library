@@ -137,7 +137,9 @@ for line in open(os.path.join(addon, "Data.lua"), encoding="utf-8"):
             elif n2 in cm_item_name: targets[key] = "item" + str(cm_item_name[n2])
             elif n2 in cm_obj_name: targets[key] = "object" + str(cm_obj_name[n2])
     if t: texts[key] = t
-    if norm(name) in fdesc_name: flavor[key] = fdesc_name[norm(name)]
+    # by name only for library books and fortunes, which are items; a world object of the same name is not one
+    # (the Pet Fish carving had a companion's line, a book in the world an item's "Chapter I")
+    if re.search(r'c="(library|fortune)"', line) and norm(name) in fdesc_name: flavor[key] = fdesc_name[norm(name)]
     if re.search(r'c="(library|fortune)"', line) and norm(name) in fid_name: itemid[key] = fid_name[norm(name)]
 
 # Check every CMaNGOS text against Wowhead's Forever page (tools/fetched_forever.json, captured from the live

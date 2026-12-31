@@ -8,7 +8,13 @@
 8350|The 1 Ring|jewels|1
 12344|Seal of Ascension|jewels|1
 20006|Circle of Hope|jewels|1
-21196,21197,21198,21199,21200,21201,21202,21203,21204,21205,21206,21207,21208,21209,21210,234016,234017,234018,234019,234020,234021,234022,234023,234024,234025,234026,234027,234028,234029,234030,234031,234032,234033,234034,234035,234198,234199,234200,234201,234202,234436,234437,234438,234439,234440,234964,234965,234966,234967,234968|Signet Ring of the Bronze Dragonflight|jewels|1
+21196,21197,21198,21199,21200,234018,234022,234027,234031,234035|Signet Ring of the Bronze Dragonflight, Path of the Protector|jewels|1
+21201,21202,21203,21204,21205,234198,234199,234200,234201,234202|Signet Ring of the Bronze Dragonflight, Path of the Conqueror|jewels|1
+21206,21207,21208,21209,21210,234016,234020,234024,234028,234032|Signet Ring of the Bronze Dragonflight, Path of the Invoker|jewels|1
+234017,234021,234026,234030,234034|Signet Ring of the Bronze Dragonflight, Path of the Dominator|jewels|1
+234019,234023,234025,234029,234033|Signet Ring of the Bronze Dragonflight, Path of the Preserver|jewels|1
+234436,234437,234438,234439,234440|Signet Ring of the Bronze Dragonflight, Path of the Subjugator|jewels|1
+234964,234965,234966,234967,234968|Signet Ring of the Bronze Dragonflight, Path of the Flamekeeper|jewels|1
 22707|Ramaladni's Icy Grasp|jewels|1
 264908|Ancient Heirloom|jewels|1
 272001|Gold Ring|jewels|1
