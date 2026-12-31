@@ -12,8 +12,9 @@ import json, os, re, sys
 addon = sys.argv[1]
 def read(name): return open(os.path.join(addon, name), encoding="utf-8").read()
 quests = json.loads(read("tools/fetched_quests.json"))
-# Developers' placeholders, not the words the game shows: 1 "The Chow Quest", 1155 and 3482 "<NYI>".
-PLACEHOLDER = {1, 1155, 3482}
+# Developers' placeholders, not the words the game shows: 1 "The Chow Quest", 1155 and 3482 "<NYI>",
+# 95331 "REUSE ME". Wowhead has no page at all for 82070 and 92908.
+PLACEHOLDER = {1, 1155, 3482, 95331}
 
 text = read("DataText.lua")
 def keys(table):
@@ -33,7 +34,7 @@ for line in read("DataItems.lua").splitlines():
     name = re.search(r' n="((?:[^"\\]|\\.)*)"', line).group(1)
     if qid in PLACEHOLDER or not got or not got["d"]:
         missing.append("%s %s (quest %d)" % (k.group(1), name, qid)); continue
-    page = got["t"] + "\n\n" + got["d"]
+    page = got["t"].replace("(UNUSED) ", "") + "\n\n" + got["d"]
     if got["g"]: page += "\n\nQuest Objectives\n" + got["g"]
     page = re.sub(r"[ \t]+\n", "\n", page)
     out.append('\t["%s"] = {%s}, -- %s, quest %d' % (k.group(1), lua(page), name, qid))

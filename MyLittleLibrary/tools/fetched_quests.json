@@ -759,5 +759,135 @@
 "t": "Storm, Earth, and Fire",
 "g": "Collect 5 Twisted Fire Totems, 5 Twisted Earth Totems, 5 Twisted Air Totems, and 5 Twisted Water Totems for Veyric Thunderhame in Arathi Highlands.",
 "d": "Floodin' the Thousand Needles is no small feat, <name>. If I hadn't felt the elements' outrage meself, I'd have never believed it. But here we are. The quilboar aren't the first tae weaponize the elements irresponsibly, and they won't be the last. If we want to prepare our own counter-ritual, we'll need a better understanding of these twisted elements. Take this book. It details the many denizens of Azeroth and how they practice shamanism. If you can learn from them, maybe we can find a solution."
+},
+"79362": {
+"t": "Grant's Shield",
+"g": "Find Grant's Mace on one of the skeletons in Raven Hill Cemetery then return to Sirra Von'Indie in Darkshire for more information.",
+"d": "A shield left behind by the specter of Grant Valor, father of the Valor family and hero of Raven Hill. With Grant's spirit still battling the undead, perhaps his unfinished business was to slay the scourge that injured him in the Raven Hill Cemetery. It is likely the one his mace is still imbedded in."
+},
+"79363": {
+"t": "Silvia's Sword",
+"g": "Defeat 7 Defias Night Blades and 7 Defias Enchanters in Addle's Stead then return to Sirra Von'Indi in Darkshire for more information.",
+"d": "A sword left by the spirit of Raven Hill's guard, Silvia Valor, who lived her life protecting civilians and their homes. With Silvia's spirit still visiting farmsteads, perhaps her unfinished business was to route the defias who have taken up residence in Addle's Stead south of Raven Hill."
+},
+"79731": {
+"t": "The Troll Scroll",
+"g": "Solve the riddle of the scroll. Once you've done that, Hemet Nesingwary might like to hear the tale.",
+"d": "<The ancient glyphs resolve into words before your eyes.> When Zul'Kunda's fountain runs with the waters of the holy spring, the gods grant their blessing."
+},
+"86613": {
+"t": "Excavation Tools",
+"g": "Return 6 Excavation Tools to Magmar Fellhew.",
+"d": "The excavation's tools, left behind when the dwarves fled from the troggs, seem mostly untouched. Returning them to the excavators will surely aid their work."
+},
+"87451": {
+"t": "Memories of Rockard",
+"g": "Take the Carved Stone Trinket to Dispatch Commander Ruag in Stonard, in the Swamp of Sorrows.",
+"d": "This trinket, carried by the ogre, seems to be a small stone carving depicting an orc family. It may be a memento from the orcs who lived here when this was the town of Rockard, before the ogres invaded. It probably has sentimental or spiritual value to the survivors at Stonard."
+},
+"87494": {
+"t": "Microcrystal Contamination",
+"g": "Take the Crystal Infused Scale to Torwa Pathfinder.",
+"d": "This scale is slightly more reflective and iridescent than the others, as if it's embedded with tiny particles of crystal. Torwa Pathfinder might be able to make something of this."
+},
+"89340": {
+"t": "Preposterously Prosed Postage",
+"g": "Finish the delivery.",
+"d": "To the Esteemed Head Chef of New Avalon: Carrie Hearthfire, I trust this letter finds you in good spirits! Your departure from Hearthglen has left a hole in our hearts, and in our stomachs. Not a day passes by without a complaint of the morning gruel, yearning for the next delightful meal. To that end we are planning a banquet; one which we intend to serve only the finest dishes in Lordaeron: yours. An escorted caravan will arrive in a fortnight. You and your meals ought best be prepared."
+},
+"91740": {
+"t": "Croaky's Head",
+"g": "Deliver Croaky's Head to Merell Ross at Ridgepoint Tower.",
+"d": "This murloc has no doubt been terrorizing the local roads for some time. You suspect the nearby watch guards will want to know of its demise."
+},
+"91741": {
+"t": "Nibbled-On Book",
+"g": "Return the book to Brother Paxton.",
+"d": "<One of the kobolds dropped this book. It looks like the kobold might have tried to eat it. Brother Paxton inside the abbey has a small library he maintains. The book must have come from there.>"
+},
+"91746": {
+"t": "Elmpaw's Head",
+"g": "Deliver Elmpaw's Head to Helene Peltskinner near Goldshire.",
+"d": "The trophy serves as an impressive reminder of your victory over Elmpaw. A local hunter or skinner might be interested to hear the story."
+},
+"91877": {
+"t": "Demon Hunter's Hunter",
+"g": "Find Maerion Thaelemaches somewhere on Mount Hyjal.",
+"d": "Not many demon hunters remain on Azeroth now, but a few of us continue to hunt the most dangerous or hidden threats. A colleague of mine, Maerion Thaelemaches, headed to Hyjal to investigate rumors of demons there. While there are many demons in the dangerous Darkwhisper Gorge, there is suspicion that the demons that assaulted the mountain during the last war might not be completely defeated. This bears investigation."
+},
+"92070": {
+"t": "A Lost Memento",
+"g": "Find the owner of the Feathered Charm Necklace.",
+"d": "The necklace is adorned with miscellaneous charms: scraps of feathers, acorn shells, and colorful pebbles. Its leather strap is torn. The ornamentation suggests it belonged to a Furbolg, while its small size and rough quality indicate a child's handiwork. There's a chance the necklace is of some sentimental value to one of the Blackmaw. It may be good to find the owner and return it."
+},
+"92415": {
+"t": "Remember That I Love You",
+"g": "Bring the Blood-Stained Letter to Orphan Matron Nightingale in Stormwind City.",
+"d": "<A torn and stained bundle of parchment has barely survived the undead trodden grounds of the graveyard. It mentions a missing child of the Heartweaver family. Perhaps the orphan matron in Stormwind City will know more.>"
+},
+"92707": {
+"t": "The Giant in the Den",
+"g": "Bring the Goliath's Wristguards to Drum Fel in Hammerfall.",
+"d": "Wrenched from its hulking corpse, the goliath's bracers are massive. Your whole arm, up to the shoulder, can fit through one without touching the sides. You should bring these back to Hammerfall, as a warning. Drum Fel ought to know what he's up against."
+},
+"92910": {
+"t": "Harvesting the Harvesters",
+"g": "Bring the Precessive Autocognition Assembly to Ozwin Ironsprocket at Saldean's Farm.",
+"d": "The part you managed to salvage from the harvester appears mostly intact. Someone interested in harvest golems may want to see it."
+},
+"93173": {
+"t": "(UNUSED) The Rusty Gadget",
+"g": "Return the Rusty Gadget to The Strange Hermit in Shadowgale Forest.",
+"d": "<As the roiling currents that hold the Wind Hollow together begin to dissipate, a small metal device tumbles to the ground at your feet. It appears to be some sort of mechanical gadget. The Strange Hermit mentioned he was still missing some equipment. He might be interested in this.>"
+},
+"93574": {
+"t": "Corpsefeeder's Carapace",
+"g": "Find someone interested in Corpsefeeder's Carapace.",
+"d": "<With a terrible crunch, you removed a piece of the worm's carapace upon its demise. Despite its enormous size and hefty weight, it is disappointingly ordinary. This creature was seemingly not the result of a cruel experiment nor carefully bred to be an all-devouring beast. It is simply an impressive shell, likely desired only by collectors. Perhaps you could find one, though other than the centaur, who else might be alive around here?>"
+},
+"93971": {
+"t": "Farholde Scouting Report",
+"g": "Bring the report to Krom'rosh at Rog'mar.",
+"d": "<The report is sealed with the sigil of Farholde. This information may be of interest to Krom'rosh at Rog'mar.>"
+},
+"94926": {
+"t": "Drop the Hammer",
+"g": "Take Komuk's Maul to Farholde Keep as proof of the ogre's demise.",
+"d": "Like most ogre weaponry, this hammer is large, unwieldy, and well-worn. A creature of any other race could hardly swing it at all. To you, it is of little more use than a trophy, but perhaps someone at Farholde would appreciate knowing of Komuk's demise."
+},
+"94973": {
+"t": "Krol'dok Moulding",
+"g": "Find someone in Rog'mar who may know about the mould.",
+"d": "<The moulding appears to be for a key.>"
+},
+"95189": {
+"t": "Crest of Lordaeron",
+"g": "Return the Crest of Lordaeron to Lady Dena Kennedy in Stormwind City.",
+"d": "<A weathered crest depicting the mark of Lordaeron. With so few relics left after the kingdom's fall, someone in Stormwind would be very keen to get their hands on this.>"
+},
+"95195": {
+"t": "Bloodied Insignia",
+"g": "Collect 10 Bloodied Insignias and take them to General Marcus Jonathan in Stormwind City.",
+"d": "<The old Alliance insignia appears to have belonged to a soldier of Lordaeron. These ruins are likely filled with similar medals that living relatives would be grateful to have returned to them.>"
+},
+"95213": {
+"t": "Stolen Blasting Powder",
+"g": "Bring the Empty Powder Keg to Quarrymaster Thesten at Gol'Bolar Quarry.",
+"d": "The keg is stamped: BLASTING POWDER - DANGER - DO NOT HANDLE - DANGER - QUARRYMASTER AUTHORIZATION ONLY - DANGER You get a sinking feeling that the troggs shouldn't have this. It would be best to report this to the quarry sooner rather than later."
+},
+"95328": {
+"t": "Whispering Horror Residue",
+"g": "Deliver Whispering Horror Residue to Father Lankester in the War Quarter of Undercity.",
+"d": "Against your better judgement you scrape up and collect the squirming remains of the beast. Someone in Undercity might have a use for them."
+},
+"95331": {
+"t": "REUSE ME",
+"g": "",
+"d": ""
+},
+"95356": {
+"t": "Letter of Recommendation: Alchemy",
+"g": "Find a master alchemist willing to teach you how to craft this legendary ritual component.",
+"d": "To Whom it May Concern, The bearer of this note is sent on behalf of the Cenarion Circle for an urgent matter that requires the training and guidance of a master alchemist. As I am unable to provide my own services at this time, I have verified the quality of their work and agreed to write this letter with the hope that you, the reader, may be able to assist. Please consider aiding them in acquiring a \"Vessel of Transmutation\", the details of which will be discussed between you two."
 }
 }
