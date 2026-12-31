@@ -704,7 +704,7 @@ SlashCmdList.MYLITTLELIBRARY = function(msg)
 end
 
 -- Size of the addon's windows (the settings window keeps its size so its slider stays put).
-local SCALED = { "MyLittleLibraryFrame", "MyLittleLibraryShelf", "MyLittleLibraryReader" }
+local SCALED = { "MyLittleLibraryFrame", "MyLittleLibraryShelf", "MyLittleLibraryCase", "MyLittleLibraryReader" }
 function MLL.ApplyScale()
 	local s = (MLL.db and MLL.db.settings.scale) or 1
 	for _, name in ipairs(SCALED) do

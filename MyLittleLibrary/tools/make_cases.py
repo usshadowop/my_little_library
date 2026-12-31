@@ -1,4 +1,4 @@
-"""Draw the trinket shelf's four containers, closed and open: media/Case_{Jewels,Arms,Tools,Clothes}{,Open}.tga (256x128).
+"""Draw the trinket shelf's four containers, closed and open, empty (Jon, 31 Dec 2026: the pieces show in a window as game icons): media/Case_{Jewels,Arms,Tools,Clothes}{,Open}.tga (256x128).
 Our own drawings, made four times too large and scaled down for smooth edges.
 Usage: python3 -I make_cases.py <media dir> [preview dir]"""
 import os, sys
@@ -23,13 +23,7 @@ def jewels(op):
     if op:
         poly(d, [(54, 8), (202, 8), (212, 62), (44, 62)], (92, 24, 46))
         poly(d, [(64, 15), (192, 15), (200, 58), (56, 58)], (142, 40, 78), 1)
-        for x in (96, 128, 160): dot(d, x, 36, 3, GOLD, 1)
         box(d, 44, 56, 212, 74, (60, 14, 30))
-        # a heap of jewels in the box
-        d.arc(P(66, 42, 110, 84), 180, 360, fill=OUT, width=6 * S); d.arc(P(67, 43, 109, 83), 180, 360, fill=GOLD, width=3 * S)
-        for x, y, c in ((84, 58, (70, 150, 220)), (150, 54, (210, 50, 60)), (176, 60, (90, 190, 110))): poly(d, [(x - 8, y), (x - 4, y - 7), (x + 4, y - 7), (x + 8, y), (x, y + 10)], c, 1)
-        for i in range(9): dot(d, 104 + i * 5, 62 - abs(4 - i) * -1.6, 3.4, (240, 234, 220), 1)
-        d.ellipse(P(118, 40, 138, 60), outline=OUT, width=6 * S); d.ellipse(P(119, 41, 137, 59), outline=GOLD, width=3 * S)
     else:
         d.pieslice(P(44, 24, 212, 120), 180, 360, fill=(120, 34, 60), outline=OUT, width=2 * S)
         d.arc(P(58, 34, 198, 116), 180, 360, fill=(166, 62, 96), width=2 * S)
@@ -41,37 +35,18 @@ def jewels(op):
     box(d, 116, 68, 140, 94, GOLD, r=3); dot(d, 128, 78, 3, OUT, 0); d.polygon([(128*S, 78*S), (132*S, 89*S), (124*S, 89*S)], fill=OUT)
     return im
 
-def sword(d, x, y0, y1):
-    poly(d, [(x - 4, y0 + 10), (x, y0), (x + 4, y0 + 10), (x + 4, y1 - 20), (x - 4, y1 - 20)], STEEL); d.line(P(x, y0 + 8, x, y1 - 22), fill=STEEL2, width=S)
-    box(d, x - 12, y1 - 22, x + 12, y1 - 17, GOLD); box(d, x - 3, y1 - 17, x + 3, y1 - 4, WOOD2); dot(d, x, y1 - 2, 4, GOLD)
-def axe(d, x, y0, y1):
-    line(d, [(x, y0 + 2), (x, y1)], WOOD3, 4)
-    poly(d, [(x + 3, y0 + 8), (x + 22, y0), (x + 26, y0 + 18), (x + 22, y0 + 36), (x + 3, y0 + 28)], STEEL)
-    poly(d, [(x - 3, y0 + 12), (x - 14, y0 + 18), (x - 3, y0 + 24)], STEEL2)
-def mace(d, x, y0, y1):
-    line(d, [(x, y0 + 8), (x, y1)], WOOD3, 4)
-    for a in ((-15, 12), (15, 12), (0, -3), (-10, 1), (10, 1)): line(d, [(x, y0 + 12), (x + a[0], y0 + a[1])], STEEL2, 3)
-    dot(d, x, y0 + 12, 10, STEEL)
-def spear(d, x, y0, y1):
-    line(d, [(x, y0 + 14), (x, y1)], WOOD3, 3); poly(d, [(x, y0), (x + 7, y0 + 14), (x, y0 + 22), (x - 7, y0 + 14)], STEEL)
-def shield(d, x, y):
-    poly(d, [(x - 20, y - 22), (x, y - 27), (x + 20, y - 22), (x + 18, y + 6), (x, y + 26), (x - 18, y + 6)], (54, 84, 142)); 
-    d.line(P(x, y - 24, x, y + 22), fill=GOLD, width=4 * S); d.line(P(x - 18, y - 6, x + 18, y - 6), fill=GOLD, width=4 * S); dot(d, x, y - 6, 6, GOLD)
-
 def arms(op):
     im, d = new()
     box(d, 30, 14, 226, 114, WOOD2)
     for x in (62, 95, 128, 161, 194): d.line(P(x, 16, x, 112), fill=(66, 35, 15), width=S)
     box(d, 24, 4, 34, 122, WOOD); box(d, 222, 4, 232, 122, WOOD)
     if op:
-        sword(d, 54, 10, 112); axe(d, 88, 12, 112); mace(d, 194, 12, 112); spear(d, 164, 4, 116); shield(d, 130, 50)
+        for x in (46, 78, 111, 145, 178, 210): dot(d, x, 26, 3, GOLD2, 1)  # empty pegs
     else:
-        # doors shut across the rack, crossed swords on them
+        # doors shut across the rack
         box(d, 36, 16, 127, 112, WOOD); box(d, 129, 16, 220, 112, WOOD)
         box(d, 44, 24, 119, 104, WOOD3, 1); box(d, 137, 24, 212, 104, WOOD3, 1)
-        for s in (1, -1):
-            c = lambda x, y: (128 + s * x, y)
-            line(d, [c(-30, 34), c(22, 82)], STEEL, 6); line(d, [c(14, 90), c(30, 74)], GOLD, 4); line(d, [c(24, 84), c(34, 93)], WOOD2, 4)
+        for x in (112, 138): box(d, x, 52, x + 6, 78, STEEL2, 1, 2)  # iron handles
         for y in (30, 92):
             box(d, 34, y, 56, y + 6, STEEL2); box(d, 200, y, 222, y + 6, STEEL2)
     if op:
@@ -83,11 +58,8 @@ def tools(op):
     im, d = new()
     R, R2 = (162, 52, 36), (112, 32, 24)
     if op:
-        # tools standing in the tray
-        line(d, [(76, 70), (76, 24)], WOOD3, 6); box(d, 58, 10, 94, 28, STEEL, r=2)
-        line(d, [(112, 72), (112, 30)], STEEL, 7); d.pieslice(P(98, 6, 126, 34), -50, 230, fill=STEEL, outline=OUT, width=2 * S)
-        box(d, 140, 8, 152, 40, (222, 160, 40), r=4); line(d, [(146, 42), (146, 72)], STEEL, 3)
-        poly(d, [(170, 70), (182, 14), (204, 22), (184, 70)], STEEL); box(d, 178, 6, 206, 24, WOOD3, r=5)
+        poly(d, [(58, 18), (198, 18), (212, 62), (44, 62)], R2); poly(d, [(68, 25), (188, 25), (199, 60), (57, 60)], (70, 20, 16), 1)
+        box(d, 44, 58, 212, 74, (40, 14, 12))
         poly(d, [(36, 68), (20, 50), (28, 44), (50, 62)], R2); poly(d, [(220, 68), (236, 50), (228, 44), (206, 62)], R2)
     else:
         d.arc(P(92, 18, 164, 78), 180, 360, fill=OUT, width=10 * S); d.arc(P(94, 20, 162, 76), 180, 360, fill=STEEL2, width=6 * S)
@@ -110,14 +82,7 @@ def clothes(op):
             poly(d, [(c(68), 12), (c(108), 4), (c(108), 124), (c(68), 116)], WOOD)
             poly(d, [(c(75), 22), (c(101), 16), (c(101), 112), (c(75), 106)], WOOD3, 1); dot(d, c(98), 66, 3, GOLD, 1)
         line(d, [(70, 27), (186, 27)], STEEL2, 3)
-        def coat(x, col, col2, low):
-            d.arc(P(x - 4, 22, x + 4, 32), 90, 330, fill=STEEL, width=2 * S)
-            poly(d, [(x - 5, 32), (x + 5, 32), (x + 17, 40), (x + 14, 62), (x + 10, 58), (x + 12, low), (x - 12, low), (x - 10, 58), (x - 14, 62), (x - 17, 40)], col)
-            d.line(P(x, 34, x, low - 2), fill=col2, width=2 * S)
-        coat(88, (52, 92, 152), GOLD, 88); coat(128, (150, 46, 40), (226, 200, 150), 94); coat(168, (64, 118, 66), (32, 66, 36), 84)
-        for x in (84, 102):  # boots
-            poly(d, [(x - 5, 96), (x + 4, 96), (x + 4, 105), (x + 11, 108), (x + 11, 112), (x - 5, 112)], (104, 62, 30), 1)
-        poly(d, [(150, 98), (174, 98), (180, 112), (144, 112)], (170, 126, 72), 1); d.arc(P(154, 90, 170, 106), 180, 360, fill=OUT, width=2 * S)
+        box(d, 70, 96, 186, 100, WOOD3, 1)  # an empty shelf under the rail
     else:
         for a, b in ((66, 127), (129, 190)):
             box(d, a, 16, b, 112, WOOD); box(d, a + 8, 24, b - 8, 58, WOOD3, 1); box(d, a + 8, 66, b - 8, 104, WOOD3, 1)

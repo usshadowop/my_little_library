@@ -481,10 +481,12 @@ local function HideLines(s)
 	if s.lines then for _, fs in ipairs(s.lines) do fs:Hide() end end
 end
 
-local function GetSpine(i)
-	local s = spines[i]
+-- pool, parent: the container window's own; left out, the shelf's.
+local function GetSpine(i, pool, parent)
+	pool = pool or spines
+	local s = pool[i]
 	if s then return s end
-	s = CreateFrame("Button", nil, child)
+	s = CreateFrame("Button", nil, parent or child)
 	if s.SetClipsChildren then s:SetClipsChildren(true) end
 	s.bg = s:CreateTexture(nil, "ARTWORK")
 	s.bg:SetAllPoints()
@@ -528,20 +530,35 @@ local function GetSpine(i)
 		if IsShiftKeyDown() or not MLL.OpenReader then MLL.ShowEntry(self.entry.parts and self.entry.parts[1] or self.entry)
 		else MLL.OpenReader(self.entry, shape) end
 	end)
-	spines[i] = s
+	pool[i] = s
 	return s
 end
 
-local function GetBoard(i)
-	local b = boards[i]
+local function GetBoard(i, pool, parent)
+	pool, parent = pool or boards, parent or child
+	local b = pool[i]
 	if b then return b end
-	b = { back = child:CreateTexture(nil, "BACKGROUND", nil, 1), plank = child:CreateTexture(nil, "BORDER"),
-		lip = child:CreateTexture(nil, "BORDER", nil, 1) }
+	b = { back = parent:CreateTexture(nil, "BACKGROUND", nil, 1), plank = parent:CreateTexture(nil, "BORDER"),
+		lip = parent:CreateTexture(nil, "BORDER", nil, 1) }
 	Wood(b.back, true)
 	Wood(b.plank, false)
 	b.lip:SetColorTexture(0.12, 0.07, 0.02, 1)
-	boards[i] = b
+	pool[i] = b
 	return b
+end
+
+-- Shelf boards 1 to rows, each usable wide; the rest of the pool is hidden.
+local function DrawBoards(rows, usable, pool, parent)
+	pool, parent = pool or boards, parent or child
+	for r = 1, rows do
+		local b = GetBoard(r, pool, parent)
+		local top = -(r - 1) * SHELF_H
+		b.back:ClearAllPoints(); b.back:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD - 6, top); b.back:SetSize(usable + 12, SHELF_H - BOARD_H)
+		b.plank:ClearAllPoints(); b.plank:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD - 10, top - SHELF_H + BOARD_H); b.plank:SetSize(usable + 20, BOARD_H)
+		b.lip:ClearAllPoints(); b.lip:SetPoint("TOPLEFT", b.plank, "BOTTOMLEFT"); b.lip:SetSize(usable + 20, 3)
+		b.back:Show(); b.plank:Show(); b.lip:Show()
+	end
+	for r = rows + 1, #pool do pool[r].back:Hide(); pool[r].plank:Hide(); pool[r].lip:Hide() end
 end
 
 -- Sections at the bottom of the trinket shelf, each starting a shelf of its own under a small heading
@@ -562,9 +579,9 @@ local TRINKET_SECTIONS = {
 }
 local trinketHeads = {}
 
--- Four containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens one, and what it
--- holds stands on the boards right under it, sorted into sections; a second click shuts it. One is open at a
--- time. The gear in them comes from DataGear.lua (g = container, gs = section). Art: tools/make_cases.py.
+-- Four containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens a
+-- window of its own beside the shelf (FillCase), with what it holds on boards like the trinket shelf's, sorted
+-- into sections; a second click shuts it. One is open at a time. The gear in them comes from DataGear.lua (g = container, gs = section). Art: tools/make_cases.py.
 local CASES = {
 	{ key = "jewels", name = "Jewelry box", art = "Case_Jewels", color = { 1.00, 0.60, 0.75 },
 	  sections = { "Rings (%d)", "Necklaces (%d)", "Seals, gems and charms (%d)" } },
@@ -577,7 +594,8 @@ local CASES = {
 }
 local CASE_W, CASE_H = 128, 64
 local caseButtons, openCase = {}, nil
-local Refresh -- below
+local caseWin -- its window
+local Refresh, OpenCase -- below
 
 local function ShowCases(counts)
 	local gap = (W - 2 * PAD - #CASES * CASE_W) / (#CASES - 1)
@@ -603,9 +621,7 @@ local function ShowCases(counts)
 			end)
 			b:SetScript("OnLeave", function(self) self.art:SetVertexColor(1, 1, 1); GameTooltip:Hide() end)
 			b:SetScript("OnClick", function(self)
-				if openCase == c.key then openCase = nil elseif self.count > 0 then openCase = c.key else return end
-				if SOUNDKIT and SOUNDKIT.IG_BACKPACK_OPEN then PlaySound(openCase and SOUNDKIT.IG_BACKPACK_OPEN or SOUNDKIT.IG_BACKPACK_CLOSE) end
-				Refresh()
+				if openCase == c.key then OpenCase(nil) elseif self.count > 0 then OpenCase(c.key) end
 				if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
 			end)
 			caseButtons[i] = b
@@ -617,12 +633,51 @@ local function ShowCases(counts)
 	end
 end
 
--- Sections of an open container are numbered below 0, so they come before the open shelves (0).
 local function TrinketSection(e)
-	if e.g then return (e.gs or 1) - 100 end
 	if e.n:find("^Deputization") then return #TRINKET_SECTIONS + 1 end
 	for i, sec in ipairs(TRINKET_SECTIONS) do if sec.test(e) then return i end end
 	return 0
+end
+
+local function DrawTrinket(s, e)
+	-- A curio: the item's own picture in a small dark frame, on a little wooden plinth.
+	s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT", 3, 0); s.bg:SetPoint("BOTTOMRIGHT", -3, 22)
+	s.bg:SetColorTexture(0.06, 0.03, 0.01, 0.9)
+	s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT", 5, -2); s.icon:SetPoint("BOTTOMRIGHT", -5, 24)
+	s.icon:SetTexture(MLL.EntryIcon and MLL.EntryIcon(e) or OBJECT_ICON[e.n] and ("Interface\\Icons\\" .. OBJECT_ICON[e.n])
+	or (MLL.CAT[e.c] or MLL.CAT.other).icon)
+	s.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); s.icon:Show()
+	-- The base, with the trinket's name on it like a museum label.
+	s.band2:SetPoint("BOTTOMLEFT", 0, 0); s.band2:SetPoint("BOTTOMRIGHT", 0, 0); s.band2:SetHeight(20)
+	s.band2:SetColorTexture(0.30, 0.17, 0.07, 1)
+	s.band1:SetPoint("BOTTOMLEFT", 3, 20); s.band1:SetPoint("BOTTOMRIGHT", -3, 20); s.band1:SetHeight(2)
+	s.band1:SetColorTexture(0.45, 0.28, 0.12, 1)
+	PlainLabel(s.label, 7, 1, 0.9, 0.65, 2)
+	s.label:SetPoint("BOTTOMLEFT", 1, 1); s.label:SetPoint("BOTTOMRIGHT", -1, 1); s.label:SetHeight(18)
+	s.label:SetText(e.n:gsub("^The ", ""))
+	s.label:Show()
+end
+
+-- A heading that stands out on the dark wood: large outlined type on a dark plate with a coloured
+-- edge in the section's colour (Jon, 21 Dec 2026: the small headings were hard to see).
+local function DrawHead(pool, parent, k, title, c, n, row)
+	local head = pool[k]
+	if not head then
+		head = CreateFrame("Frame", nil, parent)
+		head:SetFrameLevel(parent:GetFrameLevel() + 20)
+		head.plate = head:CreateTexture(nil, "BACKGROUND"); head.plate:SetAllPoints(); head.plate:SetColorTexture(0, 0, 0, 0.72)
+		head.edge = head:CreateTexture(nil, "BORDER"); head.edge:SetPoint("TOPLEFT"); head.edge:SetPoint("BOTTOMLEFT"); head.edge:SetWidth(3)
+		head.text = head:CreateFontString(nil, "OVERLAY")
+		head.text:SetFont(STANDARD_TEXT_FONT, 13, "OUTLINE")
+		head.text:SetPoint("LEFT", 9, 0)
+		pool[k] = head
+	end
+	head.text:SetTextColor(c[1], c[2], c[3])
+	head.edge:SetColorTexture(c[1], c[2], c[3], 1)
+	head.text:SetText(string.format(title, n))
+	head:ClearAllPoints(); head:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD - 4, -(row - 1) * SHELF_H - 3)
+	head:SetSize(head.text:GetStringWidth() + 18, 20)
+	head:Show()
 end
 
 local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "tablet" (stone hall)
@@ -634,13 +689,12 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			found[#found + 1] = e
 		end
 	end
-	-- The containers: count what each holds, and keep only the open one's pieces for the boards.
+	-- The containers: count what each holds; their pieces show in the container's window, not here.
 	local total = #found
 	if onlyTrinkets then
 		local counts, keep = {}, {}
 		for _, e in ipairs(found) do if e.g then counts[e.g] = (counts[e.g] or 0) + 1 end end
-		if openCase and not counts[openCase] then openCase = nil end
-		for _, e in ipairs(found) do if not e.g or e.g == openCase then keep[#keep + 1] = e end end
+		for _, e in ipairs(found) do if not e.g then keep[#keep + 1] = e end end
 		found = keep
 		ShowCases(counts)
 	end
@@ -680,9 +734,9 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local secRow, secN = {}, {}
 	for _, e in ipairs(found) do
 		local k = onlyTrinkets and TrinketSection(e) or 0
-		if k ~= 0 then secN[k] = (secN[k] or 0) + 1 end
+		if k > 0 then secN[k] = (secN[k] or 0) + 1 end
 	end
-	local lastGroup, lastSec = 0, 0
+	local lastGroup = 0
 	for i, e in ipairs(found) do
 		local h = Hash(e.k)
 		local shape, len = Shape(e), TextLength(e)
@@ -726,13 +780,10 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 		-- Each trinket section starts a shelf of its own too, under a small heading.
 		local sec = onlyTrinkets and TrinketSection(e) or 0
-		if sec ~= 0 and sec <= #TRINKET_SECTIONS and not secRow[sec] then
+		if sec > 0 and sec <= #TRINKET_SECTIONS and not secRow[sec] then
 			if x > 0 then x, row = 0, row + 1 end
 			secRow[sec] = row
-		elseif sec == 0 and lastSec < 0 and x > 0 then
-			x, row = 0, row + 1 -- the open shelves start on a new board under an open container
 		end
-		lastSec = sec
 		if not only then
 			-- the Librams, then the library books, each start a new shelf
 			local g = e.c == "library" and 2 or e.n:find("^Libram") and 1 or 0
@@ -781,22 +832,7 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 			s.label:SetText(e.n:gsub("^The ", ""))
 			s.label:Show()
 		elseif shape == "trinket" then
-			-- A curio: the item's own picture in a small dark frame, on a little wooden plinth.
-			s.bg:ClearAllPoints(); s.bg:SetPoint("TOPLEFT", 3, 0); s.bg:SetPoint("BOTTOMRIGHT", -3, 22)
-			s.bg:SetColorTexture(0.06, 0.03, 0.01, 0.9)
-			s.icon:ClearAllPoints(); s.icon:SetPoint("TOPLEFT", 5, -2); s.icon:SetPoint("BOTTOMRIGHT", -5, 24)
-			s.icon:SetTexture(MLL.EntryIcon and MLL.EntryIcon(e) or OBJECT_ICON[e.n] and ("Interface\\Icons\\" .. OBJECT_ICON[e.n])
-			or (MLL.CAT[e.c] or MLL.CAT.other).icon)
-			s.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); s.icon:Show()
-			-- The base, with the trinket's name on it like a museum label.
-			s.band2:SetPoint("BOTTOMLEFT", 0, 0); s.band2:SetPoint("BOTTOMRIGHT", 0, 0); s.band2:SetHeight(20)
-			s.band2:SetColorTexture(0.30, 0.17, 0.07, 1)
-			s.band1:SetPoint("BOTTOMLEFT", 3, 20); s.band1:SetPoint("BOTTOMRIGHT", -3, 20); s.band1:SetHeight(2)
-			s.band1:SetColorTexture(0.45, 0.28, 0.12, 1)
-			PlainLabel(s.label, 7, 1, 0.9, 0.65, 2)
-			s.label:SetPoint("BOTTOMLEFT", 1, 1); s.label:SetPoint("BOTTOMRIGHT", -1, 1); s.label:SetHeight(18)
-			s.label:SetText(e.n:gsub("^The ", ""))
-			s.label:Show()
+			DrawTrinket(s, e)
 		elseif shape == "scroll" then
 			-- A small rolled scroll standing on end: parchment roll, dark wooden knobs, a red tie.
 			s.bg:SetColorTexture(0.86, 0.76, 0.56, 1)
@@ -913,49 +949,13 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 		end
 	end
 	for i = #found + 1, #spines do spines[i]:Hide() end
-	for _, head in pairs(trinketHeads) do head:Hide() end
-	local heads = {}
-	for k, sec in ipairs(TRINKET_SECTIONS) do heads[k] = sec end
-	for _, c in ipairs(CASES) do
-		if onlyTrinkets and c.key == openCase then
-			for k, title in ipairs(c.sections) do heads[k - 100] = { title = title, color = c.color } end
-		end
-	end
-	for k, sec in pairs(heads) do
-		-- A heading that stands out on the dark wood: large outlined type on a dark plate with a coloured
-		-- edge in the section's colour (Jon, 21 Dec 2026: the small headings were hard to see).
-		local head = trinketHeads[k]
-		if not head then
-			head = CreateFrame("Frame", nil, child)
-			head:SetFrameLevel(child:GetFrameLevel() + 20)
-			head.plate = head:CreateTexture(nil, "BACKGROUND"); head.plate:SetAllPoints(); head.plate:SetColorTexture(0, 0, 0, 0.72)
-			head.edge = head:CreateTexture(nil, "BORDER"); head.edge:SetPoint("TOPLEFT"); head.edge:SetPoint("BOTTOMLEFT"); head.edge:SetWidth(3)
-			head.text = head:CreateFontString(nil, "OVERLAY")
-			head.text:SetFont(STANDARD_TEXT_FONT, 13, "OUTLINE")
-			head.text:SetPoint("LEFT", 9, 0)
-			trinketHeads[k] = head
-		end
-		head:SetShown(secRow[k] ~= nil)
-		if secRow[k] then
-			local c = sec.color
-			head.text:SetTextColor(c[1], c[2], c[3])
-			head.edge:SetColorTexture(c[1], c[2], c[3], 1)
-			head.text:SetText(string.format(sec.title, secN[k] or 0))
-			head:ClearAllPoints(); head:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 4, -(secRow[k] - 1) * SHELF_H - 3)
-			head:SetSize(head.text:GetStringWidth() + 18, 20)
-		end
+	for k, sec in ipairs(TRINKET_SECTIONS) do
+		if secRow[k] then DrawHead(trinketHeads, child, k, sec.title, sec.color, secN[k] or 0, secRow[k])
+		elseif trinketHeads[k] then trinketHeads[k]:Hide() end
 	end
 	-- One more empty shelf than needed, so there is always room to grow.
 	local rows = math.max(row + ((x > 0) and 1 or 0), 2)
-	for r = 1, rows do
-		local b = GetBoard(r)
-		local top = -(r - 1) * SHELF_H
-		b.back:ClearAllPoints(); b.back:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 6, top); b.back:SetSize(usable + 12, SHELF_H - BOARD_H)
-		b.plank:ClearAllPoints(); b.plank:SetPoint("TOPLEFT", child, "TOPLEFT", PAD - 10, top - SHELF_H + BOARD_H); b.plank:SetSize(usable + 20, BOARD_H)
-		b.lip:ClearAllPoints(); b.lip:SetPoint("TOPLEFT", b.plank, "BOTTOMLEFT"); b.lip:SetSize(usable + 20, 3)
-		b.back:Show(); b.plank:Show(); b.lip:Show()
-	end
-	for r = rows + 1, #boards do boards[r].back:Hide(); boards[r].plank:Hide(); boards[r].lip:Hide() end
+	DrawBoards(rows, usable)
 	child:SetHeight(rows * SHELF_H + 4)
 	win.count:SetText(string.format(only == "trinket" and "%d trinkets on the shelves" or only == "tablet" and "%d stones and plaques in the hall" or "%d books on the shelves", total))
 end
@@ -1623,6 +1623,107 @@ end
 
 function MLL.RefreshShelfReadMarks()
 	for _, sp in ipairs(spines) do ReadMark(sp) end
+	if caseWin and caseWin:IsShown() then for _, sp in ipairs(caseWin.spines) do ReadMark(sp) end end
+end
+
+-------------------------------------------------------------------------------
+-- An open container's window: the pieces it holds, each with the item's own game icon on boards like the
+-- trinket shelf's, under a heading per kind (Jon, 31 Dec 2026).
+-------------------------------------------------------------------------------
+
+local CASE_COLS, CASE_STEP = 5, 66 -- pieces to a board; a trinket's width and gap
+local CASE_INNER = CASE_COLS * CASE_STEP - 8
+
+local function BuildCase()
+	local f = CreateFrame("Frame", "MyLittleLibraryCase", UIParent, "BasicFrameTemplateWithInset")
+	f:SetScale(MLL.db.settings.scale or 1)
+	f:SetSize(CASE_INNER + 2 * PAD + 40, 4 * SHELF_H + 68)
+	f:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
+	f:SetFrameStrata("DIALOG")
+	f:SetToplevel(true)
+	f:SetMovable(true); f:EnableMouse(true); f:SetClampedToScreen(true)
+	f:RegisterForDrag("LeftButton")
+	f:SetScript("OnDragStart", f.StartMoving)
+	f:SetScript("OnDragStop", f.StopMovingOrSizing)
+	tinsert(UISpecialFrames, "MyLittleLibraryCase")
+	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.title:SetPoint("TOP", 0, -6)
+	local wood = f:CreateTexture(nil, "BACKGROUND", nil, 2)
+	wood:SetPoint("TOPLEFT", 8, -28); wood:SetPoint("BOTTOMRIGHT", -8, 28)
+	Wood(wood, true)
+	f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+	f.scroll:SetPoint("TOPLEFT", 8, -32); f.scroll:SetPoint("BOTTOMRIGHT", -30, 30)
+	f.child = CreateFrame("Frame", nil, f.scroll)
+	f.child:SetSize(CASE_INNER + 2 * PAD, 10)
+	f.scroll:SetScrollChild(f.child)
+	f.count = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	f.count:SetPoint("BOTTOMLEFT", 14, 10)
+	f.spines, f.boards, f.heads = {}, {}, {}
+	f:Hide() -- before OnHide is set: this first hide is not a closing
+	-- shut by its X or Escape: the picture on the shelf shuts too
+	f:SetScript("OnHide", function() if openCase then OpenCase(nil) end end)
+	caseWin = f
+end
+
+local function FillCase()
+	local c
+	for _, x in ipairs(CASES) do if x.key == openCase then c = x end end
+	local list, n = {}, {}
+	for _, e in ipairs(MLL.entries) do
+		if c and e.g == c.key and MLL.IsFound(e.k) then
+			list[#list + 1] = e
+			n[e.gs] = (n[e.gs] or 0) + 1
+		end
+	end
+	if #list == 0 then OpenCase(nil); return end
+	table.sort(list, function(a, b)
+		if a.gs ~= b.gs then return a.gs < b.gs end
+		return a.n < b.n
+	end)
+	local f = caseWin
+	for _, head in pairs(f.heads) do head:Hide() end
+	local col, row, last = 0, 0, nil
+	for i, e in ipairs(list) do
+		if e.gs ~= last or col == CASE_COLS then col, row = 0, row + 1 end
+		if e.gs ~= last then
+			last = e.gs
+			DrawHead(f.heads, f.child, e.gs, c.sections[e.gs], c.color, n[e.gs], row)
+		end
+		local s = GetSpine(i, f.spines, f.child)
+		s.entry = e
+		s.noRead = NothingToOpen(e)
+		s:SetSize(58, 74)
+		s:ClearAllPoints()
+		s:SetPoint("BOTTOMLEFT", f.child, "TOPLEFT", PAD + col * CASE_STEP, -(row * SHELF_H) + BOARD_H)
+		s.bg:ClearAllPoints(); s.band1:ClearAllPoints(); s.band2:ClearAllPoints()
+		DrawTrinket(s, e)
+		s:Show()
+		Ribbon(s); ReadMark(s)
+		col = col + 1
+	end
+	for i = #list + 1, #f.spines do f.spines[i]:Hide() end
+	local rows = math.max(row, 4) -- the window is four boards tall: no bare wood under a small collection
+	DrawBoards(rows, CASE_INNER, f.boards, f.child)
+	f.child:SetHeight(rows * SHELF_H + 4)
+	f.title:SetText(c.name)
+	f.count:SetText(string.format(#list == 1 and "%d piece" or "%d pieces", #list))
+end
+
+function OpenCase(key)
+	if key == openCase then return end
+	openCase = key
+	if SOUNDKIT and SOUNDKIT.IG_BACKPACK_OPEN then PlaySound(key and SOUNDKIT.IG_BACKPACK_OPEN or SOUNDKIT.IG_BACKPACK_CLOSE) end
+	if key then
+		if not caseWin then BuildCase() end
+		caseWin.scroll:SetVerticalScroll(0)
+		FillCase()
+		if openCase then caseWin:Show(); caseWin:Raise() end
+	elseif caseWin then
+		caseWin:Hide()
+	end
+	for i, c in ipairs(CASES) do -- the pictures on the shelf: open or shut
+		if caseButtons[i] then caseButtons[i].art:SetTexture("Interface\\AddOns\\MyLittleLibrary\\media\\" .. c.art .. (openCase == c.key and "Open" or "")) end
+	end
 end
 
 function Refresh()
@@ -1648,6 +1749,8 @@ function Refresh()
 	elseif mode == "wanted" then FillWanted()
 	else Fill(mode == "trinkets" and "trinket" or mode == "stones" and "tablet" or nil) end
 	for _, sp in ipairs(spines) do Ribbon(sp); ReadMark(sp) end
+	-- an open container's window belongs to the trinket shelf: it follows changes there, and goes with it
+	if openCase then if mode == "trinkets" then FillCase() else OpenCase(nil) end end
 	win.title:SetText("My Little Library: " .. (mode == "scrolls" and "scroll wall" or mode == "trinkets" and "trinket shelf" or mode == "letters" and "letter box" or mode == "stones" and "stone hall" or mode == "maps" and "map wall" or mode == "wanted" and "wanted board" or "bookshelf")
 		.. (MLL.showAll and MLL.DEBUG_TAG or ""))
 	win.tabBooks:SetEnabled(mode ~= "books")
@@ -1721,6 +1824,7 @@ local function Build()
 	win.count = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	win.count:SetPoint("BOTTOMLEFT", 14, 10)
 	win:SetScript("OnShow", function(self) self:Raise(); MLL.UpdateShelfLibraryButton(); Refresh() end)
+	win:SetScript("OnHide", function() if openCase then OpenCase(nil) end end)
 	MLL.OnChange(function() if win:IsShown() then Refresh() end end)
 	win:Hide()
 end
