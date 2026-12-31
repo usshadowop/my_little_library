@@ -1,4 +1,4 @@
-"""Draw the trinket shelf's three containers, closed and open: media/Case_{Jewels,Arms,Tools}{,Open}.tga (256x128).
+"""Draw the trinket shelf's four containers, closed and open: media/Case_{Jewels,Arms,Tools,Clothes}{,Open}.tga (256x128).
 Our own drawings, made four times too large and scaled down for smooth edges.
 Usage: python3 -I make_cases.py <media dir> [preview dir]"""
 import os, sys
@@ -100,7 +100,33 @@ def tools(op):
     for x, y in ((40, 82), (216, 82), (40, 114), (216, 114)): dot(d, x, y, 2, STEEL, 1)
     return im
 
-for name, f in (("Jewels", jewels), ("Arms", arms), ("Tools", tools)):
+def clothes(op):
+    im, d = new()
+    box(d, 60, 10, 196, 118, WOOD2)
+    if op:
+        box(d, 68, 18, 188, 112, (44, 24, 11), 1)
+        for s in (1, -1):  # doors swung wide
+            c = lambda x: 128 + s * x
+            poly(d, [(c(68), 12), (c(108), 4), (c(108), 124), (c(68), 116)], WOOD)
+            poly(d, [(c(75), 22), (c(101), 16), (c(101), 112), (c(75), 106)], WOOD3, 1); dot(d, c(98), 66, 3, GOLD, 1)
+        line(d, [(70, 27), (186, 27)], STEEL2, 3)
+        def coat(x, col, col2, low):
+            d.arc(P(x - 4, 22, x + 4, 32), 90, 330, fill=STEEL, width=2 * S)
+            poly(d, [(x - 5, 32), (x + 5, 32), (x + 17, 40), (x + 14, 62), (x + 10, 58), (x + 12, low), (x - 12, low), (x - 10, 58), (x - 14, 62), (x - 17, 40)], col)
+            d.line(P(x, 34, x, low - 2), fill=col2, width=2 * S)
+        coat(88, (52, 92, 152), GOLD, 88); coat(128, (150, 46, 40), (226, 200, 150), 94); coat(168, (64, 118, 66), (32, 66, 36), 84)
+        for x in (84, 102):  # boots
+            poly(d, [(x - 5, 96), (x + 4, 96), (x + 4, 105), (x + 11, 108), (x + 11, 112), (x - 5, 112)], (104, 62, 30), 1)
+        poly(d, [(150, 98), (174, 98), (180, 112), (144, 112)], (170, 126, 72), 1); d.arc(P(154, 90, 170, 106), 180, 360, fill=OUT, width=2 * S)
+    else:
+        for a, b in ((66, 127), (129, 190)):
+            box(d, a, 16, b, 112, WOOD); box(d, a + 8, 24, b - 8, 58, WOOD3, 1); box(d, a + 8, 66, b - 8, 104, WOOD3, 1)
+        dot(d, 121, 62, 3, GOLD, 1); dot(d, 135, 62, 3, GOLD, 1)
+    box(d, 54, 4, 202, 14, WOOD); box(d, 56, 114, 200, 121, WOOD)
+    for x in (62, 182): box(d, x, 120, x + 12, 126, WOOD2)
+    return im
+
+for name, f in (("Clothes", clothes), ("Jewels", jewels), ("Arms", arms), ("Tools", tools)):
     for op in (0, 1):
         im = f(op).resize((256, 128), Image.LANCZOS)
         im.save(os.path.join(out, f"Case_{name}{'Open' if op else ''}.tga"))

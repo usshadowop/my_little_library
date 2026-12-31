@@ -562,7 +562,7 @@ local TRINKET_SECTIONS = {
 }
 local trinketHeads = {}
 
--- Three containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens one, and what it
+-- Four containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens one, and what it
 -- holds stands on the boards right under it, sorted into sections; a second click shuts it. One is open at a
 -- time. The gear in them comes from DataGear.lua (g = container, gs = section). Art: tools/make_cases.py.
 local CASES = {
@@ -572,8 +572,10 @@ local CASES = {
 	  sections = { "Swords and daggers (%d)", "Axes, maces and hammers (%d)", "Staves and spears (%d)", "Guns, wands and shields (%d)" } },
 	{ key = "tools", name = "Tool box", art = "Case_Tools", color = { 1.00, 0.75, 0.45 },
 	  sections = { "Fishing poles (%d)", "Tools and instruments (%d)", "Gadgets (%d)" } },
+	{ key = "clothes", name = "Wardrobe", art = "Case_Clothes", color = { 0.75, 0.95, 0.65 },
+	  sections = { "Head (%d)", "Chest, back and tabards (%d)", "Hands, belts, legs and boots (%d)", "Bags (%d)" } },
 }
-local CASE_W, CASE_H = 160, 80
+local CASE_W, CASE_H = 128, 64
 local caseButtons, openCase = {}, nil
 local Refresh -- below
 

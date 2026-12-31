@@ -1,6 +1,6 @@
 # Gear with a flavour line that is neither readable nor a quest item (Jon, 31 Dec 2026), for tools/gen_gear.py.
 # item ID (then the IDs of copies that share the entry) | name | container | section in it (see CASES in Shelf.lua)
-# Container: arms (weapon rack), jewels (jewelry box), tools (tool box); empty: stands on the open shelf.
+# Container: arms (weapon rack), jewels (jewelry box), tools (tool box), clothes (wardrobe); empty: stands on the open shelf.
 # Found with Wowhead's Forever item lists ("has a flavor text"), since the client's ItemSparse table on wago.tools
 # leaves out many items. The lines themselves are not kept here: the addon copies them from the item's tooltip.
 279845|Solid Gold Band|jewels|1
@@ -62,22 +62,22 @@
 282706|Rotting Meat||
 284228|Vial of Vile Liquid||
 285362|Red Wine Glass||
-9509|Petrolspill Leggings||
-9648|Chainlink Towel||
-191481|Tabard of Mastery||
-208424|Sun Shades||
-260167|Adventurer's Lost Boots||
+9509|Petrolspill Leggings|clothes|3
+9648|Chainlink Towel|clothes|2
+191481|Tabard of Mastery|clothes|2
+208424|Sun Shades|clothes|1
+260167|Adventurer's Lost Boots|clothes|3
 260810|SAF-T Disposable Parachute|tools|3
 260828|SAF-T Nitro Boosts|tools|3
 260829|EZ-Thro Magnetic Displacer|tools|3
-271718|Linken's Boots of Iron||
-279882|Rusted Troll War Belt||
-282074|Ogre Sorcerer Belt||
-282557|Broken Tooth's Flayed Hide||
-284086|Scarlet Executioner's Guise||
-285351|Foreman's Enforcers||
-286590|Silithid Queen's Husk||
-286986|Abandoned Leggings||
+271718|Linken's Boots of Iron|clothes|3
+279882|Rusted Troll War Belt|clothes|3
+282074|Ogre Sorcerer Belt|clothes|3
+282557|Broken Tooth's Flayed Hide|clothes|2
+284086|Scarlet Executioner's Guise|clothes|1
+285351|Foreman's Enforcers|clothes|3
+286590|Silithid Queen's Husk|clothes|2
+286986|Abandoned Leggings|clothes|3
 647|Destiny|arms|1
 2000|Archeus|arms|1
 3567|Dwarven Fishing Pole|tools|1
@@ -122,5 +122,5 @@
 286613|King Mosh's Tooth|arms|1
 286650|Pyromancer's Baton|arms|2
 287034|Grove Subjugator's Blade|arms|1
-260307|Hyjal Postal Satchel||
-262801|Barkskin Satchel||
+260307|Hyjal Postal Satchel|clothes|4
+262801|Barkskin Satchel|clothes|4
