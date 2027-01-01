@@ -300,10 +300,47 @@ local function IsCraftingItem(e)
 	local classID = select(6, C_Item.GetItemInfoInstant(id))
 	return classID ~= nil and CRAFT_CLASSES[classID] == true
 end
+
+-- Which container of the trinket shelf a piece is kept in, and its section there (CASES): gear says so
+-- itself (DataGear.lua), older pieces are listed in DataCases.lua, and gear you had that no list knows
+-- goes by the kind of item it is. nil: it stands on the open shelves.
+local BY_SLOT = {
+	INVTYPE_FINGER = { "jewels", 1 }, INVTYPE_NECK = { "jewels", 2 }, INVTYPE_TRINKET = { "jewels", 3 },
+	INVTYPE_SHIELD = { "arms", 4 }, INVTYPE_HEAD = { "clothes", 1 }, INVTYPE_CHEST = { "clothes", 2 },
+	INVTYPE_ROBE = { "clothes", 2 }, INVTYPE_BODY = { "clothes", 2 }, INVTYPE_CLOAK = { "clothes", 2 },
+	INVTYPE_TABARD = { "clothes", 2 }, INVTYPE_SHOULDER = { "clothes", 2 }, INVTYPE_HAND = { "clothes", 3 },
+	INVTYPE_WRIST = { "clothes", 3 }, INVTYPE_WAIST = { "clothes", 3 }, INVTYPE_LEGS = { "clothes", 3 },
+	INVTYPE_FEET = { "clothes", 3 }, INVTYPE_BAG = { "clothes", 4 },
+}
+local BY_WEAPON = { -- Enum.ItemWeaponSubclass
+	[0] = { "arms", 2 }, [1] = { "arms", 2 }, [2] = { "arms", 4 }, [3] = { "arms", 4 }, [4] = { "arms", 2 },
+	[5] = { "arms", 2 }, [6] = { "arms", 3 }, [7] = { "arms", 1 }, [8] = { "arms", 1 }, [10] = { "arms", 3 },
+	[13] = { "arms", 1 }, [14] = { "tools", 2 }, [15] = { "arms", 1 }, [16] = { "arms", 4 }, [17] = { "arms", 3 },
+	[18] = { "arms", 4 }, [19] = { "arms", 4 }, [20] = { "tools", 1 },
+}
+local caseCache = {}
+local function CaseOf(e)
+	if e.g then return e.g, e.gs end
+	local c = caseCache[e.k]
+	if c == nil then
+		local id = e.i or tonumber(e.k:match("^item:(%d+)$"))
+		c = id and MLL.CASE_ITEMS[id]
+		if not c and id and e.mine and C_Item and C_Item.GetItemInfoInstant then
+			local t = MLL.db and MLL.db.texts[e.k]
+			if not (t and t.readable) then
+				local _, _, _, slot, _, classID, subID = C_Item.GetItemInfoInstant(id)
+				c = classID == 2 and BY_WEAPON[subID] or BY_SLOT[slot or ""]
+			end
+		end
+		caseCache[e.k] = c or false
+	end
+	if c then return c[1], c[2] end
+end
+
 local function Classify(e)
 	if e.c == "wanted" then shapeCache[e.k], variantCache[e.k] = "wanted", false; return end
 	if e.c == "mail" then shapeCache[e.k], variantCache[e.k] = "letter", false; return end
-	if e.g then shapeCache[e.k], variantCache[e.k] = "trinket", false; return end -- kept in a container (CASES)
+	if CaseOf(e) then shapeCache[e.k], variantCache[e.k] = "trinket", false; return end -- kept in a container (CASES)
 	local base = BaseShape(e)
 	local n, fl = e.n, Flavor(e)
 	local shape, variant = base, nil
@@ -581,12 +618,12 @@ local trinketHeads = {}
 
 -- Four containers on the first board of the trinket shelf (Jon, 31 Dec 2026): a click opens a
 -- window of its own beside the shelf (FillCase), with what it holds on boards like the trinket shelf's, sorted
--- into sections; a second click shuts it. One is open at a time. The gear in them comes from DataGear.lua (g = container, gs = section). Art: tools/make_cases.py.
+-- into sections; a second click shuts it. One is open at a time. What goes in which: CaseOf. Art: tools/make_cases.py.
 local CASES = {
 	{ key = "jewels", name = "Jewelry box", art = "Case_Jewels", color = { 1.00, 0.60, 0.75 },
 	  sections = { "Rings (%d)", "Necklaces (%d)", "Seals, gems and charms (%d)" } },
 	{ key = "arms", name = "Weapon rack", art = "Case_Arms", color = { 0.75, 0.85, 1.00 },
-	  sections = { "Swords and daggers (%d)", "Axes, maces and hammers (%d)", "Staves and spears (%d)", "Guns, wands and shields (%d)" } },
+	  sections = { "Swords and daggers (%d)", "Axes, maces and hammers (%d)", "Staves and spears (%d)", "Bows, guns, wands and shields (%d)" } },
 	{ key = "tools", name = "Tool box", art = "Case_Tools", color = { 1.00, 0.75, 0.45 },
 	  sections = { "Fishing poles (%d)", "Tools and instruments (%d)", "Gadgets (%d)" } },
 	{ key = "clothes", name = "Wardrobe", art = "Case_Clothes", color = { 0.75, 0.95, 0.65 },
@@ -693,8 +730,10 @@ local function Fill(only)   -- only: nil (books), "trinket" (trinket shelf) or "
 	local total = #found
 	if onlyTrinkets then
 		local counts, keep = {}, {}
-		for _, e in ipairs(found) do if e.g then counts[e.g] = (counts[e.g] or 0) + 1 end end
-		for _, e in ipairs(found) do if not e.g then keep[#keep + 1] = e end end
+		for _, e in ipairs(found) do
+			local g = CaseOf(e)
+			if g then counts[g] = (counts[g] or 0) + 1 else keep[#keep + 1] = e end
+		end
 		found = keep
 		ShowCases(counts)
 	end
@@ -1668,26 +1707,29 @@ end
 local function FillCase()
 	local c
 	for _, x in ipairs(CASES) do if x.key == openCase then c = x end end
-	local list, n = {}, {}
+	local list, n, sec = {}, {}, {}
 	for _, e in ipairs(MLL.entries) do
-		if c and e.g == c.key and MLL.IsFound(e.k) then
+		local g, gs = CaseOf(e)
+		if c and g == c.key and MLL.IsFound(e.k) then
 			list[#list + 1] = e
-			n[e.gs] = (n[e.gs] or 0) + 1
+			sec[e] = gs
+			n[gs] = (n[gs] or 0) + 1
 		end
 	end
 	if #list == 0 then OpenCase(nil); return end
 	table.sort(list, function(a, b)
-		if a.gs ~= b.gs then return a.gs < b.gs end
+		if sec[a] ~= sec[b] then return sec[a] < sec[b] end
 		return a.n < b.n
 	end)
 	local f = caseWin
 	for _, head in pairs(f.heads) do head:Hide() end
 	local col, row, last = 0, 0, nil
 	for i, e in ipairs(list) do
-		if e.gs ~= last or col == CASE_COLS then col, row = 0, row + 1 end
-		if e.gs ~= last then
-			last = e.gs
-			DrawHead(f.heads, f.child, e.gs, c.sections[e.gs], c.color, n[e.gs], row)
+		local gs = sec[e]
+		if gs ~= last or col == CASE_COLS then col, row = 0, row + 1 end
+		if gs ~= last then
+			last = gs
+			DrawHead(f.heads, f.child, gs, c.sections[gs], c.color, n[gs], row)
 		end
 		local s = GetSpine(i, f.spines, f.child)
 		s.entry = e

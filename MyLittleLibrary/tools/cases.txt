@@ -1,0 +1,161 @@
+# Older pieces of the library that are kept in a container on the trinket shelf (Jon, 1 Jan 2027: "why aren't the
+# rings in the jewelry box?"), for tools/gen_cases.py. Gear with a flavour line has its container in gear.txt.
+# item ID | name | container | section in it (CASES in Shelf.lua)
+# Rings
+2239|The Collector's Ring|jewels|1
+9326|Grime-Encrusted Ring|jewels|1
+273642|Ring of the Fallen Soldier|jewels|1
+2162|Sarah's Ring|jewels|1
+273799|Thomas's Ring|jewels|1
+272022|Earthstone Diamond Pinky Ring|jewels|1
+8703|Signet of Expertise|jewels|1
+# Necklaces, amulets, pendants, collars
+10755|Amulet of Allistarj|jewels|2
+239704|Amulet of Gol'gere|jewels|2
+10753|Amulet of Grol|jewels|2
+10754|Amulet of Sevine|jewels|2
+17758|Amulet of Union|jewels|2
+22048|Lord Valthalak's Amulet|jewels|2
+21984|Left Piece of Lord Valthalak's Amulet|jewels|2
+22046|Right Piece of Lord Valthalak's Amulet|jewels|2
+22047|Top Piece of Lord Valthalak's Amulet|jewels|2
+3744|Bloodstone Pendant|jewels|2
+6145|Clarice's Pendant|jewels|2
+12558|Blue-feathered Necklace|jewels|2
+8049|Gnarlpine Necklace|jewels|2
+266252|Damaged Locket|jewels|2
+1956|Faded Shadowhide Pendant|jewels|2
+1962|Glowing Shadowhide Pendant|jewels|2
+249698|Feathered Charm Necklace|jewels|2
+15882|Half Pendant of Aquatic Endurance|jewels|2
+8686|Mithril Pendant|jewels|2
+7666|Shattered Necklace|jewels|2
+3498|Taretha's Necklace|jewels|2
+4614|Pendant of Myzrael|jewels|2
+260247|Forlorn Necklace|jewels|2
+238802|Druidic Amulet|jewels|2
+1006|Brass Collar|jewels|2
+259461|Partially Digested Collar|jewels|2
+263439|Deadwood Tribal Beads|jewels|2
+21383|Winterfall Spirit Beads|jewels|2
+# Gems, seals, insignia and charms
+19707|Red Hakkari Bijou|jewels|3
+19708|Blue Hakkari Bijou|jewels|3
+19709|Yellow Hakkari Bijou|jewels|3
+19710|Orange Hakkari Bijou|jewels|3
+19711|Green Hakkari Bijou|jewels|3
+19712|Purple Hakkari Bijou|jewels|3
+19713|Bronze Hakkari Bijou|jewels|3
+19714|Silver Hakkari Bijou|jewels|3
+19715|Gold Hakkari Bijou|jewels|3
+17761|Gem of the First Khan|jewels|3
+17762|Gem of the Second Khan|jewels|3
+17763|Gem of the Third Khan|jewels|3
+17764|Gem of the Fourth Khan|jewels|3
+17765|Gem of the Fifth Khan|jewels|3
+277154|Corrupted Gemstone|jewels|3
+12219|Unadorned Seal of Ascension|jewels|3
+14544|Lieutenant's Insignia|jewels|3
+268535|Bloodied Insignia|jewels|3
+211813|Silverwing Sentinel Charm|jewels|3
+19213|Silverwing Talisman of Merit|jewels|3
+217609|Talisman of Kazdor|jewels|3
+8663|Mithril Insignia|jewels|3
+18706|Arena Master|jewels|3
+278051|Monogrammed Silver Hair Clip|jewels|3
+# Swords and daggers
+18513|A Dull and Flat Elven Blade|arms|1
+18492|Treated Ancient Blade|arms|1
+272313|Ancient Hilt|arms|1
+22228|Brilliant Sword of Zealotry|arms|1
+4468|Sheathed Trol'kalar|arms|1
+19018|Dormant Wind Kissed Blade|arms|1
+226201|Squire Cuthbert's Blade|arms|1
+281331|Windshaper Ritual Dagger|arms|1
+281143|Ira's Dagger|arms|1
+281145|Silvia's Sword|arms|1
+# Axes, maces and hammers
+215441|Broken Hammer|arms|2
+266889|Komuk's Warmaul|arms|2
+14613|Taelan's Hammer|arms|2
+6196|Noboru's Cudgel|arms|2
+# Staves and spears
+9325|A Small Stave|arms|3
+18707|Ancient Rune Etched Stave|arms|3
+221976|Diseased Nature Staff|arms|3
+22727|Frame of Atiesh|arms|3
+268998|Omnuron's Spear|arms|3
+12848|Blood Stained Pike|arms|3
+219404|Shadowscythe|arms|3
+# Bows, arrows, guns and shields
+281142|Merrick's Bow|arms|4
+281147|Grant's Shield|arms|4
+253258|The Hum Gun|arms|4
+239119|Holy Arrow|arms|4
+# Tools and instruments
+2998|A Simple Compass|tools|2
+11104|Large Compass|tools|2
+278049|Excavation Tools|tools|2
+20453|Geologist's Transcription Kit|tools|2
+271770|Explorers' League Cartographer's Kit|tools|2
+11668|Flute of Xavaric|tools|2
+268980|Geenia's Enchanted Sewing Needle|tools|2
+12472|Krakle's Thermometer|tools|2
+227685|Modified Shadow Scalpel|tools|2
+227041|Scourge Shadow Scalpel|tools|2
+259229|Vindael's Spectral Pickaxe|tools|2
+2901|Mining Pick|tools|2
+2880|Weak Flux|tools|2
+3466|Strong Flux|tools|2
+5956|Blacksmith Hammer|tools|2
+7005|Skinning Knife|tools|2
+6219|Arclight Spanner|tools|2
+11128|Golden Rod|tools|2
+9149|Philosopher's Stone|tools|2
+# Gadgets
+12638|Andorhal Watch|tools|3
+269777|Quicklatch Sparker|tools|3
+226526|Busted Gizmo|tools|3
+257215|Rusty Gadget|tools|3
+8704|OOX-09/HL Distress Beacon|tools|3
+8623|OOX-17/TN Distress Beacon|tools|3
+8705|OOX-22/FE Distress Beacon|tools|3
+213736|Corroded G-7 C.O.R.E. Processor|tools|3
+213735|Pristine G-7 C.O.R.E. Processor|tools|3
+8524|Model 4711-FTZ Power Source|tools|3
+9328|Super Snapper FX|tools|3
+268546|Kaylaena's Teleportation Device|tools|3
+268547|Kaylaena's Teleportation Device|tools|3
+268928|Crystal Detonation Device|tools|3
+255155|Precessive Autocognition Assembly|tools|3
+272977|Spare Part|tools|3
+13370|Vitreous Focuser|tools|3
+# Head
+254392|Conqueror's Helm|clothes|1
+# Chest, back and whole outfits
+4854|Demon Scarred Cloak|clothes|2
+19724|Primal Hakkari Aegis|clothes|2
+19721|Primal Hakkari Shawl|clothes|2
+19722|Primal Hakkari Tabard|clothes|2
+19723|Primal Hakkari Kossack|clothes|2
+12806|Unforged Rune Covered Breastplate|clothes|2
+190187|Withered Scarf|clothes|2
+18258|Gordok Ogre Suit|clothes|2
+206159|Venture Co Disguise|clothes|2
+# Hands, wrists, waist
+22138|Blackrock Bracer|clothes|3
+18336|Gauntlet of Gordok Might|clothes|3
+253711|Goliath's Wristguards|clothes|3
+239302|Scarlet Uniform Belt|clothes|3
+19716|Primal Hakkari Bindings|clothes|3
+19717|Primal Hakkari Armsplint|clothes|3
+19718|Primal Hakkari Stanchion|clothes|3
+19719|Primal Hakkari Girdle|clothes|3
+19720|Primal Hakkari Sash|clothes|3
+# Bags
+276785|Danitha's Satchel|clothes|4
+18804|Lord Grayson's Satchel|clothes|4
+3349|Sida's Bag|clothes|4
+235852|Violet Satchel|clothes|4
+19775|Sealed Azure Bag|clothes|4
+10467|Trader's Satchel|clothes|4

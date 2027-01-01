@@ -29,6 +29,8 @@ shows on the world map what you have and have not found.
   count as pieces too when they are in your bags or bank or you are wearing them. On the bookshelf's "Trinket shelf" tab they are kept in
   a jewelry box, a weapon rack, a tool box and (since 1.17) a wardrobe: click one and a window opens beside the shelf with its pieces, each
   with its icon from the game, sorted by kind; click it again to shut it. Odd off-hand items and trinkets stand on the open shelves.
+  Since 1.19 older pieces that are rings, necklaces, gems, weapons, tools, armor or bags are kept in them too (`tools/cases.txt`),
+  and so is gear you had that no list knows, by the kind of item it is.
 - **Page backgrounds:** found pieces show on the background the game uses for them, the same stone, marble, bronze, silver or parchment art as the game's book window. Turn this off with the "Page backgrounds from the game" box.
 - **Settings:** the cog next to the library window's X, `/mll settings`, or Game Menu > Options > AddOns > My Little Library. Both places show the same settings.
 - **Other commands:** `/mll found`, `/mll missing`, `/mll names` (hide names of missing pieces), `/mll percharacter` (show only books found on this character),
